@@ -2,18 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Meera's 3D Farm & Shop Tycoon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Meera's 3D Farm & Shop Arcade Tycoon</title>
 
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0d1522" />
+  <meta name="theme-color" content="#38bdf8" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <!-- Three.js 3D Engine + OrbitControls -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Three.js r128 Core (Standalone, zero extra dependencies) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- Google AdSense H5 Games Ad Placement API -->
   <!-- Replace ca-pub-XXXXXXXXXXXXXXXX and remove data-adbreak-test="on" when going live -->
@@ -30,203 +29,221 @@
   </script>
 
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b131e; color: #f8fafc; }
-
-    /* Fullscreen 3D Canvas */
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #38bdf8; }
     #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-    /* Floating Top HUD */
-    .hud-top {
+    /* Top-Center Coin Pill (Matches Arcade Tycoon HUD) */
+    .top-pill {
       position: fixed;
-      top: 10px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 20px);
-      max-width: 460px;
       z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .hud-card {
-      background: rgba(13, 21, 34, 0.84);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 10px 14px;
-      pointer-events: auto;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-    .top-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #cbd5e1; }
-    .actions-row { display: flex; align-items: center; gap: 5px; }
-    .pill { background: #1e293b; border: 1px solid #334155; color: #f8fafc; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .seed-pill { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
-    .lv-pill { background: #065f46; border-color: #10b981; color: #6ee7b7; }
-    .install-btn { display: none; background: #2563eb; border-color: #60a5fa; color: #fff; }
-
-    .cash-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
-    .balance { font-size: 28px; font-weight: 900; color: #38bdf8; }
-    .rate { font-size: 12px; color: #4ade80; font-weight: 700; }
-
-    .ad-row { display: flex; gap: 6px; pointer-events: auto; }
-    .ad-btn {
-      flex: 1;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #fff;
-      border: none;
-      padding: 9px 6px;
-      border-radius: 11px;
-      font-weight: 800;
-      font-size: 11.5px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
-    }
-    .ad-btn:disabled { background: #334155; color: #94a3b8; box-shadow: none; }
-
-    /* Center Hint Pill */
-    .tap-hint {
-      position: fixed;
-      top: 138px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 8;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #e0f2fe;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
       pointer-events: none;
     }
+    .rate-tag { color: #94a3b8; font-size: 14px; font-weight: 800; border-left: 1px solid #334155; padding-left: 10px; }
 
-    /* Bottom Drawer Controls */
-    .hud-bottom {
+    /* Top-Left 2x Rewarded Ad Button */
+    .left-hud {
       position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
+      top: 14px;
+      left: 14px;
       z-index: 10;
-      background: rgba(13, 21, 34, 0.92);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px 20px 0 0;
-      padding: 10px 12px 14px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 44vh;
     }
-    .serve-bar {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border: 1px solid #38bdf8;
-      border-radius: 12px;
-      padding: 10px 14px;
+    .square-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      border: 3px solid #78350f;
+      box-shadow: 0 4px 0 #78350f, 0 6px 14px rgba(0,0,0,0.3);
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #451a03;
       cursor: pointer;
-      font-weight: 800;
-      font-size: 13.5px;
+      position: relative;
     }
-    .serve-bar:active { transform: scale(0.98); }
+    .square-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #78350f; }
+    .badge-2x {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      background: #9333ea;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1.5px solid #fff;
+    }
 
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; background: #090f1a; padding: 4px; border-radius: 10px; }
-    .tab-btn { background: transparent; border: none; color: #94a3b8; padding: 7px 2px; border-radius: 7px; font-weight: 700; font-size: 11px; cursor: pointer; }
-    .tab-btn.active { background: #2563eb; color: #fff; }
-
-    .scroll-list { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; max-height: 23vh; }
-    .card {
-      background: #131e32;
-      border: 1px solid #26354d;
-      border-radius: 11px;
-      padding: 9px 11px;
+    /* Right-Side Yellow Arcade Icon Buttons */
+    .right-hud {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 9px;
     }
-    .card-info h4 { margin: 0 0 2px 0; font-size: 13px; }
-    .card-info p { margin: 0; font-size: 11px; color: #94a3b8; }
-    .btn-col { display: flex; gap: 5px; }
-    .buy-btn { background: #10b981; color: #052e16; border: none; padding: 7px 10px; border-radius: 8px; font-weight: 800; font-size: 11.5px; cursor: pointer; }
-    .buy-btn:disabled { background: #26354d; color: #64748b; }
-    .sell-btn { background: #334155; color: #fbbf24; border: 1px solid #475569; padding: 7px 8px; border-radius: 8px; font-weight: 700; font-size: 11px; cursor: pointer; }
-    .sell-btn:disabled { opacity: 0.35; }
+    .right-hud .square-btn span { font-size: 9px; font-weight: 900; margin-top: -2px; }
 
+    /* Basket Carry Indicator */
+    .carry-pill {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #38bdf8;
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Virtual Thumb Joystick Visual */
+    #joyBase {
+      position: fixed;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      transform: translate(-50%, -50%);
+      display: none;
+      pointer-events: none;
+      z-index: 15;
+    }
+    #joyKnob {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Floating Cash Popups */
     .float-pop {
       position: fixed;
       pointer-events: none;
       font-weight: 900;
-      font-size: 18px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-      z-index: 100;
+      font-size: 19px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+      z-index: 50;
       transform: translate(-50%, -50%);
-      animation: floatUp 0.85s ease-out forwards;
+      animation: popUp 0.8s ease-out forwards;
     }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, -20%) scale(0.9); }
-      100% { opacity: 0; transform: translate(-50%, -160%) scale(1.1); }
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
     }
-    .toast { position: fixed; top: 170px; left: 50%; transform: translateX(-50%); background: #0f172a; border: 1px solid #38bdf8; color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 12px; display: none; z-index: 90; }
+
+    /* Modal for Prestige / Stats / Privacy */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+      touch-action: auto;
+    }
+    .modal-box {
+      background: #0f172a;
+      border: 3px solid #f59e0b;
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 340px;
+      width: 100%;
+      color: #fff;
+      text-align: center;
+      touch-action: auto;
+    }
+    .modal-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+      touch-action: auto;
+    }
   </style>
 </head>
 <body>
-  <!-- Live 3D WebGL World -->
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Floating Top HUD -->
-  <div class="hud-top">
-    <div class="hud-card">
-      <div class="top-row">
-        <strong>MEERA'S 3D FARM & SHOP</strong>
-        <div class="actions-row">
-          <button class="pill install-btn" id="installPwaBtn" onclick="installPWA()">📲 Install</button>
-          <button class="pill" id="soundBtn" onclick="toggleSound()">🔊</button>
-          <span class="pill seed-pill" id="seedBadge">🌱 0</span>
-          <span class="pill lv-pill" id="levelBadge">Land Lv.1</span>
-        </div>
-      </div>
-      <div class="cash-row">
-        <div class="balance" id="cashDisplay">$25</div>
-        <div class="rate" id="rateDisplay">+$0 / sec</div>
-      </div>
-    </div>
-
-    <div class="ad-row">
-      <button class="ad-btn" id="boostBtn" onclick="triggerRewardedAd('boost')">📺 2x Shop Rush (60s)</button>
-      <button class="ad-btn" id="cashBtn" onclick="triggerRewardedAd('cash')">📺 Merchant Cash Drop</button>
-    </div>
+  <!-- Top-Center Cash & Rate Pill -->
+  <div class="top-pill">
+    <span>🪙 <span id="cashText">30</span></span>
+    <span class="rate-tag" id="rateText">+0/s</span>
   </div>
 
-  <div class="tap-hint">👆 Drag to rotate 3D camera • Tap shop or button to sell</div>
-
-  <!-- Bottom Action & Upgrade Drawer -->
-  <div class="hud-bottom">
-    <div class="serve-bar" id="serveBtn">
-      <span>🧺 Serve Customer at Shop</span>
-      <span>+$<span id="tapVal">1</span></span>
-    </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" id="tab-animals" onclick="switchTab('animals')">🐄 Animals</button>
-      <button class="tab-btn" id="tab-land" onclick="switchTab('land')">🌾 Buy Land</button>
-      <button class="tab-btn" id="tab-shop" onclick="switchTab('shop')">🏡 3D House</button>
-      <button class="tab-btn" id="tab-prestige" onclick="switchTab('prestige')">✨ Prestige</button>
-    </div>
-
-    <div class="scroll-list" id="drawerList"></div>
+  <!-- Top-Left Rewarded Ad 2x Button -->
+  <div class="left-hud">
+    <button class="square-btn" id="adBoostBtn" onclick="triggerRewardedAd('boost')">
+      📺
+      <span class="badge-2x" id="boostTag">2x</span>
+    </button>
+    <button class="square-btn" onclick="triggerRewardedAd('cash')" title="Free Merchant Cash">
+      💰
+      <span>FREE</span>
+    </button>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- Right-Side Arcade Icon Buttons -->
+  <div class="right-hud">
+    <button class="square-btn" id="soundBtn" onclick="toggleSound()">🔊<span>SOUND</span></button>
+    <button class="square-btn" onclick="openModal('farm')">🏡<span>FARM</span></button>
+    <button class="square-btn" onclick="openModal('prestige')">🌱<span>SEEDS</span></button>
+    <button class="square-btn" id="installBtn" style="display:none;" onclick="installPWA()">📲<span>APP</span></button>
+  </div>
+
+  <!-- Bottom Carry & Objective Hint -->
+  <div class="carry-pill" id="carryHud">🧺 Basket: 0/5 • Drag anywhere to walk Meera!</div>
+
+  <!-- Touch Joystick -->
+  <div id="joyBase"><div id="joyKnob"></div></div>
+
+  <!-- Info / Prestige Modal -->
+  <div class="modal" id="gameModal">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
 
   <script>
     // ==========================================
-    // 1. PWA & Web Audio Setup
+    // 1. PWA & Web Audio Synthesizer
     // ==========================================
     let deferredPrompt = null;
     if ('serviceWorker' in navigator) {
@@ -235,23 +252,23 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      document.getElementById('installPwaBtn').style.display = 'inline-block';
+      document.getElementById('installBtn').style.display = 'flex';
     });
     async function installPWA() {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       deferredPrompt = null;
-      document.getElementById('installPwaBtn').style.display = 'none';
+      document.getElementById('installBtn').style.display = 'none';
     }
 
     let audioCtx = null;
     let soundOn = true;
     function toggleSound() {
       soundOn = !soundOn;
-      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+      document.getElementById('soundBtn').innerHTML = soundOn ? '🔊<span>SOUND</span>' : '🔇<span>MUTE</span>';
     }
-    function playTone(freqs, dur = 0.14) {
+    function playBeep(freqs, dur = 0.12) {
       if (!soundOn) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -260,25 +277,20 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, now + i * 0.06);
-        gain.gain.setValueAtTime(0.14, now + i * 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + dur);
+        osc.frequency.setValueAtTime(f, now + i * 0.05);
+        gain.gain.setValueAtTime(0.12, now + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.06);
-        osc.stop(now + i * 0.06 + dur);
+        osc.start(now + i * 0.05);
+        osc.stop(now + i * 0.05 + dur);
       });
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.style.display = 'none', 2600);
-    }
-
-    function spawnFloat(x, y, text, color = '#4ade80') {
+    function spawnPopup3D(worldPos, text, color = '#4ade80') {
+      const v = worldPos.clone().project(camera);
+      const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
       const el = document.createElement('div');
       el.className = 'float-pop';
       el.textContent = text;
@@ -286,95 +298,58 @@
       el.style.top = y + 'px';
       el.style.color = color;
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 860);
+      setTimeout(() => el.remove(), 800);
     }
 
     // ==========================================
-    // 2. Game Economy State
+    // 2. Game State & Progression
     // ==========================================
-    const ANIMALS = [
-      { id: 'hen', emoji: '🐓', name: 'Free-Range Hen', baseCost: 20, income: 2, reqLand: 1, owned: 0, color: 0xfef3c7, scale: 0.55 },
-      { id: 'goat', emoji: '🐐', name: 'Mountain Goat', baseCost: 140, income: 14, reqLand: 1, owned: 0, color: 0xd6d3d1, scale: 0.8 },
-      { id: 'cow', emoji: '🐄', name: 'Jersey Dairy Cow', baseCost: 950, income: 85, reqLand: 2, owned: 0, color: 0xb45309, scale: 1.15 },
-      { id: 'sheep', emoji: '🐑', name: 'Merino Sheep', baseCost: 5200, income: 420, reqLand: 3, owned: 0, color: 0xf8fafc, scale: 0.9 },
-      { id: 'bees', emoji: '🐝', name: 'Orchard Bee Hive', baseCost: 28000, income: 2100, reqLand: 4, owned: 0, color: 0xfacc15, scale: 0.65 }
-    ];
-
-    const LAND_PLOTS = [
-      { level: 1, name: 'Starter Plot (0.5 Acre)', capacity: 6, cost: 0, unlocked: true, size: 12 },
-      { level: 2, name: 'Clover Meadow (2 Acres)', capacity: 14, cost: 450, unlocked: false, size: 16 },
-      { level: 3, name: 'River Pasture (5 Acres)', capacity: 25, cost: 3200, unlocked: false, size: 20 },
-      { level: 4, name: 'Orchard Hills (10 Acres)', capacity: 40, cost: 20000, unlocked: false, size: 25 }
-    ];
-
-    const BUILDINGS = [
-      { id: 'stall', emoji: '🏪', name: 'Upgrade Farm Shop', desc: '+$2 per customer served', baseCost: 35, tapBonus: 2, multBonus: 0, level: 0 },
-      { id: 'house', emoji: '🏡', name: 'Expand 3D Farmhouse', desc: '+20% all farm profits', baseCost: 220, tapBonus: 0, multBonus: 0.20, level: 0 },
-      { id: 'dairy', emoji: '🥛', name: 'Cheese & Ghee Counter', desc: '+$15 per customer served', baseCost: 1600, tapBonus: 15, multBonus: 0.15, level: 0 }
-    ];
-
     let state = {
-      cash: 25,
-      runEarnings: 25,
+      cash: 30,
+      runEarnings: 30,
       goldenSeeds: 0,
       boostEndsAt: 0,
-      activeTab: 'animals'
+      landLevel: 1,       // 1 = Small, 2 = Medium, 3 = Large Estate
+      houseLevel: 0,      // 0 = Shed, 1 = Cottage, 2 = Farmhouse, 3 = Villa
+      shopLevel: 1,       // Increases basket sale value
+      hens: 0,
+      goats: 0,
+      cows: 0,
+      basketItems: 0,
+      maxBasket: 5
     };
     let isAdPlaying = false;
 
     function formatNum(n) {
-      if (n < 1000) return Math.floor(n).toLocaleString();
-      const u = ['K', 'M', 'B', 'T'];
+      if (n < 1000) return Math.floor(n).toString();
+      const u = ['K', 'M', 'B'];
       const o = Math.floor(Math.log10(n) / 3) - 1;
       return (n / Math.pow(1000, o + 1)).toFixed(2) + u[o];
     }
 
-    function getLandLevel() { return LAND_PLOTS.filter(p => p.unlocked).length; }
-    function getCurrentPlot() { return LAND_PLOTS[getLandLevel() - 1]; }
-    function getMaxAnimals() { return getCurrentPlot().capacity; }
-    function getTotalAnimals() { return ANIMALS.reduce((s, a) => s + a.owned, 0); }
-    function getAnimalCost(a) { return Math.ceil(a.baseCost * Math.pow(1.18, a.owned)); }
-    function getAnimalSell(a) { return Math.max(10, Math.floor(getAnimalCost(a) * 0.65)); }
-    function getBuildingCost(b) { return Math.ceil(b.baseCost * Math.pow(1.45, b.level)); }
-    function getSeedMult() { return +(1 + state.goldenSeeds * 0.25).toFixed(2); }
-    function getTotalMult() {
-      const bMult = BUILDINGS.reduce((s, b) => s + b.level * b.multBonus, 1);
+    function getMultiplier() {
+      const seedMult = 1 + state.goldenSeeds * 0.25;
+      const houseMult = 1 + state.houseLevel * 0.25;
       const adMult = Date.now() < state.boostEndsAt ? 2 : 1;
-      return +(bMult * getSeedMult() * adMult).toFixed(2);
+      return +(seedMult * houseMult * adMult).toFixed(2);
     }
-    function getIncomePerSec() {
-      return ANIMALS.reduce((s, a) => s + a.owned * a.income, 0) * getTotalMult();
-    }
-    function getTapValue() {
-      const base = 1 + BUILDINGS.reduce((s, b) => s + b.level * b.tapBonus, 0);
-      const adMult = Date.now() < state.boostEndsAt ? 2 : 1;
-      return Math.max(1, Math.floor(base * getSeedMult() * adMult));
+
+    function getPassivePerSec() {
+      const base = state.hens * 2 + state.goats * 10 + state.cows * 45;
+      return base * getMultiplier();
     }
 
     function saveGame() {
-      localStorage.setItem('meera3DFarm_v1', JSON.stringify({
-        cash: state.cash,
-        runEarnings: state.runEarnings,
-        goldenSeeds: state.goldenSeeds,
-        animals: ANIMALS.map(a => a.owned),
-        land: LAND_PLOTS.map(l => l.unlocked),
-        buildings: BUILDINGS.map(b => b.level)
-      }));
+      localStorage.setItem('meeraArcade3D_v1', JSON.stringify(state));
     }
 
     function loadGame() {
-      const s = JSON.parse(localStorage.getItem('meera3DFarm_v1') || 'null');
-      if (!s) return;
-      state.cash = s.cash ?? 25;
-      state.runEarnings = s.runEarnings ?? state.cash;
-      state.goldenSeeds = s.goldenSeeds || 0;
-      ANIMALS.forEach((a, i) => a.owned = s.animals?.[i] || 0);
-      LAND_PLOTS.forEach((l, i) => l.unlocked = i === 0 ? true : !!s.land?.[i]);
-      BUILDINGS.forEach((b, i) => b.level = s.buildings?.[i] || 0);
+      const s = JSON.parse(localStorage.getItem('meeraArcade3D_v1') || 'null');
+      if (s) Object.assign(state, s);
     }
 
     // ==========================================
-    // 3. Three.js Live 3D World Engine
+    // 3. Three.js Isometric Arcade World
     // ==========================================
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -383,556 +358,757 @@
     renderer.shadowMap.enabled = true;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x7dd3fc);
-    scene.fog = new THREE.Fog(0x7dd3fc, 28, 65);
+    scene.background = new THREE.Color(0x38bdf8);
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
-    camera.position.set(14, 13, 16);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
 
-    const controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.maxPolarAngle = Math.PI / 2.25;
-    controls.minDistance = 7;
-    controls.maxDistance = 30;
-    controls.target.set(0, 1, 0);
+    // Bright Hyper-Casual Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+    dirLight.position.set(12, 22, 14);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    scene.add(dirLight);
 
-    // Sun & Sky Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
-    sun.position.set(14, 22, 12);
-    sun.castShadow = true;
-    sun.shadow.mapSize.width = 1024;
-    sun.shadow.mapSize.height = 1024;
-    scene.add(sun);
-
-    // Surrounding Countryside & Dirt Road
-    const outerGround = new THREE.Mesh(
-      new THREE.PlaneGeometry(120, 120),
-      new THREE.MeshLambertMaterial({ color: 0x15803d })
+    // Lush Grass Ground + Asphalt Street + Sidewalk (Matching Screenshot Layout)
+    const grass = new THREE.Mesh(
+      new THREE.PlaneGeometry(90, 90),
+      new THREE.MeshLambertMaterial({ color: 0x4ade80 })
     );
-    outerGround.rotation.x = -Math.PI / 2;
-    outerGround.position.y = -0.05;
-    scene.add(outerGround);
+    grass.rotation.x = -Math.PI / 2;
+    grass.receiveShadow = true;
+    scene.add(grass);
 
-    const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(4, 120),
-      new THREE.MeshLambertMaterial({ color: 0xd97706 })
+    // Sidewalk Curb
+    const sidewalk = new THREE.Mesh(
+      new THREE.BoxGeometry(90, 0.16, 3.2),
+      new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
     );
-    road.rotation.x = -Math.PI / 2;
-    road.position.set(0, -0.02, 7.5);
-    road.rotation.z = Math.PI / 2;
-    scene.add(road);
+    sidewalk.position.set(0, 0.08, 6.2);
+    sidewalk.receiveShadow = true;
+    scene.add(sidewalk);
 
-    // Dynamic Farm Pasture Ground + Fences
-    const farmGroup = new THREE.Group();
-    scene.add(farmGroup);
+    // Street Road with Dashed White Line
+    const street = new THREE.Mesh(
+      new THREE.PlaneGeometry(90, 5.2),
+      new THREE.MeshLambertMaterial({ color: 0x334155 })
+    );
+    street.rotation.x = -Math.PI / 2;
+    street.position.set(0, 0.02, 10.2);
+    scene.add(street);
 
-    let pastureMesh = null;
-    const fenceGroup = new THREE.Group();
-    scene.add(fenceGroup);
-
-    function rebuild3DLand() {
-      const size = getCurrentPlot().size;
-      if (pastureMesh) farmGroup.remove(pastureMesh);
-      pastureMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(size, 0.3, size),
-        new THREE.MeshLambertMaterial({ color: 0x22c55e })
+    for (let x = -36; x <= 36; x += 4.5) {
+      const dash = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 0.25),
+        new THREE.MeshBasicMaterial({ color: 0xf8fafc })
       );
-      pastureMesh.position.set(0, 0.1, -1);
-      pastureMesh.receiveShadow = true;
-      farmGroup.add(pastureMesh);
-
-      // Rebuild wooden perimeter fence
-      while (fenceGroup.children.length) fenceGroup.remove(fenceGroup.children[0]);
-      const half = size / 2;
-      const postMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
-      for (let x = -half; x <= half; x += 2) {
-        [ -half - 1, half - 1 ].forEach(z => {
-          if (z > 0 && Math.abs(x) < 2.2) return; // Gate opening near shop
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.9, 0.18), postMat);
-          post.position.set(x, 0.55, z);
-          post.castShadow = true;
-          fenceGroup.add(post);
-        });
-      }
-      for (let z = -half - 1; z <= half - 1; z += 2) {
-        [ -half, half ].forEach(x => {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.9, 0.18), postMat);
-          post.position.set(x, 0.55, z);
-          post.castShadow = true;
-          fenceGroup.add(post);
-        });
-      }
+      dash.rotation.x = -Math.PI / 2;
+      dash.position.set(x, 0.04, 10.2);
+      scene.add(dash);
     }
 
-    // 3D Evolving Farmhouse
+    // Street Props (Fire Hydrant, Trash Bin, Trees)
+    const hydrant = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.75, 10), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+    hydrant.position.set(3.2, 0.5, 5.4);
+    hydrant.castShadow = true;
+    scene.add(hydrant);
+
+    const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.26, 0.85, 10), new THREE.MeshLambertMaterial({ color: 0x16a34a }));
+    bin.position.set(-4.2, 0.55, 5.4);
+    bin.castShadow = true;
+    scene.add(bin);
+
+    // Farm Courtyard Floor & Blue/Wood Walls (Like "My Mall" Entrance in Screenshot)
+    const courtGroup = new THREE.Group();
+    scene.add(courtGroup);
+
+    function rebuildFarmCourtyard() {
+      while (courtGroup.children.length) courtGroup.remove(courtGroup.children[0]);
+      const w = 10 + state.landLevel * 3.5;
+      const d = 9 + state.landLevel * 2.5;
+
+      // Checkered Farm Tile Courtyard
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 0.14, d),
+        new THREE.MeshLambertMaterial({ color: 0xd9f99d })
+      );
+      floor.position.set(0, 0.07, 4.2 - d / 2);
+      floor.receiveShadow = true;
+      courtGroup.add(floor);
+
+      // Vibrant Blue Entrance Archway & Walls (Inspired by Screenshot)
+      const wallMat = new THREE.MeshLambertMaterial({ color: 0x2563eb });
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry((w - 3.4) / 2, 1.4, 0.6), wallMat);
+      leftWall.position.set(-(w + 3.4) / 4, 0.7, 4.2);
+      leftWall.castShadow = true;
+      courtGroup.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry((w - 3.4) / 2, 1.4, 0.6), wallMat);
+      rightWall.position.set((w + 3.4) / 4, 0.7, 4.2);
+      rightWall.castShadow = true;
+      courtGroup.add(rightWall);
+
+      const archTop = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 0.7), wallMat);
+      archTop.position.set(0, 2.35, 4.2);
+      archTop.castShadow = true;
+      courtGroup.add(archTop);
+
+      [-1.8, 1.8].forEach(px => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.4, 0.65), wallMat);
+        pillar.position.set(px, 1.2, 4.2);
+        courtGroup.add(pillar);
+      });
+    }
+
+    // Evolving 3D Farmhouse (Back-Left of Courtyard)
     const houseGroup = new THREE.Group();
-    houseGroup.position.set(-3.4, 0.25, -3.2);
+    houseGroup.position.set(-3.8, 0.14, -2.6);
     scene.add(houseGroup);
 
-    function rebuild3DHouse() {
+    function rebuildHouse() {
       while (houseGroup.children.length) houseGroup.remove(houseGroup.children[0]);
-      const lv = BUILDINGS[1].level;
-      const width = Math.min(4.2, 2.2 + lv * 0.25);
-      const height = Math.min(3.4, 1.6 + Math.floor(lv / 2) * 0.55);
-      const depth = Math.min(3.6, 2.0 + lv * 0.2);
+      const lv = state.houseLevel;
+      const bw = 2.4 + lv * 0.45;
+      const bh = 1.6 + lv * 0.55;
+      const bd = 2.2 + lv * 0.35;
 
-      // Walls
-      const wallColor = lv === 0 ? 0x92400e : (lv < 3 ? 0xfef3c7 : 0xfde68a);
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(width, height, depth),
-        new THREE.MeshLambertMaterial({ color: wallColor })
+      const walls = new THREE.Mesh(
+        new THREE.BoxGeometry(bw, bh, bd),
+        new THREE.MeshLambertMaterial({ color: lv === 0 ? 0xb45309 : 0xfef3c7 })
       );
-      body.position.y = height / 2;
-      body.castShadow = true;
-      houseGroup.add(body);
+      walls.position.y = bh / 2;
+      walls.castShadow = true;
+      houseGroup.add(walls);
 
-      // Pitched Roof
       const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(Math.max(width, depth) * 0.78, 1.3, 4),
-        new THREE.MeshLambertMaterial({ color: lv === 0 ? 0x57534e : 0xdc2626 })
+        new THREE.ConeGeometry(Math.max(bw, bd) * 0.8, 1.3, 4),
+        new THREE.MeshLambertMaterial({ color: lv === 0 ? 0x475569 : 0xef4444 })
       );
-      roof.position.y = height + 0.6;
+      roof.position.y = bh + 0.6;
       roof.rotation.y = Math.PI / 4;
       roof.castShadow = true;
       houseGroup.add(roof);
-
-      // Front Door
-      const door = new THREE.Mesh(
-        new THREE.BoxGeometry(0.55, 1.0, 0.1),
-        new THREE.MeshLambertMaterial({ color: 0x451a03 })
-      );
-      door.position.set(0, 0.5, depth / 2 + 0.03);
-      houseGroup.add(door);
     }
 
-    // 3D Roadside Farm Shop + Woman Farmer (Meera)
-    const shopGroup = new THREE.Group();
-    shopGroup.position.set(2.4, 0.25, 3.8);
-    scene.add(shopGroup);
-
-    // Shop Counter
-    const counter = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 0.9, 1.2),
-      new THREE.MeshLambertMaterial({ color: 0xb45309 })
+    // Farm Shop Counter (Inside Front-Right of Courtyard)
+    const shopCounter = new THREE.Mesh(
+      new THREE.BoxGeometry(2.8, 0.95, 1.1),
+      new THREE.MeshLambertMaterial({ color: 0xf59e0b })
     );
-    counter.position.y = 0.45;
-    counter.castShadow = true;
-    shopGroup.add(counter);
+    shopCounter.position.set(2.8, 0.6, 1.8);
+    shopCounter.castShadow = true;
+    scene.add(shopCounter);
 
-    // Striped Awning Canopy
-    const awning = new THREE.Mesh(
-      new THREE.BoxGeometry(3.5, 0.2, 1.6),
+    const shopCanopy = new THREE.Mesh(
+      new THREE.BoxGeometry(3.1, 0.2, 1.4),
       new THREE.MeshLambertMaterial({ color: 0xef4444 })
     );
-    awning.position.set(0, 2.3, 0.1);
-    awning.rotation.x = 0.15;
-    shopGroup.add(awning);
+    shopCanopy.position.set(2.8, 2.3, 1.8);
+    scene.add(shopCanopy);
 
-    // Support Poles
-    [-1.5, 1.5].forEach(px => {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.3), new THREE.MeshLambertMaterial({ color: 0x78350f }));
-      pole.position.set(px, 1.15, 0.5);
-      shopGroup.add(pole);
-    });
+    // ==========================================
+    // 4. Playable 3D Character (Meera) + Guide Ring
+    // ==========================================
+    const meera = new THREE.Group();
+    meera.position.set(0, 0.15, 5.6);
+    scene.add(meera);
 
-    // Meera (3D Woman Farmer Character behind counter)
-    const meeraGroup = new THREE.Group();
-    meeraGroup.position.set(0, 0, -0.8);
-    shopGroup.add(meeraGroup);
+    const bodyMesh = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.05, 12), new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+    bodyMesh.position.y = 0.55;
+    bodyMesh.castShadow = true;
+    meera.add(bodyMesh);
 
-    const dress = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 10), new THREE.MeshLambertMaterial({ color: 0xec4899 }));
-    dress.position.y = 0.55;
-    meeraGroup.add(dress);
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 14), new THREE.MeshLambertMaterial({ color: 0xfdba74 }));
+    headMesh.position.y = 1.28;
+    meera.add(headMesh);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
-    head.position.y = 1.28;
-    meeraGroup.add(head);
+    const capMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.1, 14), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+    capMesh.position.y = 1.5;
+    meera.add(capMesh);
 
-    const strawHat = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.08, 14), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
-    strawHat.position.y = 1.48;
-    meeraGroup.add(strawHat);
+    // Stacked Basket Visual on Meera's Back
+    const basketVisual = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.25, 0.45),
+      new THREE.MeshLambertMaterial({ color: 0xfef08a })
+    );
+    basketVisual.position.set(0, 0.9, -0.35);
+    basketVisual.visible = false;
+    meera.add(basketVisual);
 
-    let meeraWaveTimer = 0;
+    // Glowing White Circle Under Meera (Like Screenshot)
+    const ringGeo = new THREE.RingGeometry(0.55, 0.72, 24);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    const playerRing = new THREE.Mesh(ringGeo, ringMat);
+    playerRing.rotation.x = -Math.PI / 2;
+    playerRing.position.y = 0.04;
+    meera.add(playerRing);
 
-    // 3D Roaming Animals Pool
-    const animalMeshes = [];
+    // Glowing Blue Guide Line Pointing to Next Target Pad
+    const guideLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.1, 0), new THREE.Vector3(0, 0.1, 0)]);
+    const guideLine = new THREE.Line(guideLineGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 3 }));
+    scene.add(guideLine);
 
-    function create3DAnimalMesh(animalDef) {
+    // ==========================================
+    // 5. Interactive 3D Ground Pads (Buy Animals, Land, House, Sell)
+    // ==========================================
+    const pads = [];
+
+    function makeTextSprite(title, sub, bgColor = '#16a34a') {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(8, 12, 240, 104, 24);
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = bgColor;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 128, 56);
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 28px system-ui';
+      ctx.fillText(sub, 128, 96);
+
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(2.4, 1.2, 1);
+      return sp;
+    }
+
+    function createGroundPad(id, x, z, getTitle, getCost, colorHex, onComplete) {
       const g = new THREE.Group();
-      const s = animalDef.scale;
+      g.position.set(x, 0.16, z);
 
-      // Body
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.75 * s, 0.55 * s, 1.05 * s),
-        new THREE.MeshLambertMaterial({ color: animalDef.color })
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9, 0.08, 1.9),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.75 })
       );
-      body.position.y = 0.45 * s;
+      g.add(base);
+
+      const fill = new THREE.Mesh(
+        new THREE.BoxGeometry(1.7, 0.11, 1.7),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      );
+      fill.scale.set(0.01, 1, 0.01);
+      g.add(fill);
+
+      const label = makeTextSprite(getTitle(), `$${formatNum(getCost())}`, colorHex === 0xf59e0b ? '#f59e0b' : '#22c55e');
+      label.position.set(0, 1.35, 0);
+      g.add(label);
+
+      scene.add(g);
+      const pad = { id, group: g, fill, label, getTitle, getCost, onComplete, paid: 0, colorHex };
+      pads.push(pad);
+      return pad;
+    }
+
+    function refreshPadLabel(pad) {
+      pad.group.remove(pad.label);
+      const cost = pad.getCost();
+      const subText = pad.id === 'sellAnimal'
+        ? (getTotalAnimals() > 0 ? `+$${formatNum(cost)}` : 'No Animals')
+        : `$${formatNum(cost)}`;
+      pad.label = makeTextSprite(pad.getTitle(), subText, pad.colorHex === 0xf59e0b ? '#f59e0b' : '#22c55e');
+      pad.label.position.set(0, 1.35, 0);
+      pad.group.add(pad.label);
+    }
+
+    function getTotalAnimals() { return state.hens + state.goats + state.cows; }
+
+    // Define the 3D World Pads
+    createGroundPad(
+      'buyHen', -2.4, 2.2,
+      () => `🐓 Hen (${state.hens})`,
+      () => Math.ceil(20 * Math.pow(1.22, state.hens)),
+      0x22c55e,
+      () => {
+        state.hens++;
+        spawn3DAnimal('hen');
+        playBeep([523, 659, 784]);
+        spawnPopup3D(meera.position, '+1 Hen! 🐓');
+      }
+    );
+
+    createGroundPad(
+      'buyGoat', -2.4, -0.4,
+      () => `🐐 Goat (${state.goats})`,
+      () => Math.ceil(120 * Math.pow(1.25, state.goats)),
+      0x22c55e,
+      () => {
+        state.goats++;
+        spawn3DAnimal('goat');
+        playBeep([523, 659, 784]);
+        spawnPopup3D(meera.position, '+1 Goat! 🐐');
+      }
+    );
+
+    createGroundPad(
+      'buyCow', 0.4, -2.5,
+      () => `🐄 Cow (${state.cows})`,
+      () => Math.ceil(650 * Math.pow(1.28, state.cows)),
+      0x22c55e,
+      () => {
+        state.cows++;
+        spawn3DAnimal('cow');
+        playBeep([523, 659, 784, 1046]);
+        spawnPopup3D(meera.position, '+1 Cow! 🐄');
+      }
+    );
+
+    createGroundPad(
+      'upgradeHouse', -3.8, -0.4,
+      () => `🏡 House Lv.${state.houseLevel}`,
+      () => Math.ceil(200 * Math.pow(1.8, state.houseLevel)),
+      0x3b82f6,
+      () => {
+        state.houseLevel++;
+        rebuildHouse();
+        playBeep([440, 554, 659, 880]);
+        spawnPopup3D(meera.position, `House Lv.${state.houseLevel}! 🏡`, '#38bdf8');
+      }
+    );
+
+    createGroundPad(
+      'expandLand', 3.4, -1.8,
+      () => `🌾 Land Lv.${state.landLevel}`,
+      () => Math.ceil(350 * Math.pow(2.2, state.landLevel - 1)),
+      0x3b82f6,
+      () => {
+        state.landLevel++;
+        rebuildFarmCourtyard();
+        playBeep([440, 554, 659, 880]);
+        spawnPopup3D(meera.position, `Land Expanded! 🌾`, '#6ee7b7');
+      }
+    );
+
+    createGroundPad(
+      'sellAnimal', 3.6, 0.2,
+      () => `💰 Sell Animal`,
+      () => {
+        if (state.cows > 0) return 420;
+        if (state.goats > 0) return 80;
+        if (state.hens > 0) return 14;
+        return 0;
+      },
+      0xf59e0b,
+      () => {
+        let payout = 0;
+        if (state.cows > 0) { state.cows--; payout = 420; }
+        else if (state.goats > 0) { state.goats--; payout = 80; }
+        else if (state.hens > 0) { state.hens--; payout = 14; }
+        if (payout > 0) {
+          state.cash += payout;
+          state.runEarnings += payout;
+          removeOneAnimalMesh();
+          playBeep([987, 1318]);
+          spawnPopup3D(meera.position, `Sold +$${payout}!`, '#fde047');
+        }
+      }
+    );
+
+    // ==========================================
+    // 6. Live Roaming 3D Animals, Produce Drops & Customers
+    // ==========================================
+    const animalList = [];
+    const produceDrops = [];
+    const customerList = [];
+
+    function spawn3DAnimal(type) {
+      if (animalList.length >= 25) return;
+      const g = new THREE.Group();
+      const cfg = type === 'hen'
+        ? { color: 0xffffff, s: 0.55, comb: 0xef4444 }
+        : type === 'goat'
+        ? { color: 0xd6d3d1, s: 0.85, comb: 0x78350f }
+        : { color: 0x92400e, s: 1.15, comb: 0xfef3c7 };
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65 * cfg.s, 0.5 * cfg.s, 0.95 * cfg.s), new THREE.MeshLambertMaterial({ color: cfg.color }));
+      body.position.y = 0.4 * cfg.s;
       body.castShadow = true;
       g.add(body);
 
-      // Head
-      const aHead = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45 * s, 0.45 * s, 0.45 * s),
-        new THREE.MeshLambertMaterial({ color: animalDef.color })
-      );
-      aHead.position.set(0, 0.72 * s, 0.55 * s);
-      g.add(aHead);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.4 * cfg.s, 0.4 * cfg.s, 0.4 * cfg.s), new THREE.MeshLambertMaterial({ color: cfg.color }));
+      head.position.set(0, 0.68 * cfg.s, 0.5 * cfg.s);
+      g.add(head);
 
-      // Comb / Horns / Ears accent
-      const accent = new THREE.Mesh(
-        new THREE.BoxGeometry(0.22 * s, 0.22 * s, 0.22 * s),
-        new THREE.MeshLambertMaterial({ color: animalDef.id === 'hen' ? 0xef4444 : 0x451a03 })
-      );
-      accent.position.set(0, 0.98 * s, 0.6 * s);
+      const accent = new THREE.Mesh(new THREE.BoxGeometry(0.2 * cfg.s, 0.2 * cfg.s, 0.2 * cfg.s), new THREE.MeshLambertMaterial({ color: cfg.comb }));
+      accent.position.set(0, 0.92 * cfg.s, 0.55 * cfg.s);
       g.add(accent);
 
-      const bound = getCurrentPlot().size * 0.35;
-      g.position.set((Math.random() - 0.5) * bound * 2, 0.25, -1 + (Math.random() - 0.5) * bound * 2);
-
-      return {
-        typeId: animalDef.id,
-        mesh: g,
-        targetX: g.position.x,
-        targetZ: g.position.z,
-        speed: 0.7 + Math.random() * 0.6,
-        hopPhase: Math.random() * Math.PI * 2
-      };
+      g.position.set((Math.random() - 0.5) * 4, 0.15, -1 + (Math.random() - 0.5) * 3);
+      scene.add(g);
+      animalList.push({ mesh: g, tx: g.position.x, tz: g.position.z, hop: Math.random() * 6 });
     }
 
-    function sync3DAnimals() {
-      // Rebuild animal instances to match owned counts (capped at 40 3D models for smooth 60fps mobile)
-      const desired = [];
-      ANIMALS.forEach(a => {
-        const count = Math.min(a.owned, 10);
-        for (let i = 0; i < count; i++) desired.push(a);
-      });
-
-      while (animalMeshes.length > desired.length) {
-        const removed = animalMeshes.pop();
-        scene.remove(removed.mesh);
-      }
-      while (animalMeshes.length < desired.length) {
-        const def = desired[animalMeshes.length];
-        const obj = create3DAnimalMesh(def);
-        scene.add(obj.mesh);
-        animalMeshes.push(obj);
-      }
+    function removeOneAnimalMesh() {
+      const removed = animalList.pop();
+      if (removed) scene.remove(removed.mesh);
     }
 
-    // 3D Walk-In Customers on the Village Road
-    const customers = [];
-    function spawnCustomer(quickServe = false) {
-      if (customers.length > 5) return;
+    function spawnProduceCrate() {
+      if (produceDrops.length >= 8 || getTotalAnimals() === 0) return;
+      const crate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.35, 0.45),
+        new THREE.MeshLambertMaterial({ color: 0xfef08a })
+      );
+      crate.position.set((Math.random() - 0.5) * 4.5, 0.32, -0.5 + (Math.random() - 0.5) * 3.5);
+      crate.castShadow = true;
+      scene.add(crate);
+      produceDrops.push(crate);
+    }
+
+    function spawnCustomer() {
+      if (customerList.length >= 3) return;
       const g = new THREE.Group();
-      const shirtColors = [0x38bdf8, 0xa855f7, 0xf97316, 0x10b981];
+      const colors = [0x38bdf8, 0xa855f7, 0x10b981, 0xf43f5e];
       const shirt = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28, 0.32, 1.0, 10),
-        new THREE.MeshLambertMaterial({ color: shirtColors[Math.floor(Math.random() * shirtColors.length)] })
+        new THREE.CylinderGeometry(0.28, 0.32, 0.95, 10),
+        new THREE.MeshLambertMaterial({ color: colors[Math.floor(Math.random() * colors.length)] })
       );
       shirt.position.y = 0.5;
       g.add(shirt);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshLambertMaterial({ color: 0xfdba74 }));
+      hd.position.y = 1.18;
+      g.add(hd);
 
-      const cHead = new THREE.Mesh(
-        new THREE.SphereGeometry(0.24, 10, 10),
-        new THREE.MeshLambertMaterial({ color: 0xfdba74 })
-      );
-      cHead.position.y = 1.2;
-      g.add(cHead);
-
-      g.position.set(quickServe ? 1.5 : -14, 0.05, 6.2);
+      g.position.set(2.8, 0.15, 7.2);
       scene.add(g);
-      customers.push({ mesh: g, state: 'walkingIn', waitTimer: 0.6 });
+      customerList.push({ mesh: g, phase: 'in' });
     }
 
-    // Tap directly on 3D canvas or Serve button
-    function serveCustomerAction(clientX, clientY) {
-      if (isAdPlaying) return;
-      const earned = getTapValue();
-      state.cash += earned;
-      state.runEarnings += earned;
-      meeraWaveTimer = 0.5;
-      spawnCustomer(true);
-      playTone([740, 1180], 0.12);
-      spawnFloat(clientX || window.innerWidth / 2, clientY || window.innerHeight * 0.45, `+$${formatNum(earned)}`, '#4ade80');
-      renderUI();
-    }
+    // ==========================================
+    // 7. Touch Joystick & Keyboard Controls
+    // ==========================================
+    const input = { x: 0, z: 0 };
+    const keys = {};
+    window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 
-    document.getElementById('serveBtn').addEventListener('pointerdown', (e) => {
-      serveCustomerAction(e.clientX, e.clientY);
-    });
+    const joyBase = document.getElementById('joyBase');
+    const joyKnob = document.getElementById('joyKnob');
+    let joyOrigin = null;
 
-    let pointerDownPos = { x: 0, y: 0 };
     canvas.addEventListener('pointerdown', (e) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
+      joyOrigin = { x: e.clientX, y: e.clientY };
+      joyBase.style.left = e.clientX + 'px';
+      joyBase.style.top = e.clientY + 'px';
+      joyBase.style.display = 'block';
+      joyKnob.style.transform = 'translate(-50%, -50%)';
     });
-    canvas.addEventListener('pointerup', (e) => {
-      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist < 10) {
-        serveCustomerAction(e.clientX, e.clientY);
-      }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!joyOrigin) return;
+      const dx = e.clientX - joyOrigin.x;
+      const dy = e.clientY - joyOrigin.y;
+      const maxR = 36;
+      const dist = Math.hypot(dx, dy);
+      const clamped = Math.min(dist, maxR);
+      const angle = Math.atan2(dy, dx);
+      const kx = Math.cos(angle) * clamped;
+      const ky = Math.sin(angle) * clamped;
+      joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+      input.x = dist > 5 ? (kx / maxR) : 0;
+      input.z = dist > 5 ? (ky / maxR) : 0;
+    });
+
+    window.addEventListener('pointerup', () => {
+      joyOrigin = null;
+      joyBase.style.display = 'none';
+      input.x = 0;
+      input.z = 0;
     });
 
     // ==========================================
-    // 4. Buy, Sell, Land, Prestige & AdSense Actions
+    // 8. Rewarded Ads & Prestige Modal
     // ==========================================
-    function buyAnimal(idx) {
-      const a = ANIMALS[idx];
-      const cost = getAnimalCost(a);
-      if (getLandLevel() < a.reqLand || getTotalAnimals() >= getMaxAnimals() || state.cash < cost) return;
-      state.cash -= cost;
-      a.owned++;
-      playTone([523, 659, 784]);
-      sync3DAnimals();
-      saveGame();
-      renderUI();
-    }
-
-    function sellAnimal(idx) {
-      const a = ANIMALS[idx];
-      if (a.owned <= 0) return;
-      const val = getAnimalSell(a);
-      a.owned--;
-      state.cash += val;
-      state.runEarnings += val;
-      playTone([987, 1318]);
-      showToast(`Sold 1 ${a.name} for +$${formatNum(val)}`);
-      sync3DAnimals();
-      saveGame();
-      renderUI();
-    }
-
-    function buyLand(idx) {
-      const p = LAND_PLOTS[idx];
-      if (p.unlocked || state.cash < p.cost) return;
-      state.cash -= p.cost;
-      p.unlocked = true;
-      playTone([440, 554, 659, 880]);
-      showToast(`🌾 Expanded to ${p.name}!`);
-      rebuild3DLand();
-      saveGame();
-      renderUI();
-    }
-
-    function upgradeBuilding(idx) {
-      const b = BUILDINGS[idx];
-      const cost = getBuildingCost(b);
-      if (state.cash < cost) return;
-      state.cash -= cost;
-      b.level++;
-      playTone([440, 554, 659, 880]);
-      if (b.id === 'house') rebuild3DHouse();
-      saveGame();
-      renderUI();
-    }
-
-    function doPrestige() {
-      const seeds = Math.floor(Math.sqrt(state.runEarnings / 10000));
-      if (seeds <= 0) return;
-      state.goldenSeeds += seeds;
-      state.cash = 25;
-      state.runEarnings = 25;
-      ANIMALS.forEach(a => a.owned = 0);
-      LAND_PLOTS.forEach((l, i) => l.unlocked = i === 0);
-      BUILDINGS.forEach(b => b.level = 0);
-      playTone([523, 659, 784, 1046, 1318], 0.35);
-      showToast(`🌱 Claimed +${seeds} Golden Seeds (${getSeedMult()}x Permanent Boost)!`);
-      rebuild3DLand();
-      rebuild3DHouse();
-      sync3DAnimals();
-      switchTab('animals');
-      saveGame();
-      renderUI();
-    }
-
     function triggerRewardedAd(type) {
       if (isAdPlaying) return;
       if (typeof adBreak !== 'function') {
-        showToast('Ad unavailable right now.');
+        spawnPopup3D(meera.position, 'Ad not ready', '#f87171');
         return;
       }
       adBreak({
         type: 'reward',
-        name: `farm3d_${type}`,
-        beforeAd: () => { isAdPlaying = true; renderUI(); },
-        afterAd: () => { isAdPlaying = false; renderUI(); },
+        name: `arcade_${type}`,
+        beforeAd: () => { isAdPlaying = true; },
+        afterAd: () => { isAdPlaying = false; },
         beforeReward: (showAdFn) => showAdFn(),
-        adDismissed: () => { isAdPlaying = false; showToast('Watch full ad for reward'); renderUI(); },
+        adDismissed: () => { isAdPlaying = false; },
         adViewed: () => {
           isAdPlaying = false;
-          playTone([523, 659, 784, 1046]);
+          playBeep([523, 659, 784, 1046]);
           if (type === 'boost') {
             state.boostEndsAt = Math.max(Date.now(), state.boostEndsAt) + 60000;
-            showToast('🔥 2x Shop Rush active for 60s!');
+            spawnPopup3D(meera.position, '2x BOOST (60s)! 🔥', '#fde047');
           } else {
-            const bonus = Math.max(60, Math.floor(getIncomePerSec() * 35));
+            const bonus = Math.max(75, Math.floor(getPassivePerSec() * 35));
             state.cash += bonus;
             state.runEarnings += bonus;
-            showToast(`💰 Merchant paid +$${formatNum(bonus)}!`);
+            spawnPopup3D(meera.position, `+$${formatNum(bonus)}! 💰`, '#4ade80');
           }
           saveGame();
-          renderUI();
         }
       });
     }
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      ['animals', 'land', 'shop', 'prestige'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
-      });
-      renderDrawer();
-    }
-
-    function renderDrawer() {
-      const list = document.getElementById('drawerList');
-      const landLv = getLandLevel();
-
-      if (state.activeTab === 'animals') {
-        list.innerHTML = ANIMALS.map((a, i) => {
-          const cost = getAnimalCost(a);
-          const sell = getAnimalSell(a);
-          const locked = landLv < a.reqLand;
-          const full = getTotalAnimals() >= getMaxAnimals();
-          return `
-            <div class="card">
-              <div class="card-info">
-                <h4>${locked ? '🔒' : a.emoji} ${a.name} (${a.owned})</h4>
-                <p>${locked ? `Unlock Land Lv.${a.reqLand}` : `+$${formatNum(a.income * getTotalMult())}/sec`}</p>
-              </div>
-              <div class="btn-col">
-                <button class="buy-btn" ${(locked || full || state.cash < cost) ? 'disabled' : ''} onclick="buyAnimal(${i})">Buy $${formatNum(cost)}</button>
-                <button class="sell-btn" ${a.owned <= 0 ? 'disabled' : ''} onclick="sellAnimal(${i})">Sell $${formatNum(sell)}</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } else if (state.activeTab === 'land') {
-        list.innerHTML = LAND_PLOTS.map((p, i) => {
-          const prevOk = i === 0 || LAND_PLOTS[i - 1].unlocked;
-          return `
-            <div class="card">
-              <div class="card-info">
-                <h4>🌾 ${p.name}</h4>
-                <p>Expands 3D fence • Holds ${p.capacity} animals</p>
-              </div>
-              <button class="buy-btn" ${(p.unlocked || !prevOk || state.cash < p.cost) ? 'disabled' : ''} onclick="buyLand(${i})">
-                ${p.unlocked ? 'Owned ✓' : `$${formatNum(p.cost)}`}
-              </button>
-            </div>
-          `;
-        }).join('');
-      } else if (state.activeTab === 'shop') {
-        list.innerHTML = BUILDINGS.map((b, i) => {
-          const cost = getBuildingCost(b);
-          return `
-            <div class="card">
-              <div class="card-info">
-                <h4>${b.emoji} ${b.name} (Lv.${b.level})</h4>
-                <p>${b.desc}</p>
-              </div>
-              <button class="buy-btn" ${state.cash < cost ? 'disabled' : ''} onclick="upgradeBuilding(${i})">$${formatNum(cost)}</button>
-            </div>
-          `;
-        }).join('');
+    function openModal(mode) {
+      const box = document.getElementById('modalContent');
+      if (mode === 'farm') {
+        box.innerHTML = `
+          <h3 style="margin-top:0;color:#38bdf8;">🏡 Meera's Farm Stats</h3>
+          <p style="font-size:13px;color:#cbd5e1;line-height:1.6;">
+            🐓 Hens: <b>${state.hens}</b> • 🐐 Goats: <b>${state.goats}</b> • 🐄 Cows: <b>${state.cows}</b><br>
+            🌾 Land Level: <b>${state.landLevel}</b> • 🏡 House Level: <b>${state.houseLevel}</b><br>
+            ⚡ Total Multiplier: <b>${getMultiplier()}x</b>
+          </p>
+          <a href="./privacy.html" style="color:#94a3b8;font-size:12px;">Privacy Policy &amp; Game Rules</a>
+          <button class="modal-btn" style="background:#2563eb;color:#fff;" onclick="closeModal()">Back to Game</button>
+        `;
       } else {
-        const claimable = Math.floor(Math.sqrt(state.runEarnings / 10000));
-        list.innerHTML = `
-          <div class="card" style="border-color:#f59e0b;">
-            <div class="card-info">
-              <h4>🌱 Sell Estate for +${claimable} Golden Seeds</h4>
-              <p>Each seed gives +25% permanent profit (Current: ${getSeedMult()}x)</p>
-            </div>
-            <button class="buy-btn" style="background:#fbbf24;" ${claimable <= 0 ? 'disabled' : ''} onclick="doPrestige()">
-              ${claimable > 0 ? 'Rebirth ✨' : 'Need $10K'}
-            </button>
-          </div>
+        const seeds = Math.floor(Math.sqrt(state.runEarnings / 5000));
+        box.innerHTML = `
+          <h3 style="margin-top:0;color:#facc15;">🌱 Golden Seeds Prestige</h3>
+          <p style="font-size:13px;color:#cbd5e1;line-height:1.5;">
+            Owned Seeds: <b>${state.goldenSeeds}</b> (+${state.goldenSeeds * 25}% permanent profit)<br>
+            Available on Reset: <b style="color:#4ade80;">+${seeds} Seeds</b><br>
+            <span style="font-size:11px;color:#94a3b8;">(Earn $5,000+ in a run to harvest Golden Seeds)</span>
+          </p>
+          <button class="modal-btn" style="background:${seeds > 0 ? '#f59e0b' : '#334155'};color:#fff;" ${seeds <= 0 ? 'disabled' : ''} onclick="doPrestige()">
+            ${seeds > 0 ? `Sell Estate for +${seeds} Seeds` : 'Need $5,000 Run Earnings'}
+          </button>
+          <button class="modal-btn" style="background:#1e293b;color:#cbd5e1;" onclick="closeModal()">Close</button>
         `;
       }
+      document.getElementById('gameModal').style.display = 'flex';
     }
 
-    function renderUI() {
-      document.getElementById('cashDisplay').textContent = '$' + formatNum(state.cash);
-      document.getElementById('rateDisplay').textContent = `+$${formatNum(getIncomePerSec())} / sec (${getTotalMult()}x)`;
-      document.getElementById('tapVal').textContent = formatNum(getTapValue());
-      document.getElementById('seedBadge').textContent = `🌱 ${state.goldenSeeds} (${getSeedMult()}x)`;
-      document.getElementById('levelBadge').textContent = `Lv.${getLandLevel()} (${getTotalAnimals()}/${getMaxAnimals()})`;
+    function closeModal() {
+      document.getElementById('gameModal').style.display = 'none';
+    }
 
-      const boostBtn = document.getElementById('boostBtn');
-      if (Date.now() < state.boostEndsAt) {
-        boostBtn.textContent = `🔥 2x Rush (${Math.ceil((state.boostEndsAt - Date.now()) / 1000)}s)`;
-      } else {
-        boostBtn.textContent = `📺 2x Shop Rush (60s)`;
-      }
-      renderDrawer();
+    function doPrestige() {
+      const seeds = Math.floor(Math.sqrt(state.runEarnings / 5000));
+      if (seeds <= 0) return;
+      state.goldenSeeds += seeds;
+      state.cash = 30;
+      state.runEarnings = 30;
+      state.landLevel = 1;
+      state.houseLevel = 0;
+      state.hens = 0;
+      state.goats = 0;
+      state.cows = 0;
+      state.basketItems = 0;
+      while (animalList.length) removeOneAnimalMesh();
+      rebuildFarmCourtyard();
+      rebuildHouse();
+      pads.forEach(p => { p.paid = 0; refreshPadLabel(p); });
+      closeModal();
+      playBeep([523, 659, 784, 1046, 1318], 0.3);
+      spawnPopup3D(meera.position, `+${seeds} GOLDEN SEEDS! 🌱`, '#fde047');
+      saveGame();
     }
 
     // ==========================================
-    // 5. 60 FPS Animation Loop (Moving Animals, Customers & Meera)
+    // 9. Main 60 FPS Game Loop
     // ==========================================
     const clock = new THREE.Clock();
-    let customerSpawnTimer = 0;
+    let crateTimer = 0;
+    let custTimer = 0;
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.1);
-      controls.update();
 
-      const bound = getCurrentPlot().size * 0.36;
+      // Keyboard fallback movement
+      let mx = input.x;
+      let mz = input.z;
+      if (keys['a'] || keys['arrowleft']) mx -= 1;
+      if (keys['d'] || keys['arrowright']) mx += 1;
+      if (keys['w'] || keys['arrowup']) mz -= 1;
+      if (keys['s'] || keys['arrowdown']) mz += 1;
 
-      // Animate roaming 3D animals inside the pasture
-      animalMeshes.forEach(a => {
-        const dx = a.targetX - a.mesh.position.x;
-        const dz = a.targetZ - a.mesh.position.z;
-        const dist = Math.hypot(dx, dz);
+      const moveLen = Math.hypot(mx, mz);
+      if (moveLen > 0.05 && !isAdPlaying) {
+        const nx = mx / Math.max(1, moveLen);
+        const nz = mz / Math.max(1, moveLen);
+        meera.position.x = THREE.MathUtils.clamp(meera.position.x + nx * 6.5 * dt, -9, 9);
+        meera.position.z = THREE.MathUtils.clamp(meera.position.z + nz * 6.5 * dt, -6, 8.2);
+        meera.rotation.y = Math.atan2(nx, nz);
+        meera.position.y = 0.15 + Math.abs(Math.sin(clock.elapsedTime * 14)) * 0.12;
+      } else {
+        meera.position.y = 0.15;
+      }
 
-        if (dist < 0.35) {
-          a.targetX = (Math.random() - 0.5) * bound * 2;
-          a.targetZ = -1 + (Math.random() - 0.5) * bound * 2;
-        } else {
-          a.mesh.position.x += (dx / dist) * a.speed * dt;
-          a.mesh.position.z += (dz / dist) * a.speed * dt;
-          a.mesh.rotation.y = Math.atan2(dx, dz);
-          a.hopPhase += dt * 9;
-          a.mesh.position.y = 0.25 + Math.abs(Math.sin(a.hopPhase)) * 0.12;
+      // Smooth Isometric Follow Camera (Matches Screenshot Angle)
+      camera.position.lerp(
+        new THREE.Vector3(meera.position.x, meera.position.y + 10.5, meera.position.z + 11.5),
+        0.1
+      );
+      camera.lookAt(meera.position.x, 0.8, meera.position.z - 1.2);
+
+      // Check 3D Ground Pads (Stand on pad to pay & unlock)
+      let nearestAffordablePad = null;
+      let bestDist = Infinity;
+
+      pads.forEach(pad => {
+        const dist = Math.hypot(meera.position.x - pad.group.position.x, meera.position.z - pad.group.position.z);
+        const cost = pad.getCost();
+
+        if (cost > 0 && state.cash >= cost && dist < bestDist) {
+          bestDist = dist;
+          nearestAffordablePad = pad;
+        }
+
+        if (dist < 1.25 && !isAdPlaying) {
+          if (pad.id === 'sellAnimal') {
+            if (cost > 0) {
+              pad.paid += dt * 1.4;
+              pad.fill.scale.set(Math.min(1, pad.paid), 1, Math.min(1, pad.paid));
+              if (pad.paid >= 1) {
+                pad.paid = 0;
+                pad.fill.scale.set(0.01, 1, 0.01);
+                pad.onComplete();
+                pads.forEach(refreshPadLabel);
+                saveGame();
+              }
+            }
+          } else if (state.cash > 0 && cost > 0) {
+            const rate = Math.max(15, cost * 1.35);
+            const step = Math.min(state.cash, cost - pad.paid, rate * dt);
+            state.cash -= step;
+            pad.paid += step;
+            const ratio = Math.min(1, pad.paid / cost);
+            pad.fill.scale.set(Math.max(0.01, ratio), 1, Math.max(0.01, ratio));
+
+            if (pad.paid >= cost) {
+              pad.paid = 0;
+              pad.fill.scale.set(0.01, 1, 0.01);
+              pad.onComplete();
+              pads.forEach(refreshPadLabel);
+              saveGame();
+            }
+          }
         }
       });
 
-      // Animate Meera waving at her shop counter
-      if (meeraWaveTimer > 0) {
-        meeraWaveTimer -= dt;
-        meeraGroup.position.y = Math.abs(Math.sin(meeraWaveTimer * 18)) * 0.18;
+      // Update Glowing Blue Guide Line (Points to produce, shop counter, or next upgrade)
+      let guideTarget = null;
+      if (state.basketItems >= state.maxBasket || (state.basketItems > 0 && produceDrops.length === 0)) {
+        guideTarget = new THREE.Vector3(2.8, 0.25, 3.0); // Shop Counter drop-off
+      } else if (produceDrops.length > 0) {
+        guideTarget = produceDrops[0].position;
+      } else if (nearestAffordablePad) {
+        guideTarget = nearestAffordablePad.group.position;
+      }
+
+      if (guideTarget) {
+        guideLine.visible = true;
+        guideLine.geometry.setFromPoints([
+          new THREE.Vector3(meera.position.x, 0.22, meera.position.z),
+          new THREE.Vector3(guideTarget.x, 0.22, guideTarget.z)
+        ]);
       } else {
-        meeraGroup.position.y = 0;
+        guideLine.visible = false;
       }
 
-      // Periodically spawn walk-in village customers when animals/shop are active
-      customerSpawnTimer += dt;
-      if (customerSpawnTimer > 3.5 && getTotalAnimals() > 0) {
-        customerSpawnTimer = 0;
-        spawnCustomer(false);
+      // Spawn & Pick Up Produce Crates in Pasture
+      crateTimer += dt;
+      if (crateTimer > 2.2) {
+        crateTimer = 0;
+        spawnProduceCrate();
       }
 
-      for (let i = customers.length - 1; i >= 0; i--) {
-        const c = customers[i];
-        if (c.state === 'walkingIn') {
-          c.mesh.position.x += 3.2 * dt;
-          c.mesh.position.y = 0.05 + Math.abs(Math.sin(c.mesh.position.x * 4)) * 0.08;
-          if (c.mesh.position.x >= 2.2) {
-            c.state = 'buying';
-            meeraWaveTimer = 0.4;
-          }
-        } else if (c.state === 'buying') {
-          c.waitTimer -= dt;
-          if (c.waitTimer <= 0) c.state = 'leaving';
+      for (let i = produceDrops.length - 1; i >= 0; i--) {
+        const c = produceDrops[i];
+        c.rotation.y += dt * 2.5;
+        if (
+          state.basketItems < state.maxBasket &&
+          Math.hypot(meera.position.x - c.position.x, meera.position.z - c.position.z) < 1.15
+        ) {
+          scene.remove(c);
+          produceDrops.splice(i, 1);
+          state.basketItems++;
+          basketVisual.visible = true;
+          basketVisual.scale.y = 0.6 + state.basketItems * 0.35;
+          playBeep([660, 880], 0.08);
+        }
+      }
+
+      // Sell Basket Items at Shop Counter
+      if (
+        state.basketItems > 0 &&
+        Math.hypot(meera.position.x - 2.8, meera.position.z - 2.6) < 1.6
+      ) {
+        const perItem = Math.max(8, Math.floor((8 + getPassivePerSec() * 0.4) * getMultiplier()));
+        const payout = state.basketItems * perItem;
+        state.cash += payout;
+        state.runEarnings += payout;
+        state.basketItems = 0;
+        basketVisual.visible = false;
+        playBeep([784, 1046, 1318], 0.14);
+        spawnPopup3D(shopCounter.position, `+$${formatNum(payout)}!`, '#4ade80');
+        pads.forEach(refreshPadLabel);
+        saveGame();
+      }
+
+      // Roaming 3D Animals
+      animalList.forEach(a => {
+        const dx = a.tx - a.mesh.position.x;
+        const dz = a.tz - a.mesh.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.3) {
+          a.tx = (Math.random() - 0.5) * 4.5;
+          a.tz = -1 + (Math.random() - 0.5) * 3.5;
         } else {
-          c.mesh.position.x += 3.6 * dt;
-          c.mesh.position.y = 0.05 + Math.abs(Math.sin(c.mesh.position.x * 4)) * 0.08;
-          if (c.mesh.position.x > 16) {
+          a.mesh.position.x += (dx / d) * 0.8 * dt;
+          a.mesh.position.z += (dz / d) * 0.8 * dt;
+          a.mesh.rotation.y = Math.atan2(dx, dz);
+          a.hop += dt * 8;
+          a.mesh.position.y = 0.15 + Math.abs(Math.sin(a.hop)) * 0.1;
+        }
+      });
+
+      // Walk-In Customers Visiting the Farm Shop
+      custTimer += dt;
+      if (custTimer > 3.2 && getTotalAnimals() > 0) {
+        custTimer = 0;
+        spawnCustomer();
+      }
+      for (let i = customerList.length - 1; i >= 0; i--) {
+        const c = customerList[i];
+        if (c.phase === 'in') {
+          c.mesh.position.z -= 2.4 * dt;
+          if (c.mesh.position.z <= 3.1) c.phase = 'out';
+        } else {
+          c.mesh.position.z += 2.4 * dt;
+          if (c.mesh.position.z > 8.5) {
             scene.remove(c.mesh);
-            customers.splice(i, 1);
+            customerList.splice(i, 1);
           }
         }
+      }
+
+      // Update Top Pill & Bottom HUD
+      document.getElementById('cashText').textContent = formatNum(state.cash);
+      document.getElementById('rateText').textContent = `+${formatNum(getPassivePerSec())}/s`;
+      document.getElementById('carryHud').textContent =
+        state.basketItems > 0
+          ? `🧺 Basket: ${state.basketItems}/${state.maxBasket} → Walk to Orange Shop Counter!`
+          : `🧺 Drag anywhere to move Meera • Stand on pads to buy & sell`;
+
+      const boostTag = document.getElementById('boostTag');
+      if (Date.now() < state.boostEndsAt) {
+        boostTag.textContent = Math.ceil((state.boostEndsAt - Date.now()) / 1000) + 's';
+      } else {
+        boostTag.textContent = '2x';
       }
 
       renderer.render(scene, camera);
@@ -944,21 +1120,23 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Initialize World & Loops
+    // Boot Game
     loadGame();
-    rebuild3DLand();
-    rebuild3DHouse();
-    sync3DAnimals();
-    renderUI();
+    rebuildFarmCourtyard();
+    rebuildHouse();
+    for (let i = 0; i < Math.min(state.hens, 10); i++) spawn3DAnimal('hen');
+    for (let i = 0; i < Math.min(state.goats, 8); i++) spawn3DAnimal('goat');
+    for (let i = 0; i < Math.min(state.cows, 7); i++) spawn3DAnimal('cow');
+    pads.forEach(refreshPadLabel);
     animate();
 
+    // Passive Income Tick
     setInterval(() => {
       if (isAdPlaying) return;
-      const cps = getIncomePerSec();
+      const cps = getPassivePerSec();
       if (cps > 0) {
         state.cash += cps / 10;
         state.runEarnings += cps / 10;
-        renderUI();
       }
     }, 100);
 
