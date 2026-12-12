@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <!-- Three.js r128 Core (Standalone, zero extra dependencies) -->
+  <!-- Three.js r128 Core -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- Google AdSense H5 Games Ad Placement API -->
@@ -33,15 +33,15 @@
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #38bdf8; }
     #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-    /* Top-Center Coin Pill (Matches Arcade Tycoon HUD) */
+    /* Top-Center Cash & Rate Pill */
     .top-pill {
       position: fixed;
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
-      background: rgba(15, 23, 42, 0.85);
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.22);
       border-radius: 999px;
       padding: 6px 18px;
       display: flex;
@@ -55,16 +55,10 @@
     }
     .rate-tag { color: #94a3b8; font-size: 14px; font-weight: 800; border-left: 1px solid #334155; padding-left: 10px; }
 
-    /* Top-Left 2x Rewarded Ad Button */
-    .left-hud {
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    /* Left & Right Arcade Icon Buttons */
+    .left-hud { position: fixed; top: 14px; left: 14px; z-index: 10; display: flex; flex-direction: column; gap: 8px; }
+    .right-hud { position: fixed; top: 14px; right: 14px; z-index: 10; display: flex; flex-direction: column; gap: 9px; }
+
     .square-btn {
       width: 52px;
       height: 52px;
@@ -83,6 +77,7 @@
       position: relative;
     }
     .square-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #78350f; }
+    .square-btn span { font-size: 9px; font-weight: 900; margin-top: -2px; }
     .badge-2x {
       position: absolute;
       bottom: -4px;
@@ -95,26 +90,14 @@
       border: 1.5px solid #fff;
     }
 
-    /* Right-Side Yellow Arcade Icon Buttons */
-    .right-hud {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .right-hud .square-btn span { font-size: 9px; font-weight: 900; margin-top: -2px; }
-
-    /* Basket Carry Indicator */
+    /* Bottom Carry Pill */
     .carry-pill {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 2px solid #38bdf8;
       color: #fff;
       padding: 7px 16px;
@@ -125,7 +108,7 @@
       white-space: nowrap;
     }
 
-    /* Virtual Thumb Joystick Visual */
+    /* Virtual Thumb Joystick */
     #joyBase {
       position: fixed;
       width: 96px;
@@ -143,7 +126,7 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
@@ -165,7 +148,7 @@
       100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
     }
 
-    /* Modal for Prestige / Stats / Privacy */
+    /* Modal */
     .modal {
       position: fixed;
       inset: 0;
@@ -210,7 +193,7 @@
     <span class="rate-tag" id="rateText">+0/s</span>
   </div>
 
-  <!-- Top-Left Rewarded Ad 2x Button -->
+  <!-- Top-Left Rewarded Ad Buttons -->
   <div class="left-hud">
     <button class="square-btn" id="adBoostBtn" onclick="triggerRewardedAd('boost')">
       📺
@@ -309,9 +292,8 @@
       runEarnings: 30,
       goldenSeeds: 0,
       boostEndsAt: 0,
-      landLevel: 1,       // 1 = Small, 2 = Medium, 3 = Large Estate
-      houseLevel: 0,      // 0 = Shed, 1 = Cottage, 2 = Farmhouse, 3 = Villa
-      shopLevel: 1,       // Increases basket sale value
+      landLevel: 1,
+      houseLevel: 0,
       hens: 0,
       goats: 0,
       cows: 0,
@@ -340,11 +322,11 @@
     }
 
     function saveGame() {
-      localStorage.setItem('meeraArcade3D_v1', JSON.stringify(state));
+      localStorage.setItem('meeraArcade3D_v2', JSON.stringify(state));
     }
 
     function loadGame() {
-      const s = JSON.parse(localStorage.getItem('meeraArcade3D_v1') || 'null');
+      const s = JSON.parse(localStorage.getItem('meeraArcade3D_v2') || 'null');
       if (s) Object.assign(state, s);
     }
 
@@ -356,230 +338,441 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x38bdf8);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
 
-    // Bright Hyper-Casual Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
-    dirLight.position.set(12, 22, 14);
+    // Warm Sunlight & Soft Sky Fill
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x166534, 0.75));
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
+    dirLight.position.set(14, 24, 16);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 1024;
     dirLight.shadow.mapSize.height = 1024;
     scene.add(dirLight);
 
-    // Lush Grass Ground + Asphalt Street + Sidewalk (Matching Screenshot Layout)
+    // Lush Countryside Grass
     const grass = new THREE.Mesh(
-      new THREE.PlaneGeometry(90, 90),
-      new THREE.MeshLambertMaterial({ color: 0x4ade80 })
+      new THREE.PlaneGeometry(110, 110),
+      new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.9 })
     );
     grass.rotation.x = -Math.PI / 2;
     grass.receiveShadow = true;
     scene.add(grass);
 
-    // Sidewalk Curb
+    // Sidewalk & Asphalt Road
     const sidewalk = new THREE.Mesh(
-      new THREE.BoxGeometry(90, 0.16, 3.2),
-      new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+      new THREE.BoxGeometry(110, 0.16, 3.2),
+      new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.85 })
     );
-    sidewalk.position.set(0, 0.08, 6.2);
+    sidewalk.position.set(0, 0.08, 6.8);
     sidewalk.receiveShadow = true;
     scene.add(sidewalk);
 
-    // Street Road with Dashed White Line
     const street = new THREE.Mesh(
-      new THREE.PlaneGeometry(90, 5.2),
-      new THREE.MeshLambertMaterial({ color: 0x334155 })
+      new THREE.PlaneGeometry(110, 5.2),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
     );
     street.rotation.x = -Math.PI / 2;
-    street.position.set(0, 0.02, 10.2);
+    street.position.set(0, 0.02, 10.8);
     scene.add(street);
 
-    for (let x = -36; x <= 36; x += 4.5) {
+    for (let x = -40; x <= 40; x += 4.5) {
       const dash = new THREE.Mesh(
         new THREE.PlaneGeometry(2.2, 0.25),
         new THREE.MeshBasicMaterial({ color: 0xf8fafc })
       );
       dash.rotation.x = -Math.PI / 2;
-      dash.position.set(x, 0.04, 10.2);
+      dash.position.set(x, 0.04, 10.8);
       scene.add(dash);
     }
 
-    // Street Props (Fire Hydrant, Trash Bin, Trees)
-    const hydrant = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.75, 10), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
-    hydrant.position.set(3.2, 0.5, 5.4);
+    // Scenic Village Pine Trees
+    function addTree(x, z) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.32, 1.4, 10),
+        new THREE.MeshStandardMaterial({ color: 0x78350f })
+      );
+      trunk.position.y = 0.7;
+      trunk.castShadow = true;
+      g.add(trunk);
+
+      [2.0, 2.9, 3.7].forEach((y, idx) => {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(1.35 - idx * 0.28, 1.5, 10),
+          new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0x15803d : 0x16a34a })
+        );
+        cone.position.y = y;
+        cone.castShadow = true;
+        g.add(cone);
+      });
+      g.position.set(x, 0, z);
+      scene.add(g);
+    }
+    [[-11, -6], [-12, 2], [11, -6], [12, 2], [-10, 14], [10, 14]].forEach(([x, z]) => addTree(x, z));
+
+    // Street Hydrant & Bin
+    const hydrant = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.2, 0.26, 0.72, 12),
+      new THREE.MeshStandardMaterial({ color: 0xef4444 })
+    );
+    hydrant.position.set(3.5, 0.5, 5.8);
     hydrant.castShadow = true;
     scene.add(hydrant);
 
-    const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.26, 0.85, 10), new THREE.MeshLambertMaterial({ color: 0x16a34a }));
-    bin.position.set(-4.2, 0.55, 5.4);
+    const bin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.24, 0.82, 12),
+      new THREE.MeshStandardMaterial({ color: 0x16a34a })
+    );
+    bin.position.set(-4.5, 0.55, 5.8);
     bin.castShadow = true;
     scene.add(bin);
 
-    // Farm Courtyard Floor & Blue/Wood Walls (Like "My Mall" Entrance in Screenshot)
+    // Farm Courtyard & Entrance Archway
     const courtGroup = new THREE.Group();
     scene.add(courtGroup);
 
     function rebuildFarmCourtyard() {
       while (courtGroup.children.length) courtGroup.remove(courtGroup.children[0]);
-      const w = 10 + state.landLevel * 3.5;
-      const d = 9 + state.landLevel * 2.5;
+      const w = 13 + state.landLevel * 3.2;
+      const d = 11 + state.landLevel * 2.2;
 
-      // Checkered Farm Tile Courtyard
       const floor = new THREE.Mesh(
         new THREE.BoxGeometry(w, 0.14, d),
-        new THREE.MeshLambertMaterial({ color: 0xd9f99d })
+        new THREE.MeshStandardMaterial({ color: 0xecfccb, roughness: 0.9 })
       );
-      floor.position.set(0, 0.07, 4.2 - d / 2);
+      floor.position.set(0, 0.07, 4.8 - d / 2);
       floor.receiveShadow = true;
       courtGroup.add(floor);
 
-      // Vibrant Blue Entrance Archway & Walls (Inspired by Screenshot)
-      const wallMat = new THREE.MeshLambertMaterial({ color: 0x2563eb });
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry((w - 3.4) / 2, 1.4, 0.6), wallMat);
-      leftWall.position.set(-(w + 3.4) / 4, 0.7, 4.2);
+      // Green Pasture Grass Patch inside Courtyard
+      const pasturePatch = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 0.58, 0.16, d * 0.56),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.95 })
+      );
+      pasturePatch.position.set(0.2, 0.08, -1.6);
+      pasturePatch.receiveShadow = true;
+      courtGroup.add(pasturePatch);
+
+      // Blue Entrance Walls & Archway
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.6 });
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry((w - 3.8) / 2, 1.35, 0.55), wallMat);
+      leftWall.position.set(-(w + 3.8) / 4, 0.68, 4.8);
       leftWall.castShadow = true;
       courtGroup.add(leftWall);
 
-      const rightWall = new THREE.Mesh(new THREE.BoxGeometry((w - 3.4) / 2, 1.4, 0.6), wallMat);
-      rightWall.position.set((w + 3.4) / 4, 0.7, 4.2);
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry((w - 3.8) / 2, 1.35, 0.55), wallMat);
+      rightWall.position.set((w + 3.8) / 4, 0.68, 4.8);
       rightWall.castShadow = true;
       courtGroup.add(rightWall);
 
-      const archTop = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 0.7), wallMat);
-      archTop.position.set(0, 2.35, 4.2);
+      const archTop = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.85, 0.65), wallMat);
+      archTop.position.set(0, 2.35, 4.8);
       archTop.castShadow = true;
       courtGroup.add(archTop);
 
-      [-1.8, 1.8].forEach(px => {
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.4, 0.65), wallMat);
-        pillar.position.set(px, 1.2, 4.2);
+      [-2.0, 2.0].forEach(px => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.4, 0.6), wallMat);
+        pillar.position.set(px, 1.2, 4.8);
+        pillar.castShadow = true;
         courtGroup.add(pillar);
       });
     }
 
-    // Evolving 3D Farmhouse (Back-Left of Courtyard)
+    // Detailed Evolving Farmhouse (Back-Left)
     const houseGroup = new THREE.Group();
-    houseGroup.position.set(-3.8, 0.14, -2.6);
+    houseGroup.position.set(-5.2, 0.14, -3.6);
     scene.add(houseGroup);
 
     function rebuildHouse() {
       while (houseGroup.children.length) houseGroup.remove(houseGroup.children[0]);
       const lv = state.houseLevel;
-      const bw = 2.4 + lv * 0.45;
-      const bh = 1.6 + lv * 0.55;
-      const bd = 2.2 + lv * 0.35;
+      const bw = 2.6 + lv * 0.4;
+      const bh = 1.7 + lv * 0.5;
+      const bd = 2.3 + lv * 0.3;
 
       const walls = new THREE.Mesh(
         new THREE.BoxGeometry(bw, bh, bd),
-        new THREE.MeshLambertMaterial({ color: lv === 0 ? 0xb45309 : 0xfef3c7 })
+        new THREE.MeshStandardMaterial({ color: lv === 0 ? 0xb45309 : 0xfef3c7 })
       );
       walls.position.y = bh / 2;
       walls.castShadow = true;
       houseGroup.add(walls);
 
       const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(Math.max(bw, bd) * 0.8, 1.3, 4),
-        new THREE.MeshLambertMaterial({ color: lv === 0 ? 0x475569 : 0xef4444 })
+        new THREE.ConeGeometry(Math.max(bw, bd) * 0.82, 1.35, 4),
+        new THREE.MeshStandardMaterial({ color: lv === 0 ? 0x475569 : 0xdc2626 })
       );
-      roof.position.y = bh + 0.6;
+      roof.position.y = bh + 0.62;
       roof.rotation.y = Math.PI / 4;
       roof.castShadow = true;
       houseGroup.add(roof);
+
+      // Wooden Front Door & Glass Windows
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 1.0, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x451a03 })
+      );
+      door.position.set(0, 0.5, bd / 2 + 0.04);
+      houseGroup.add(door);
+
+      [-0.75, 0.75].forEach(wx => {
+        const win = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.45, 0.1),
+          new THREE.MeshStandardMaterial({ color: 0x7dd3fc })
+        );
+        win.position.set(wx, 1.05, bd / 2 + 0.04);
+        houseGroup.add(win);
+      });
     }
 
-    // Farm Shop Counter (Inside Front-Right of Courtyard)
+    // Detailed Roadside Farm Shop Stall (Front-Right)
+    const shopGroup = new THREE.Group();
+    shopGroup.position.set(4.2, 0.14, 2.2);
+    scene.add(shopGroup);
+
     const shopCounter = new THREE.Mesh(
-      new THREE.BoxGeometry(2.8, 0.95, 1.1),
-      new THREE.MeshLambertMaterial({ color: 0xf59e0b })
+      new THREE.BoxGeometry(3.0, 0.95, 1.15),
+      new THREE.MeshStandardMaterial({ color: 0xd97706 })
     );
-    shopCounter.position.set(2.8, 0.6, 1.8);
+    shopCounter.position.y = 0.48;
     shopCounter.castShadow = true;
-    scene.add(shopCounter);
+    shopGroup.add(shopCounter);
+
+    // Display Crates on Shop Counter
+    [-0.8, 0, 0.8].forEach((cx, i) => {
+      const item = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.25, 0.55),
+        new THREE.MeshStandardMaterial({ color: [0xfef08a, 0xfca5a5, 0x86efac][i] })
+      );
+      item.position.set(cx, 1.05, 0);
+      shopGroup.add(item);
+    });
 
     const shopCanopy = new THREE.Mesh(
-      new THREE.BoxGeometry(3.1, 0.2, 1.4),
-      new THREE.MeshLambertMaterial({ color: 0xef4444 })
+      new THREE.BoxGeometry(3.3, 0.22, 1.5),
+      new THREE.MeshStandardMaterial({ color: 0xef4444 })
     );
-    shopCanopy.position.set(2.8, 2.3, 1.8);
-    scene.add(shopCanopy);
+    shopCanopy.position.set(0, 2.35, 0.05);
+    shopCanopy.rotation.x = 0.12;
+    shopCanopy.castShadow = true;
+    shopGroup.add(shopCanopy);
+
+    [-1.35, 1.35].forEach(px => {
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 2.35, 8),
+        new THREE.MeshStandardMaterial({ color: 0x78350f })
+      );
+      pole.position.set(px, 1.18, 0.45);
+      shopGroup.add(pole);
+    });
 
     // ==========================================
-    // 4. Playable 3D Character (Meera) + Guide Ring
+    // 4. Articulated Realistic 3D Human Character Builder
     // ==========================================
-    const meera = new THREE.Group();
-    meera.position.set(0, 0.15, 5.6);
+    function createHumanCharacter({ shirtColor, pantsColor, skinColor, hairColor, hasHat, hasBraids }) {
+      const root = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.65 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.7 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.7 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.85 });
+
+      // Left & Right Articulated Legs
+      function makeLeg(xOffset) {
+        const hip = new THREE.Group();
+        hip.position.set(xOffset, 0.62, 0);
+
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.52, 10), pantsMat);
+        leg.position.y = -0.24;
+        leg.castShadow = true;
+        hip.add(leg);
+
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.32), shoeMat);
+        boot.position.set(0, -0.54, 0.05);
+        boot.castShadow = true;
+        hip.add(boot);
+
+        root.add(hip);
+        return hip;
+      }
+      const leftLeg = makeLeg(-0.15);
+      const rightLeg = makeLeg(0.15);
+
+      // Torso (Fitted Shirt / Overalls)
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.64, 12), shirtMat);
+      torso.position.y = 0.94;
+      torso.castShadow = true;
+      root.add(torso);
+
+      // Belt / Waistband
+      const belt = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.275, 0.275, 0.09, 12),
+        new THREE.MeshStandardMaterial({ color: 0x451a03 })
+      );
+      belt.position.y = 0.66;
+      root.add(belt);
+
+      // Left & Right Articulated Arms with Hands
+      function makeArm(xOffset) {
+        const shoulder = new THREE.Group();
+        shoulder.position.set(xOffset, 1.2, 0);
+
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.085, 0.22, 10), shirtMat);
+        sleeve.position.y = -0.1;
+        shoulder.add(sleeve);
+
+        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.32, 10), skinMat);
+        forearm.position.y = -0.32;
+        forearm.castShadow = true;
+        shoulder.add(forearm);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat);
+        hand.position.y = -0.5;
+        shoulder.add(hand);
+
+        root.add(shoulder);
+        return shoulder;
+      }
+      const leftArm = makeArm(-0.33);
+      const rightArm = makeArm(0.33);
+
+      // Neck & Sculpted Head
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.14, 10), skinMat);
+      neck.position.y = 1.31;
+      root.add(neck);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.56, 0);
+      root.add(headGroup);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 16), skinMat);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      // Eyes, Nose & Smile
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      [-0.085, 0.085].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat);
+        eye.position.set(ex, 0.03, 0.225);
+        headGroup.add(eye);
+      });
+
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), skinMat);
+      nose.position.set(0, -0.02, 0.255);
+      headGroup.add(nose);
+
+      // Hair Cap
+      const hairCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.262, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        hairMat
+      );
+      hairCap.rotation.x = -0.25;
+      headGroup.add(hairCap);
+
+      // Braids for Meera
+      if (hasBraids) {
+        [-0.22, 0.22].forEach(bx => {
+          const braid = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.04, 0.45, 8), hairMat);
+          braid.position.set(bx, -0.18, -0.06);
+          braid.rotation.z = bx < 0 ? 0.18 : -0.18;
+          headGroup.add(braid);
+        });
+      }
+
+      // Sun Hat for Farmer Meera
+      if (hasHat) {
+        const hatMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.75 });
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.05, 18), hatMat);
+        brim.position.y = 0.17;
+        brim.castShadow = true;
+        headGroup.add(brim);
+
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.18, 16), hatMat);
+        crown.position.y = 0.26;
+        headGroup.add(crown);
+
+        const ribbon = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.265, 0.265, 0.045, 16),
+          new THREE.MeshStandardMaterial({ color: 0xec4899 })
+        );
+        ribbon.position.y = 0.2;
+        headGroup.add(ribbon);
+      }
+
+      return { root, leftLeg, rightLeg, leftArm, rightArm, headGroup };
+    }
+
+    // Build Meera (Woman Farmer & Shopkeeper)
+    const meeraRig = createHumanCharacter({
+      shirtColor: 0xec4899, // Pink farmer blouse
+      pantsColor: 0x1d4ed8, // Blue denim overalls
+      skinColor: 0xd97706,  // Warm South Asian skin tone
+      hairColor: 0x1c1917,  // Dark braided hair
+      hasHat: true,
+      hasBraids: true
+    });
+    const meera = meeraRig.root;
+    meera.position.set(0, 0.14, 6.0);
     scene.add(meera);
-
-    const bodyMesh = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.05, 12), new THREE.MeshLambertMaterial({ color: 0xf97316 }));
-    bodyMesh.position.y = 0.55;
-    bodyMesh.castShadow = true;
-    meera.add(bodyMesh);
-
-    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 14), new THREE.MeshLambertMaterial({ color: 0xfdba74 }));
-    headMesh.position.y = 1.28;
-    meera.add(headMesh);
-
-    const capMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.1, 14), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
-    capMesh.position.y = 1.5;
-    meera.add(capMesh);
 
     // Stacked Basket Visual on Meera's Back
     const basketVisual = new THREE.Mesh(
-      new THREE.BoxGeometry(0.45, 0.25, 0.45),
-      new THREE.MeshLambertMaterial({ color: 0xfef08a })
+      new THREE.BoxGeometry(0.44, 0.24, 0.34),
+      new THREE.MeshStandardMaterial({ color: 0xfef08a })
     );
-    basketVisual.position.set(0, 0.9, -0.35);
+    basketVisual.position.set(0, 0.95, -0.34);
     basketVisual.visible = false;
     meera.add(basketVisual);
 
-    // Glowing White Circle Under Meera (Like Screenshot)
-    const ringGeo = new THREE.RingGeometry(0.55, 0.72, 24);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-    const playerRing = new THREE.Mesh(ringGeo, ringMat);
+    // Glowing White Ring Under Meera
+    const playerRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.55, 0.72, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+    );
     playerRing.rotation.x = -Math.PI / 2;
-    playerRing.position.y = 0.04;
+    playerRing.position.y = 0.03;
     meera.add(playerRing);
 
-    // Glowing Blue Guide Line Pointing to Next Target Pad
-    const guideLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.1, 0), new THREE.Vector3(0, 0.1, 0)]);
-    const guideLine = new THREE.Line(guideLineGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 3 }));
+    // Glowing Blue Guide Line
+    const guideLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const guideLine = new THREE.Line(guideLineGeo, new THREE.LineBasicMaterial({ color: 0x0284c7 }));
     scene.add(guideLine);
 
     // ==========================================
-    // 5. Interactive 3D Ground Pads (Buy Animals, Land, House, Sell)
+    // 5. Well-Spaced 3D Ground Pads (No Overlapping Labels)
     // ==========================================
     const pads = [];
 
-    function makeTextSprite(title, sub, bgColor = '#16a34a') {
+    function makeTextSprite(title, sub, borderColor = '#16a34a') {
       const c = document.createElement('canvas');
       c.width = 256;
-      c.height = 128;
+      c.height = 120;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
       ctx.beginPath();
-      ctx.roundRect(8, 12, 240, 104, 24);
+      ctx.roundRect(10, 10, 236, 100, 22);
       ctx.fill();
       ctx.lineWidth = 6;
-      ctx.strokeStyle = bgColor;
+      ctx.strokeStyle = borderColor;
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 26px system-ui';
+      ctx.font = 'bold 25px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(title, 128, 56);
+      ctx.fillText(title, 128, 52);
 
       ctx.fillStyle = '#fde047';
-      ctx.font = 'bold 28px system-ui';
-      ctx.fillText(sub, 128, 96);
+      ctx.font = 'bold 27px system-ui';
+      ctx.fillText(sub, 128, 90);
 
       const tex = new THREE.CanvasTexture(c);
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-      const sp = new THREE.Sprite(mat);
-      sp.scale.set(2.4, 1.2, 1);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sp.scale.set(2.25, 1.05, 1);
       return sp;
     }
 
@@ -588,20 +781,20 @@
       g.position.set(x, 0.16, z);
 
       const base = new THREE.Mesh(
-        new THREE.BoxGeometry(1.9, 0.08, 1.9),
-        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.75 })
+        new THREE.BoxGeometry(1.85, 0.08, 1.85),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.78 })
       );
       g.add(base);
 
       const fill = new THREE.Mesh(
-        new THREE.BoxGeometry(1.7, 0.11, 1.7),
+        new THREE.BoxGeometry(1.65, 0.11, 1.65),
         new THREE.MeshBasicMaterial({ color: 0xfacc15 })
       );
       fill.scale.set(0.01, 1, 0.01);
       g.add(fill);
 
       const label = makeTextSprite(getTitle(), `$${formatNum(getCost())}`, colorHex === 0xf59e0b ? '#f59e0b' : '#22c55e');
-      label.position.set(0, 1.35, 0);
+      label.position.set(0, 1.32, 0);
       g.add(label);
 
       scene.add(g);
@@ -617,15 +810,15 @@
         ? (getTotalAnimals() > 0 ? `+$${formatNum(cost)}` : 'No Animals')
         : `$${formatNum(cost)}`;
       pad.label = makeTextSprite(pad.getTitle(), subText, pad.colorHex === 0xf59e0b ? '#f59e0b' : '#22c55e');
-      pad.label.position.set(0, 1.35, 0);
+      pad.label.position.set(0, 1.32, 0);
       pad.group.add(pad.label);
     }
 
     function getTotalAnimals() { return state.hens + state.goats + state.cows; }
 
-    // Define the 3D World Pads
+    // Cleanly separated positions across the courtyard so labels never overlap
     createGroundPad(
-      'buyHen', -2.4, 2.2,
+      'buyHen', -3.2, 2.8,
       () => `🐓 Hen (${state.hens})`,
       () => Math.ceil(20 * Math.pow(1.22, state.hens)),
       0x22c55e,
@@ -638,7 +831,7 @@
     );
 
     createGroundPad(
-      'buyGoat', -2.4, -0.4,
+      'buyGoat', -3.6, -0.4,
       () => `🐐 Goat (${state.goats})`,
       () => Math.ceil(120 * Math.pow(1.25, state.goats)),
       0x22c55e,
@@ -651,7 +844,7 @@
     );
 
     createGroundPad(
-      'buyCow', 0.4, -2.5,
+      'buyCow', 0.2, -4.4,
       () => `🐄 Cow (${state.cows})`,
       () => Math.ceil(650 * Math.pow(1.28, state.cows)),
       0x22c55e,
@@ -664,7 +857,7 @@
     );
 
     createGroundPad(
-      'upgradeHouse', -3.8, -0.4,
+      'upgradeHouse', -5.4, -1.6,
       () => `🏡 House Lv.${state.houseLevel}`,
       () => Math.ceil(200 * Math.pow(1.8, state.houseLevel)),
       0x3b82f6,
@@ -677,7 +870,7 @@
     );
 
     createGroundPad(
-      'expandLand', 3.4, -1.8,
+      'expandLand', 4.4, -3.4,
       () => `🌾 Land Lv.${state.landLevel}`,
       () => Math.ceil(350 * Math.pow(2.2, state.landLevel - 1)),
       0x3b82f6,
@@ -690,7 +883,7 @@
     );
 
     createGroundPad(
-      'sellAnimal', 3.6, 0.2,
+      'sellAnimal', 4.6, -0.5,
       () => `💰 Sell Animal`,
       () => {
         if (state.cows > 0) return 420;
@@ -715,37 +908,146 @@
     );
 
     // ==========================================
-    // 6. Live Roaming 3D Animals, Produce Drops & Customers
+    // 6. Multi-Part Articulated 3D Animals & Customers
     // ==========================================
     const animalList = [];
     const produceDrops = [];
     const customerList = [];
 
+    function createArticulatedAnimal(type) {
+      const g = new THREE.Group();
+      const legs = [];
+      let leftWing = null;
+      let rightWing = null;
+      let tail = null;
+
+      if (type === 'hen') {
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+        const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316 });
+
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), whiteMat);
+        body.scale.set(0.85, 0.9, 1.2);
+        body.position.y = 0.34;
+        body.castShadow = true;
+        g.add(body);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), whiteMat);
+        head.position.set(0, 0.56, 0.22);
+        g.add(head);
+
+        const comb = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.14), redMat);
+        comb.position.set(0, 0.71, 0.22);
+        g.add(comb);
+
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.12, 6), orangeMat);
+        beak.rotation.x = Math.PI / 2;
+        beak.position.set(0, 0.55, 0.38);
+        g.add(beak);
+
+        // Flapping Wings
+        leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.28), whiteMat);
+        leftWing.position.set(-0.23, 0.36, 0);
+        g.add(leftWing);
+
+        rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.28), whiteMat);
+        rightWing.position.set(0.23, 0.36, 0);
+        g.add(rightWing);
+
+        [-0.09, 0.09].forEach(lx => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.2, 6), orangeMat);
+          leg.position.set(lx, 0.1, 0);
+          g.add(leg);
+          legs.push(leg);
+        });
+
+      } else if (type === 'goat') {
+        const coatMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.8 });
+        const hornMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.82), coatMat);
+        torso.position.y = 0.56;
+        torso.castShadow = true;
+        g.add(torso);
+
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.24), coatMat);
+        neck.position.set(0, 0.82, 0.36);
+        neck.rotation.x = 0.25;
+        g.add(neck);
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.38), coatMat);
+        head.position.set(0, 0.98, 0.5);
+        g.add(head);
+
+        [-0.08, 0.08].forEach(hx => {
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 6), hornMat);
+          horn.position.set(hx, 1.18, 0.42);
+          horn.rotation.x = -0.35;
+          g.add(horn);
+        });
+
+        [[-0.15, 0.26], [0.15, 0.26], [-0.15, -0.26], [0.15, -0.26]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.42, 8), coatMat);
+          leg.position.set(lx, 0.21, lz);
+          leg.castShadow = true;
+          g.add(leg);
+          legs.push(leg);
+        });
+
+      } else {
+        // Jersey / Holstein Spotted Dairy Cow
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
+        const spotMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+        const snoutMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.7 });
+
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.68, 1.25), whiteMat);
+        torso.position.y = 0.76;
+        torso.castShadow = true;
+        g.add(torso);
+
+        // Dark Cow Patches
+        const patch1 = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.36, 0.45), spotMat);
+        patch1.position.set(0, 0.84, 0.1);
+        g.add(patch1);
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.42, 0.46), whiteMat);
+        head.position.set(0, 0.96, 0.76);
+        head.castShadow = true;
+        g.add(head);
+
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.16), snoutMat);
+        snout.position.set(0, 0.86, 1.0);
+        g.add(snout);
+
+        [-0.16, 0.16].forEach(hx => {
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+          horn.position.set(hx, 1.22, 0.72);
+          horn.rotation.z = hx < 0 ? 0.35 : -0.35;
+          g.add(horn);
+        });
+
+        tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6), spotMat);
+        tail.position.set(0, 0.72, -0.68);
+        tail.rotation.x = 0.25;
+        g.add(tail);
+
+        [[-0.24, 0.42], [0.24, 0.42], [-0.24, -0.42], [0.24, -0.42]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.5, 8), whiteMat);
+          leg.position.set(lx, 0.25, lz);
+          leg.castShadow = true;
+          g.add(leg);
+          legs.push(leg);
+        });
+      }
+
+      g.position.set((Math.random() - 0.5) * 4.2, 0.16, -1.6 + (Math.random() - 0.5) * 3.2);
+      scene.add(g);
+      return { mesh: g, legs, leftWing, rightWing, tail, tx: g.position.x, tz: g.position.z, phase: Math.random() * 6 };
+    }
+
     function spawn3DAnimal(type) {
       if (animalList.length >= 25) return;
-      const g = new THREE.Group();
-      const cfg = type === 'hen'
-        ? { color: 0xffffff, s: 0.55, comb: 0xef4444 }
-        : type === 'goat'
-        ? { color: 0xd6d3d1, s: 0.85, comb: 0x78350f }
-        : { color: 0x92400e, s: 1.15, comb: 0xfef3c7 };
-
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65 * cfg.s, 0.5 * cfg.s, 0.95 * cfg.s), new THREE.MeshLambertMaterial({ color: cfg.color }));
-      body.position.y = 0.4 * cfg.s;
-      body.castShadow = true;
-      g.add(body);
-
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.4 * cfg.s, 0.4 * cfg.s, 0.4 * cfg.s), new THREE.MeshLambertMaterial({ color: cfg.color }));
-      head.position.set(0, 0.68 * cfg.s, 0.5 * cfg.s);
-      g.add(head);
-
-      const accent = new THREE.Mesh(new THREE.BoxGeometry(0.2 * cfg.s, 0.2 * cfg.s, 0.2 * cfg.s), new THREE.MeshLambertMaterial({ color: cfg.comb }));
-      accent.position.set(0, 0.92 * cfg.s, 0.55 * cfg.s);
-      g.add(accent);
-
-      g.position.set((Math.random() - 0.5) * 4, 0.15, -1 + (Math.random() - 0.5) * 3);
-      scene.add(g);
-      animalList.push({ mesh: g, tx: g.position.x, tz: g.position.z, hop: Math.random() * 6 });
+      animalList.push(createArticulatedAnimal(type));
     }
 
     function removeOneAnimalMesh() {
@@ -756,32 +1058,29 @@
     function spawnProduceCrate() {
       if (produceDrops.length >= 8 || getTotalAnimals() === 0) return;
       const crate = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 0.35, 0.45),
-        new THREE.MeshLambertMaterial({ color: 0xfef08a })
+        new THREE.BoxGeometry(0.46, 0.34, 0.46),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.6 })
       );
-      crate.position.set((Math.random() - 0.5) * 4.5, 0.32, -0.5 + (Math.random() - 0.5) * 3.5);
+      crate.position.set((Math.random() - 0.5) * 4.5, 0.34, -1.4 + (Math.random() - 0.5) * 3.2);
       crate.castShadow = true;
       scene.add(crate);
       produceDrops.push(crate);
     }
 
+    // Articulated Walk-In Village Customers
     function spawnCustomer() {
       if (customerList.length >= 3) return;
-      const g = new THREE.Group();
-      const colors = [0x38bdf8, 0xa855f7, 0x10b981, 0xf43f5e];
-      const shirt = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28, 0.32, 0.95, 10),
-        new THREE.MeshLambertMaterial({ color: colors[Math.floor(Math.random() * colors.length)] })
-      );
-      shirt.position.y = 0.5;
-      g.add(shirt);
-      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshLambertMaterial({ color: 0xfdba74 }));
-      hd.position.y = 1.18;
-      g.add(hd);
-
-      g.position.set(2.8, 0.15, 7.2);
-      scene.add(g);
-      customerList.push({ mesh: g, phase: 'in' });
+      const outfits = [
+        { shirtColor: 0x0284c7, pantsColor: 0x1e293b, skinColor: 0xfdba74, hairColor: 0x451a03 },
+        { shirtColor: 0x9333ea, pantsColor: 0x334155, skinColor: 0xd97706, hairColor: 0x1c1917 },
+        { shirtColor: 0x16a34a, pantsColor: 0x78350f, skinColor: 0xfed7aa, hairColor: 0x713f12 }
+      ];
+      const pick = outfits[Math.floor(Math.random() * outfits.length)];
+      const rig = createHumanCharacter({ ...pick, hasHat: false, hasBraids: false });
+      rig.root.position.set(4.2, 0.14, 7.6);
+      rig.root.rotation.y = Math.PI;
+      scene.add(rig.root);
+      customerList.push({ rig, phase: 'in', walkCycle: 0 });
     }
 
     // ==========================================
@@ -917,11 +1216,12 @@
     }
 
     // ==========================================
-    // 9. Main 60 FPS Game Loop
+    // 9. Main 60 FPS Animation Loop
     // ==========================================
     const clock = new THREE.Clock();
     let crateTimer = 0;
     let custTimer = 0;
+    let meeraWalkCycle = 0;
 
     function animate() {
       requestAnimationFrame(animate);
@@ -939,22 +1239,35 @@
       if (moveLen > 0.05 && !isAdPlaying) {
         const nx = mx / Math.max(1, moveLen);
         const nz = mz / Math.max(1, moveLen);
-        meera.position.x = THREE.MathUtils.clamp(meera.position.x + nx * 6.5 * dt, -9, 9);
-        meera.position.z = THREE.MathUtils.clamp(meera.position.z + nz * 6.5 * dt, -6, 8.2);
+        meera.position.x = THREE.MathUtils.clamp(meera.position.x + nx * 6.5 * dt, -10, 10);
+        meera.position.z = THREE.MathUtils.clamp(meera.position.z + nz * 6.5 * dt, -6.5, 8.6);
         meera.rotation.y = Math.atan2(nx, nz);
-        meera.position.y = 0.15 + Math.abs(Math.sin(clock.elapsedTime * 14)) * 0.12;
+
+        // Articulated limb swing animation for Meera
+        meeraWalkCycle += dt * 14;
+        const swing = Math.sin(meeraWalkCycle) * 0.65;
+        meeraRig.leftLeg.rotation.x = swing;
+        meeraRig.rightLeg.rotation.x = -swing;
+        meeraRig.leftArm.rotation.x = -swing * 0.8;
+        meeraRig.rightArm.rotation.x = swing * 0.8;
+        meera.position.y = 0.14 + Math.abs(Math.sin(meeraWalkCycle)) * 0.08;
       } else {
-        meera.position.y = 0.15;
+        // Smoothly return Meera's limbs to idle stance
+        meeraRig.leftLeg.rotation.x *= 0.82;
+        meeraRig.rightLeg.rotation.x *= 0.82;
+        meeraRig.leftArm.rotation.x *= 0.82;
+        meeraRig.rightArm.rotation.x *= 0.82;
+        meera.position.y = 0.14;
       }
 
-      // Smooth Isometric Follow Camera (Matches Screenshot Angle)
+      // Smooth Isometric Follow Camera
       camera.position.lerp(
-        new THREE.Vector3(meera.position.x, meera.position.y + 10.5, meera.position.z + 11.5),
+        new THREE.Vector3(meera.position.x, meera.position.y + 11.2, meera.position.z + 12.2),
         0.1
       );
       camera.lookAt(meera.position.x, 0.8, meera.position.z - 1.2);
 
-      // Check 3D Ground Pads (Stand on pad to pay & unlock)
+      // Check 3D Ground Pads
       let nearestAffordablePad = null;
       let bestDist = Infinity;
 
@@ -999,10 +1312,10 @@
         }
       });
 
-      // Update Glowing Blue Guide Line (Points to produce, shop counter, or next upgrade)
+      // Update Glowing Blue Guide Line
       let guideTarget = null;
       if (state.basketItems >= state.maxBasket || (state.basketItems > 0 && produceDrops.length === 0)) {
-        guideTarget = new THREE.Vector3(2.8, 0.25, 3.0); // Shop Counter drop-off
+        guideTarget = new THREE.Vector3(4.2, 0.22, 3.3);
       } else if (produceDrops.length > 0) {
         guideTarget = produceDrops[0].position;
       } else if (nearestAffordablePad) {
@@ -1019,7 +1332,7 @@
         guideLine.visible = false;
       }
 
-      // Spawn & Pick Up Produce Crates in Pasture
+      // Spawn & Pick Up Produce Crates
       crateTimer += dt;
       if (crateTimer > 2.2) {
         crateTimer = 0;
@@ -1045,7 +1358,7 @@
       // Sell Basket Items at Shop Counter
       if (
         state.basketItems > 0 &&
-        Math.hypot(meera.position.x - 2.8, meera.position.z - 2.6) < 1.6
+        Math.hypot(meera.position.x - 4.2, meera.position.z - 3.3) < 1.65
       ) {
         const perItem = Math.max(8, Math.floor((8 + getPassivePerSec() * 0.4) * getMultiplier()));
         const payout = state.basketItems * perItem;
@@ -1054,29 +1367,39 @@
         state.basketItems = 0;
         basketVisual.visible = false;
         playBeep([784, 1046, 1318], 0.14);
-        spawnPopup3D(shopCounter.position, `+$${formatNum(payout)}!`, '#4ade80');
+        spawnPopup3D(shopGroup.position, `+$${formatNum(payout)}!`, '#4ade80');
         pads.forEach(refreshPadLabel);
         saveGame();
       }
 
-      // Roaming 3D Animals
+      // Animate Articulated 3D Animals (Leg swing, wing flap, tail wag)
       animalList.forEach(a => {
         const dx = a.tx - a.mesh.position.x;
         const dz = a.tz - a.mesh.position.z;
         const d = Math.hypot(dx, dz);
         if (d < 0.3) {
-          a.tx = (Math.random() - 0.5) * 4.5;
-          a.tz = -1 + (Math.random() - 0.5) * 3.5;
+          a.tx = (Math.random() - 0.5) * 4.2;
+          a.tz = -1.6 + (Math.random() - 0.5) * 3.2;
         } else {
-          a.mesh.position.x += (dx / d) * 0.8 * dt;
-          a.mesh.position.z += (dz / d) * 0.8 * dt;
+          a.mesh.position.x += (dx / d) * 0.75 * dt;
+          a.mesh.position.z += (dz / d) * 0.75 * dt;
           a.mesh.rotation.y = Math.atan2(dx, dz);
-          a.hop += dt * 8;
-          a.mesh.position.y = 0.15 + Math.abs(Math.sin(a.hop)) * 0.1;
+          a.phase += dt * 10;
+
+          a.legs.forEach((leg, idx) => {
+            leg.rotation.x = Math.sin(a.phase + (idx % 2 === 0 ? 0 : Math.PI)) * 0.45;
+          });
+          if (a.leftWing && a.rightWing) {
+            a.leftWing.rotation.z = Math.abs(Math.sin(a.phase * 1.4)) * 0.6;
+            a.rightWing.rotation.z = -Math.abs(Math.sin(a.phase * 1.4)) * 0.6;
+          }
+          if (a.tail) {
+            a.tail.rotation.z = Math.sin(a.phase) * 0.35;
+          }
         }
       });
 
-      // Walk-In Customers Visiting the Farm Shop
+      // Walk-In Customers with Articulated Walking Limbs
       custTimer += dt;
       if (custTimer > 3.2 && getTotalAnimals() > 0) {
         custTimer = 0;
@@ -1084,13 +1407,23 @@
       }
       for (let i = customerList.length - 1; i >= 0; i--) {
         const c = customerList[i];
+        c.walkCycle += dt * 12;
+        const cSwing = Math.sin(c.walkCycle) * 0.55;
+        c.rig.leftLeg.rotation.x = cSwing;
+        c.rig.rightLeg.rotation.x = -cSwing;
+        c.rig.leftArm.rotation.x = -cSwing * 0.7;
+        c.rig.rightArm.rotation.x = cSwing * 0.7;
+
         if (c.phase === 'in') {
-          c.mesh.position.z -= 2.4 * dt;
-          if (c.mesh.position.z <= 3.1) c.phase = 'out';
+          c.rig.root.position.z -= 2.3 * dt;
+          if (c.rig.root.position.z <= 3.6) {
+            c.phase = 'out';
+            c.rig.root.rotation.y = 0;
+          }
         } else {
-          c.mesh.position.z += 2.4 * dt;
-          if (c.mesh.position.z > 8.5) {
-            scene.remove(c.mesh);
+          c.rig.root.position.z += 2.3 * dt;
+          if (c.rig.root.position.z > 9.0) {
+            scene.remove(c.rig.root);
             customerList.splice(i, 1);
           }
         }
@@ -1130,7 +1463,6 @@
     pads.forEach(refreshPadLabel);
     animate();
 
-    // Passive Income Tick
     setInterval(() => {
       if (isAdPlaying) return;
       const cps = getPassivePerSec();
