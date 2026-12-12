@@ -3,10 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Chai & Cafe Tycoon - Idle Game</title>
+  <title>Meera's Farm & Shop Tycoon</title>
 
-  <!-- 1. Google AdSense H5 Games Ad Placement API -->
-  <!-- Remove data-adbreak-test="on" when deploying to production -->
+  <!-- PWA Manifest & Mobile Web App Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d1522" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Meera's Farm" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23166534'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google AdSense H5 Games Ad Placement API -->
+  <!-- Replace ca-pub-XXXXXXXXXXXXXXXX and remove data-adbreak-test="on" when going live -->
   <script async
     data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
     data-adbreak-test="on"
@@ -16,78 +25,450 @@
   <script>
     window.adsbygoogle = window.adsbygoogle || [];
     const adBreak = adConfig = function(o) { adsbygoogle.push(o); };
-    adConfig({
-      preloadAdBreaks: 'on',
-      sound: 'off'
-    });
+    adConfig({ preloadAdBreaks: 'on', sound: 'off' });
   </script>
 
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 440px; min-height: 100vh; background: #1e293b; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-    .header { background: #0f172a; padding: 16px; border-radius: 14px; text-align: center; border: 1px solid #334155; }
-    .balance { font-size: 32px; font-weight: 800; color: #38bdf8; margin: 4px 0; }
-    .rate { font-size: 14px; color: #94a3b8; }
+    body { margin: 0; background: #0b131e; color: #f8fafc; display: flex; justify-content: center; overflow-x: hidden; }
+    .app { width: 100%; max-width: 450px; min-height: 100vh; background: #131c2e; padding: 14px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 28px; position: relative; }
+
+    /* Top Balance & Level Header */
+    .header { background: #0d1522; padding: 14px; border-radius: 16px; border: 1px solid #26354d; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; gap: 6px; }
+    .header-actions { display: flex; align-items: center; gap: 5px; }
+    .install-btn {
+      display: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: 1px solid #60a5fa;
+      color: #fff;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sound-btn { background: #1e293b; border: 1px solid #334155; color: #f8fafc; border-radius: 8px; padding: 3px 8px; font-size: 13px; cursor: pointer; }
+    .seed-pill { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; padding: 3px 8px; border-radius: 999px; font-weight: 800; font-size: 11px; }
+    .level-badge { background: #065f46; color: #6ee7b7; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+    .balance { font-size: 32px; font-weight: 800; color: #38bdf8; margin: 4px 0; text-align: center; }
+    .rate { font-size: 13px; color: #94a3b8; text-align: center; }
+
+    /* Visual Farm & Shop Canvas Card */
+    .farm-stage {
+      background: linear-gradient(180deg, #1e3a5f 0%, #1d4ed8 35%, #15803d 36%, #166534 100%);
+      border-radius: 16px;
+      border: 1px solid #334155;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .buildings-row { display: flex; justify-content: space-between; align-items: flex-end; z-index: 2; }
+    .building-box { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 8px 10px; text-align: center; }
+    .building-icon { font-size: 28px; line-height: 1.1; }
+    .building-label { font-size: 11px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+    .pasture-strip {
+      background: rgba(6, 78, 59, 0.65);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 18px;
+      margin-top: 8px;
+    }
+    .land-pill { font-size: 11px; color: #d1fae5; background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 999px; margin-left: auto; }
+
+    /* Rewarded Ad Buttons */
     .boost-bar { display: flex; gap: 8px; }
-    .ad-btn { flex: 1; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; }
-    .ad-btn:disabled { background: #475569; color: #cbd5e1; cursor: not-allowed; }
-    .tap-zone { background: #334155; border: 2px solid #38bdf8; border-radius: 16px; padding: 24px; text-align: center; cursor: pointer; transition: transform 0.05s; }
-    .tap-zone:active { transform: scale(0.97); }
-    .shop { display: flex; flex-direction: column; gap: 10px; }
-    .card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .card-info h4 { margin: 0 0 4px 0; font-size: 15px; }
-    .card-info p { margin: 0; font-size: 12px; color: #94a3b8; }
-    .buy-btn { background: #10b981; color: #064e3b; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 800; cursor: pointer; min-width: 95px; }
-    .buy-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .ad-btn { flex: 1; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; padding: 11px 8px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12px; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.25); }
+    .ad-btn:disabled { background: #334155; color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+
+    /* Tap Shop Zone */
+    .tap-zone { background: #1e293b; border: 2px solid #38bdf8; border-radius: 14px; padding: 14px; text-align: center; cursor: pointer; transition: transform 0.06s, background 0.1s; display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; }
+    .tap-zone:active { transform: scale(0.96); background: #263449; }
+
+    /* Navigation Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; background: #0d1522; padding: 5px; border-radius: 12px; border: 1px solid #26354d; }
+    .tab-btn { background: transparent; border: none; color: #94a3b8; padding: 9px 2px; border-radius: 8px; font-weight: 700; font-size: 11.5px; cursor: pointer; position: relative; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+    .tab-btn.prestige-ready::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      background: #fbbf24;
+      border-radius: 50%;
+    }
+
+    /* Cards List */
+    .list-area { display: flex; flex-direction: column; gap: 9px; }
+    .card { background: #0d1522; border: 1px solid #26354d; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .card-left { display: flex; align-items: center; gap: 10px; }
+    .card-emoji { font-size: 28px; background: #1e293b; width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-info h4 { margin: 0 0 3px 0; font-size: 14px; }
+    .card-info p { margin: 0; font-size: 11.5px; color: #94a3b8; }
+    .btn-group { display: flex; flex-direction: column; gap: 5px; min-width: 96px; }
+    .buy-btn { background: #10b981; color: #052e16; border: none; padding: 8px 10px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; transition: transform 0.06s; }
+    .buy-btn:active:not(:disabled) { transform: scale(0.95); }
+    .buy-btn:disabled { background: #26354d; color: #64748b; cursor: not-allowed; }
+    .sell-btn { background: #334155; color: #fbbf24; border: 1px solid #475569; padding: 5px 8px; border-radius: 7px; font-weight: 700; font-size: 11px; cursor: pointer; }
+    .sell-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Prestige Panel Card */
+    .prestige-card {
+      background: linear-gradient(180deg, #172033 0%, #0d1522 100%);
+      border: 1px solid #f59e0b;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .prestige-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: #0b131e; border: 1px solid #26354d; border-radius: 10px; padding: 10px; }
+    .stat-label { font-size: 11px; color: #94a3b8; }
+    .stat-val { font-size: 18px; font-weight: 800; color: #fcd34d; margin-top: 2px; }
+    .prestige-btn {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1e1b04;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+    .prestige-btn:disabled { background: #26354d; color: #64748b; box-shadow: none; cursor: not-allowed; }
+
+    /* Floating Popups */
+    .float-pop {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 18px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      z-index: 100;
+      transform: translate(-50%, -50%);
+      animation: floatUpFade 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, -20%) scale(0.85); }
+      30% { opacity: 1; transform: translate(-50%, -75%) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -170%) scale(1); }
+    }
+
+    /* Footer */
+    .footer-links {
+      text-align: center;
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .footer-links a {
+      color: #94a3b8;
+      text-decoration: underline;
+    }
+
+    /* Modal & Toast */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
     .modal-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; text-align: center; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc; padding: 10px 16px; border-radius: 999px; font-size: 13px; display: none; z-index: 60; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; display: none; z-index: 60; white-space: nowrap; }
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- Top Cash Header -->
     <div class="header">
-      <div style="font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#94a3b8;">Cafe Empire Cash</div>
-      <div class="balance" id="cashDisplay">$0</div>
-      <div class="rate" id="rateDisplay">$0 / sec (1x Multiplier)</div>
+      <div class="top-row">
+        <span>MEERA'S FARM</span>
+        <div class="header-actions">
+          <button class="install-btn" id="installPwaBtn" onclick="installPWA()">📲 Install</button>
+          <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+          <span class="seed-pill" id="seedHeaderBadge">🌱 0</span>
+          <span class="level-badge" id="farmLevelBadge">Lv.1</span>
+        </div>
+      </div>
+      <div class="balance" id="cashDisplay">$25</div>
+      <div class="rate" id="rateDisplay">$0 / sec (1x Farm Multiplier)</div>
     </div>
 
+    <!-- Visual Farm House + Woman Shopkeeper + Live Animals -->
+    <div class="farm-stage">
+      <div class="buildings-row">
+        <div class="building-box">
+          <div class="building-icon" id="houseIcon">🏚️</div>
+          <div class="building-label" id="houseLabel">Rustic Shed</div>
+        </div>
+        <div class="building-box">
+          <div class="building-icon">👩🏽‍🌾🏪</div>
+          <div class="building-label" id="shopLabel">Roadside Stall</div>
+        </div>
+      </div>
+      <div class="pasture-strip" id="pastureView">
+        <span style="font-size:12px; color:#a7f3d0;">Buy animals to fill your land...</span>
+      </div>
+    </div>
+
+    <!-- AdSense Rewarded Boost Buttons -->
     <div class="boost-bar">
-      <button class="ad-btn" id="boostBtn" onclick="triggerRewardedAd('boost')">📺 Watch Ad: 2x Profit (60s)</button>
-      <button class="ad-btn" id="cashBtn" onclick="triggerRewardedAd('cash')">📺 Free Cash Drop</button>
+      <button class="ad-btn" id="boostBtn" onclick="triggerRewardedAd('boost')">📺 2x Shop Rush (60s)</button>
+      <button class="ad-btn" id="cashBtn" onclick="triggerRewardedAd('cash')">📺 Village Merchant Grant</button>
     </div>
 
+    <!-- Tap to Sell Farm Produce -->
     <div class="tap-zone" id="tapBtn">
-      <div style="font-size:36px;">☕</div>
-      <div style="font-weight:700; margin-top:6px;">Serve Order (+$<span id="tapVal">1</span>)</div>
+      <div style="font-size:32px;">🧺</div>
+      <div style="text-align:left;">
+        <div style="font-weight:800; font-size:15px;">Sell Fresh Basket (+$<span id="tapVal">1</span>)</div>
+        <div style="font-size:11.5px; color:#94a3b8;">Tap to serve walk-in village customers</div>
+      </div>
     </div>
 
-    <div class="shop" id="shopList"></div>
+    <!-- Category Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-animals" onclick="switchTab('animals')">🐄 Animals</button>
+      <button class="tab-btn" id="tab-land" onclick="switchTab('land')">🌾 Land</button>
+      <button class="tab-btn" id="tab-shop" onclick="switchTab('shop')">🏡 Estate</button>
+      <button class="tab-btn" id="tab-prestige" onclick="switchTab('prestige')">✨ Prestige</button>
+    </div>
+
+    <!-- Dynamic Upgrade / Buy / Sell / Prestige List -->
+    <div class="list-area" id="mainList"></div>
+
+    <!-- AdSense Mandatory Privacy Policy & Game Guide Link -->
+    <div class="footer-links">
+      <a href="./privacy.html">Privacy Policy &amp; Game Rules</a>
+    </div>
   </div>
 
   <!-- Offline Earnings Modal -->
   <div class="modal" id="offlineModal">
     <div class="modal-box">
-      <h3>Welcome Back!</h3>
+      <h3>Welcome Back, Meera! 👩🏽‍🌾</h3>
       <p id="offlineText" style="color:#cbd5e1; font-size:14px;"></p>
-      <button class="ad-btn" id="offlineDoubleBtn" style="width:100%; margin-bottom:8px;" onclick="triggerRewardedAd('offline')">📺 Watch Ad to DOUBLE It!</button>
+      <button class="ad-btn" id="offlineDoubleBtn" style="width:100%; margin-bottom:8px;" onclick="triggerRewardedAd('offline')">📺 Watch Ad to DOUBLE Earnings!</button>
       <button class="buy-btn" style="width:100%; background:#334155; color:#fff;" onclick="claimOffline(false)">Collect Normal</button>
+    </div>
+  </div>
+
+  <!-- Prestige Confirmation Modal -->
+  <div class="modal" id="prestigeModal">
+    <div class="modal-box" style="border-color:#fbbf24;">
+      <h3 style="color:#fcd34d; margin-top:0;">Sell Estate & Rebirth? 🌱</h3>
+      <p id="prestigeModalText" style="color:#cbd5e1; font-size:13.5px; line-height:1.45;"></p>
+      <button class="prestige-btn" style="width:100%; margin-bottom:8px;" onclick="confirmPrestige()">✨ Claim Golden Seeds & Start Fresh</button>
+      <button class="buy-btn" style="width:100%; background:#334155; color:#fff;" onclick="closePrestigeModal()">Keep Farming</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const UPGRADES = [
-      { id: 'tea', name: 'Tea Stall', baseCost: 15, baseIncome: 1, owned: 0 },
-      { id: 'bakery', name: 'Snacks Counter', baseCost: 100, baseIncome: 8, owned: 0 },
-      { id: 'cafe', name: 'Coffee Lounge', baseCost: 1100, baseIncome: 65, owned: 0 },
-      { id: 'kitchen', name: 'Cloud Kitchen', baseCost: 12000, baseIncome: 520, owned: 0 },
-      { id: 'franchise', name: 'City Franchise', baseCost: 130000, baseIncome: 4100, owned: 0 }
+    // ==========================================
+    // PWA Service Worker & Native Install Prompt
+    // ==========================================
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('SW registration skipped:', err);
+        });
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.style.display = 'inline-block';
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) {
+        showToast('Use browser menu → "Add to Home Screen"');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installPwaBtn').style.display = 'none';
+        showToast("🎉 Installing Meera's Farm App!");
+      }
+      deferredInstallPrompt = null;
+    }
+
+    window.addEventListener('appinstalled', () => {
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.style.display = 'none';
+      deferredInstallPrompt = null;
+    });
+
+    // ==========================================
+    // Zero-Asset Web Audio Sound Synthesizer
+    // ==========================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playSound('tap');
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'tap') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.08);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+
+      } else if (type === 'buyAnimal') {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const start = now + i * 0.055;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.16, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.18);
+        });
+
+      } else if (type === 'sell') {
+        [987.77, 1318.51].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const start = now + i * 0.07;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.16, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.25);
+        });
+
+      } else if (type === 'upgrade') {
+        [440, 554.37, 659.25, 880].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const start = now + i * 0.065;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.17, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.24);
+        });
+
+      } else if (type === 'prestige') {
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const start = now + i * 0.08;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.19, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.45);
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#4ade80') {
+      const pop = document.createElement('div');
+      pop.className = 'float-pop';
+      pop.textContent = text;
+      pop.style.left = `${x}px`;
+      pop.style.top = `${y}px`;
+      pop.style.color = color;
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 860);
+    }
+
+    // ==========================================
+    // Game Data (Animals, Land, Buildings)
+    // ==========================================
+    const ANIMALS = [
+      { id: 'hen', emoji: '🐓', name: 'Free-Range Hen', product: 'Fresh Eggs', baseCost: 20, income: 2, reqLand: 1, owned: 0 },
+      { id: 'goat', emoji: '🐐', name: 'Mountain Goat', product: 'Goat Milk & Cheese', baseCost: 140, income: 14, reqLand: 1, owned: 0 },
+      { id: 'cow', emoji: '🐄', name: 'Jersey Dairy Cow', product: 'Organic Milk & Ghee', baseCost: 950, income: 85, reqLand: 2, owned: 0 },
+      { id: 'sheep', emoji: '🐑', name: 'Merino Sheep', product: 'Fine Wool', baseCost: 5200, income: 420, reqLand: 3, owned: 0 },
+      { id: 'bees', emoji: '🐝', name: 'Orchard Bee Hive', product: 'Wild Forest Honey', baseCost: 28000, income: 2100, reqLand: 4, owned: 0 }
     ];
 
-    let state = { cash: 0, tapPower: 1, boostEndsAt: 0, lastSaved: Date.now() };
+    const LAND_PLOTS = [
+      { level: 1, name: 'Starter Courtyard (0.5 Acre)', capacity: 6, cost: 0, unlocked: true },
+      { level: 2, name: 'Green Clover Meadow (2 Acres)', capacity: 15, cost: 500, unlocked: false },
+      { level: 3, name: 'Riverside Grazing Field (5 Acres)', capacity: 30, cost: 3500, unlocked: false },
+      { level: 4, name: 'Sunny Orchard Hills (10 Acres)', capacity: 55, cost: 22000, unlocked: false },
+      { level: 5, name: 'Grand Valley Estate (25 Acres)', capacity: 100, cost: 150000, unlocked: false }
+    ];
+
+    const BUILDINGS = [
+      { id: 'stall', emoji: '🏪', name: 'Farm Shop Display', desc: '+$2 per customer tap', baseCost: 35, tapBonus: 2, multBonus: 0, level: 0 },
+      { id: 'house', emoji: '🏡', name: 'Farmhouse Renovation', desc: '+15% all farm income', baseCost: 250, tapBonus: 0, multBonus: 0.15, level: 0 },
+      { id: 'dairy', emoji: '🥛', name: 'Cheese & Ghee Workshop', desc: '+$15 per customer tap', baseCost: 1800, tapBonus: 15, multBonus: 0.10, level: 0 },
+      { id: 'market', emoji: '🚚', name: 'Town Delivery Van', desc: '+25% all farm income', baseCost: 14000, tapBonus: 40, multBonus: 0.25, level: 0 }
+    ];
+
+    const PRESTIGE_THRESHOLD = 10000;
+    const SEED_BONUS_PER_UNIT = 0.25;
+
+    let state = {
+      cash: 25,
+      runEarnings: 25,
+      goldenSeeds: 0,
+      prestiges: 0,
+      boostEndsAt: 0,
+      lastSaved: Date.now(),
+      activeTab: 'animals'
+    };
     let pendingOfflineCash = 0;
     let isAdPlaying = false;
 
@@ -96,56 +477,7 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => { el.style.display = 'none'; }, 3000);
-    }
-
-    function loadGame() {
-      const saved = JSON.parse(localStorage.getItem('tycoonSave') || 'null');
-      if (saved) {
-        state.cash = saved.cash || 0;
-        state.tapPower = saved.tapPower || 1;
-        state.boostEndsAt = saved.boostEndsAt || 0;
-        UPGRADES.forEach((u, i) => u.owned = saved.owned?.[i] || 0);
-
-        const offlineSecs = Math.min(14400, Math.floor((Date.now() - (saved.lastSaved || Date.now())) / 1000));
-        const cps = getBaseIncomePerSec();
-        if (offlineSecs > 15 && cps > 0) {
-          pendingOfflineCash = Math.floor(offlineSecs * cps * 0.5);
-          document.getElementById('offlineText').textContent = `Your cafes earned $${formatNum(pendingOfflineCash)} while you were away.`;
-          document.getElementById('offlineModal').style.display = 'flex';
-        }
-      }
-    }
-
-    function saveGame() {
-      state.lastSaved = Date.now();
-      localStorage.setItem('tycoonSave', JSON.stringify({
-        cash: state.cash,
-        tapPower: state.tapPower,
-        boostEndsAt: state.boostEndsAt,
-        lastSaved: state.lastSaved,
-        owned: UPGRADES.map(u => u.owned)
-      }));
-    }
-
-    function claimOffline(doubleReward) {
-      state.cash += doubleReward ? pendingOfflineCash * 2 : pendingOfflineCash;
-      pendingOfflineCash = 0;
-      document.getElementById('offlineModal').style.display = 'none';
-      saveGame();
-      render();
-    }
-
-    function getCost(u) {
-      return Math.ceil(u.baseCost * Math.pow(1.15, u.owned));
-    }
-
-    function getBaseIncomePerSec() {
-      return UPGRADES.reduce((sum, u) => sum + (u.owned * u.baseIncome), 0);
-    }
-
-    function getMultiplier() {
-      return Date.now() < state.boostEndsAt ? 2 : 1;
+      el._timer = setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
     function formatNum(n) {
@@ -155,124 +487,470 @@
       return (n / Math.pow(1000, order + 1)).toFixed(2) + units[order];
     }
 
+    function getClaimableSeeds() {
+      if (state.runEarnings < PRESTIGE_THRESHOLD) return 0;
+      return Math.floor(Math.sqrt(state.runEarnings / PRESTIGE_THRESHOLD));
+    }
+
+    function getSeedMultiplier() {
+      return +(1 + state.goldenSeeds * SEED_BONUS_PER_UNIT).toFixed(2);
+    }
+
+    function getNextSeedRequirement() {
+      const nextSeedCount = getClaimableSeeds() + 1;
+      return Math.pow(nextSeedCount, 2) * PRESTIGE_THRESHOLD;
+    }
+
+    function getLandLevel() {
+      return LAND_PLOTS.filter(p => p.unlocked).length;
+    }
+
+    function getMaxAnimals() {
+      const currentPlot = LAND_PLOTS[getLandLevel() - 1];
+      return currentPlot ? currentPlot.capacity : 6;
+    }
+
+    function getTotalAnimals() {
+      return ANIMALS.reduce((sum, a) => sum + a.owned, 0);
+    }
+
+    function getAnimalCost(a) {
+      return Math.ceil(a.baseCost * Math.pow(1.18, a.owned));
+    }
+
+    function getAnimalSellValue(a) {
+      return Math.max(10, Math.floor(getAnimalCost(a) * 0.65));
+    }
+
+    function getBuildingCost(b) {
+      return Math.ceil(b.baseCost * Math.pow(1.45, b.level));
+    }
+
+    function getGlobalMultiplier() {
+      const buildingMult = BUILDINGS.reduce((sum, b) => sum + (b.level * b.multBonus), 1);
+      const seedMult = getSeedMultiplier();
+      const adMult = Date.now() < state.boostEndsAt ? 2 : 1;
+      return +(buildingMult * seedMult * adMult).toFixed(2);
+    }
+
+    function getIncomePerSec() {
+      const base = ANIMALS.reduce((sum, a) => sum + (a.owned * a.income), 0);
+      return base * getGlobalMultiplier();
+    }
+
+    function getTapValue() {
+      const baseTap = 1 + BUILDINGS.reduce((sum, b) => sum + (b.level * b.tapBonus), 0);
+      const seedMult = getSeedMultiplier();
+      const adMult = Date.now() < state.boostEndsAt ? 2 : 1;
+      return Math.max(1, Math.floor(baseTap * seedMult * adMult));
+    }
+
+    function saveGame() {
+      state.lastSaved = Date.now();
+      localStorage.setItem('meeraFarmSave_v2', JSON.stringify({
+        cash: state.cash,
+        runEarnings: state.runEarnings,
+        goldenSeeds: state.goldenSeeds,
+        prestiges: state.prestiges,
+        boostEndsAt: state.boostEndsAt,
+        lastSaved: state.lastSaved,
+        animals: ANIMALS.map(a => a.owned),
+        land: LAND_PLOTS.map(l => l.unlocked),
+        buildings: BUILDINGS.map(b => b.level)
+      }));
+    }
+
+    function loadGame() {
+      const saved = JSON.parse(localStorage.getItem('meeraFarmSave_v2') || localStorage.getItem('meeraFarmSave_v1') || 'null');
+      if (!saved) return;
+      state.cash = saved.cash ?? 25;
+      state.runEarnings = saved.runEarnings ?? state.cash;
+      state.goldenSeeds = saved.goldenSeeds || 0;
+      state.prestiges = saved.prestiges || 0;
+      state.boostEndsAt = saved.boostEndsAt || 0;
+      ANIMALS.forEach((a, i) => a.owned = saved.animals?.[i] || 0);
+      LAND_PLOTS.forEach((l, i) => l.unlocked = i === 0 ? true : !!saved.land?.[i]);
+      BUILDINGS.forEach((b, i) => b.level = saved.buildings?.[i] || 0);
+
+      const offlineSecs = Math.min(14400, Math.floor((Date.now() - (saved.lastSaved || Date.now())) / 1000));
+      const cps = getIncomePerSec();
+      if (offlineSecs > 15 && cps > 0) {
+        pendingOfflineCash = Math.floor(offlineSecs * cps * 0.5);
+        document.getElementById('offlineText').textContent = `While you were away, Meera's shop earned $${formatNum(pendingOfflineCash)} from farm produce!`;
+        document.getElementById('offlineModal').style.display = 'flex';
+      }
+    }
+
+    function claimOffline(doubleReward) {
+      const payout = doubleReward ? pendingOfflineCash * 2 : pendingOfflineCash;
+      state.cash += payout;
+      state.runEarnings += payout;
+      pendingOfflineCash = 0;
+      document.getElementById('offlineModal').style.display = 'none';
+      playSound('sell');
+      saveGame();
+      render();
+    }
+
+    function buyAnimal(idx, event) {
+      const a = ANIMALS[idx];
+      const cost = getAnimalCost(a);
+      if (getLandLevel() < a.reqLand) {
+        showToast(`Unlock Land Level ${a.reqLand} first!`);
+        return;
+      }
+      if (getTotalAnimals() >= getMaxAnimals()) {
+        showToast('Pasture full! Buy more land to expand.');
+        return;
+      }
+      if (state.cash >= cost) {
+        state.cash -= cost;
+        a.owned++;
+        playSound('buyAnimal');
+
+        if (event) {
+          const rect = event.currentTarget.getBoundingClientRect();
+          const x = event.clientX || (rect.left + rect.width / 2);
+          const y = event.clientY || rect.top;
+          spawnFloatingText(x, y, `${a.emoji} -$${formatNum(cost)}`, '#38bdf8');
+        }
+
+        saveGame();
+        render();
+      }
+    }
+
+    function sellAnimal(idx, event) {
+      const a = ANIMALS[idx];
+      if (a.owned <= 0) return;
+      const payout = getAnimalSellValue(a);
+      a.owned--;
+      state.cash += payout;
+      state.runEarnings += payout;
+      playSound('sell');
+
+      if (event) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x = event.clientX || (rect.left + rect.width / 2);
+        const y = event.clientY || rect.top;
+        spawnFloatingText(x, y, `+$${formatNum(payout)}`, '#fbbf24');
+      }
+
+      showToast(`Sold 1 ${a.name} for +$${formatNum(payout)}!`);
+      saveGame();
+      render();
+    }
+
+    function buyLand(idx, event) {
+      const plot = LAND_PLOTS[idx];
+      if (plot.unlocked || state.cash < plot.cost) return;
+      if (idx > 0 && !LAND_PLOTS[idx - 1].unlocked) {
+        showToast('Buy the previous land plot first!');
+        return;
+      }
+      state.cash -= plot.cost;
+      plot.unlocked = true;
+      playSound('upgrade');
+
+      if (event) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        spawnFloatingText(rect.left + rect.width / 2, rect.top, `🌾 Level ${plot.level}!`, '#6ee7b7');
+      }
+
+      showToast(`🎉 Unlocked ${plot.name}!`);
+      saveGame();
+      render();
+    }
+
+    function upgradeBuilding(idx, event) {
+      const b = BUILDINGS[idx];
+      const cost = getBuildingCost(b);
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      b.level++;
+      playSound('upgrade');
+
+      if (event) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        spawnFloatingText(rect.left + rect.width / 2, rect.top, `${b.emoji} Lv.${b.level}!`, '#38bdf8');
+      }
+
+      showToast(`Upgraded ${b.name} to Lv.${b.level}!`);
+      saveGame();
+      render();
+    }
+
+    function openPrestigeModal() {
+      const claimable = getClaimableSeeds();
+      if (claimable <= 0) return;
+      const newTotalSeeds = state.goldenSeeds + claimable;
+      const newMult = +(1 + newTotalSeeds * SEED_BONUS_PER_UNIT).toFixed(2);
+      document.getElementById('prestigeModalText').innerHTML =
+        `Sell your current farm, animals, and land to harvest <strong style="color:#fcd34d;">+${claimable} Golden Seeds</strong>!<br><br>` +
+        `Your permanent farm & tap multiplier will jump from <strong>${getSeedMultiplier()}x</strong> to <strong style="color:#4ade80;">${newMult}x</strong> on your brand-new estate.`;
+      document.getElementById('prestigeModal').style.display = 'flex';
+    }
+
+    function closePrestigeModal() {
+      document.getElementById('prestigeModal').style.display = 'none';
+    }
+
+    function confirmPrestige() {
+      const claimable = getClaimableSeeds();
+      if (claimable <= 0) return;
+
+      state.goldenSeeds += claimable;
+      state.prestiges += 1;
+      state.cash = 25;
+      state.runEarnings = 25;
+
+      ANIMALS.forEach(a => a.owned = 0);
+      LAND_PLOTS.forEach((l, i) => l.unlocked = (i === 0));
+      BUILDINGS.forEach(b => b.level = 0);
+
+      closePrestigeModal();
+      playSound('prestige');
+      spawnFloatingText(window.innerWidth / 2, window.innerHeight * 0.4, `🌱 +${claimable} Golden Seeds!`, '#fcd34d');
+      showToast(`✨ Estate sold! Permanent bonus is now ${getSeedMultiplier()}x!`);
+      switchTab('animals');
+      saveGame();
+      render();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['animals', 'land', 'shop', 'prestige'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+      });
+      renderList();
+    }
+
     function grantAdReward(type) {
+      playSound('upgrade');
       if (type === 'boost') {
         state.boostEndsAt = Math.max(Date.now(), state.boostEndsAt) + 60000;
-        showToast('🔥 2x Profit Boost activated for 60s!');
+        showToast('🔥 2x Shop Rush active for 60s!');
       } else if (type === 'cash') {
-        const bonus = Math.max(50, getBaseIncomePerSec() * 30);
-        state.cash += bonus;
-        showToast(`💰 Claimed $${formatNum(bonus)} bonus cash!`);
+        const grant = Math.max(60, Math.floor(getIncomePerSec() * 35));
+        state.cash += grant;
+        state.runEarnings += grant;
+        showToast(`💰 Merchant paid +$${formatNum(grant)}!`);
       } else if (type === 'offline') {
         claimOffline(true);
-        showToast('🎉 Offline earnings doubled!');
+        showToast('🎉 Offline shop earnings doubled!');
         return;
       }
       saveGame();
       render();
     }
 
-    // Real Google AdSense H5 Games Rewarded Ad Trigger
     function triggerRewardedAd(type) {
       if (isAdPlaying) return;
-
-      // Fallback check if ad blocker prevents adsbygoogle.js from loading
       if (typeof adBreak !== 'function') {
-        showToast('Ad unavailable right now. Please disable ad blocker.');
+        showToast('Ad unavailable. Please disable ad blocker.');
         return;
       }
-
       adBreak({
         type: 'reward',
-        name: `tycoon_${type}_reward`,
-        beforeAd: () => {
-          isAdPlaying = true;
-          render();
-        },
-        afterAd: () => {
-          isAdPlaying = false;
-          render();
-        },
-        beforeReward: (showAdFn) => {
-          // Invoked immediately when an ad is ready to display
-          showAdFn();
-        },
+        name: `farm_${type}_reward`,
+        beforeAd: () => { isAdPlaying = true; render(); },
+        afterAd: () => { isAdPlaying = false; render(); },
+        beforeReward: (showAdFn) => { showAdFn(); },
         adDismissed: () => {
-          // Player closed the ad early before finishing
           isAdPlaying = false;
-          showToast('Watch the full ad to unlock your reward.');
+          showToast('Watch the full ad to claim your reward.');
           render();
         },
         adViewed: () => {
-          // Player completed the ad -> safely grant reward
           isAdPlaying = false;
           grantAdReward(type);
         },
-        adBreakDone: (placementInfo) => {
+        adBreakDone: (info) => {
           isAdPlaying = false;
-          if (placementInfo.breakStatus !== 'viewed' && placementInfo.breakStatus !== 'dismissed') {
-            showToast('No ad available right now. Try again shortly.');
+          if (info.breakStatus !== 'viewed' && info.breakStatus !== 'dismissed') {
+            showToast('No ad ready right now. Try again shortly.');
           }
           render();
         }
       });
     }
 
-    document.getElementById('tapBtn').addEventListener('pointerdown', () => {
+    document.getElementById('tapBtn').addEventListener('pointerdown', (e) => {
       if (isAdPlaying) return;
-      state.cash += state.tapPower * getMultiplier();
+      const earned = getTapValue();
+      state.cash += earned;
+      state.runEarnings += earned;
+      playSound('tap');
+
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX || (rect.left + rect.width / 2);
+      const y = e.clientY || (rect.top + 10);
+      spawnFloatingText(x, y, `+$${formatNum(earned)}`, '#4ade80');
+
       render();
     });
 
-    function buyUpgrade(index) {
-      const u = UPGRADES[index];
-      const cost = getCost(u);
-      if (state.cash >= cost) {
-        state.cash -= cost;
-        u.owned++;
-        state.tapPower = 1 + Math.floor(getBaseIncomePerSec() * 0.1);
-        saveGame();
-        render();
+    function renderStage() {
+      const landLv = getLandLevel();
+      const houseLv = BUILDINGS[1].level;
+      const shopLv = BUILDINGS[0].level;
+
+      const houseStages = [
+        { icon: '🏚️', name: 'Starter Shed' },
+        { icon: '🏠', name: 'Brick Cottage' },
+        { icon: '🏡', name: 'Garden Farmhouse' },
+        { icon: '🏰', name: 'Grand Farm Villa' }
+      ];
+      const hStage = houseStages[Math.min(houseStages.length - 1, Math.floor(houseLv / 2))];
+      document.getElementById('houseIcon').textContent = hStage.icon;
+      document.getElementById('houseLabel').textContent = `${hStage.name} (Lv.${houseLv})`;
+
+      const shopNames = ['Roadside Stall', 'Village Farm Store', 'Organic Supermart', 'Farmhouse Emporium'];
+      document.getElementById('shopLabel').textContent = shopNames[Math.min(shopNames.length - 1, Math.floor(shopLv / 3))];
+      document.getElementById('farmLevelBadge').textContent = `Lv.${landLv}`;
+      document.getElementById('seedHeaderBadge').textContent = `🌱 ${state.goldenSeeds} (${getSeedMultiplier()}x)`;
+
+      const pasture = document.getElementById('pastureView');
+      let icons = [];
+      ANIMALS.forEach(a => {
+        const showCount = Math.min(a.owned, 6);
+        for (let i = 0; i < showCount; i++) icons.push(a.emoji);
+      });
+      pasture.innerHTML = (icons.length ? icons.join(' ') : '<span style="font-size:11.5px; color:#a7f3d0;">Empty pasture — buy animals below!</span>') +
+        `<span class="land-pill">Land: ${getTotalAnimals()}/${getMaxAnimals()}</span>`;
+    }
+
+    function renderList() {
+      const container = document.getElementById('mainList');
+      const landLv = getLandLevel();
+
+      if (state.activeTab === 'animals') {
+        container.innerHTML = ANIMALS.map((a, i) => {
+          const cost = getAnimalCost(a);
+          const sellVal = getAnimalSellValue(a);
+          const locked = landLv < a.reqLand;
+          const full = getTotalAnimals() >= getMaxAnimals();
+          const unitIncome = a.income * getGlobalMultiplier();
+          return `
+            <div class="card">
+              <div class="card-left">
+                <div class="card-emoji">${locked ? '🔒' : a.emoji}</div>
+                <div class="card-info">
+                  <h4>${a.name} <span style="color:#38bdf8;">(${a.owned})</span></h4>
+                  <p>${locked ? `Requires Land Level ${a.reqLand}` : `${a.product} • +$${formatNum(unitIncome)}/sec`}</p>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button class="buy-btn" ${(locked || full || state.cash < cost) ? 'disabled' : ''} onclick="buyAnimal(${i}, event)">
+                  Buy $${formatNum(cost)}
+                </button>
+                <button class="sell-btn" ${a.owned <= 0 ? 'disabled' : ''} onclick="sellAnimal(${i}, event)">
+                  Sell +$${formatNum(sellVal)}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else if (state.activeTab === 'land') {
+        container.innerHTML = LAND_PLOTS.map((p, i) => {
+          const prevUnlocked = i === 0 || LAND_PLOTS[i - 1].unlocked;
+          return `
+            <div class="card">
+              <div class="card-left">
+                <div class="card-emoji">${p.unlocked ? '🌾' : '🗺️'}</div>
+                <div class="card-info">
+                  <h4>${p.name}</h4>
+                  <p>Holds up to ${p.capacity} farm animals</p>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button class="buy-btn" ${(p.unlocked || !prevUnlocked || state.cash < p.cost) ? 'disabled' : ''} onclick="buyLand(${i}, event)">
+                  ${p.unlocked ? 'Owned ✓' : `$${formatNum(p.cost)}`}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else if (state.activeTab === 'shop') {
+        container.innerHTML = BUILDINGS.map((b, i) => {
+          const cost = getBuildingCost(b);
+          return `
+            <div class="card">
+              <div class="card-left">
+                <div class="card-emoji">${b.emoji}</div>
+                <div class="card-info">
+                  <h4>${b.name} <span style="color:#38bdf8;">(Lv.${b.level})</span></h4>
+                  <p>${b.desc}</p>
+                </div>
+              </div>
+              <div class="btn-group">
+                <button class="buy-btn" ${state.cash < cost ? 'disabled' : ''} onclick="upgradeBuilding(${i}, event)">
+                  $${formatNum(cost)}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const claimable = getClaimableSeeds();
+        const nextReq = getNextSeedRequirement();
+        const remainingForNext = Math.max(0, nextReq - state.runEarnings);
+        container.innerHTML = `
+          <div class="prestige-card">
+            <div style="font-size:34px;">🌱✨</div>
+            <div>
+              <h3 style="margin:0 0 4px 0; color:#fcd34d;">Golden Seeds Rebirth</h3>
+              <p style="margin:0; font-size:12px; color:#cbd5e1;">
+                Sell your estate to harvest <strong>Golden Seeds</strong>. Each seed gives a permanent <strong>+25% profit & tap boost</strong> across all future farms!
+              </p>
+            </div>
+
+            <div class="prestige-stats">
+              <div class="stat-box">
+                <div class="stat-label">Owned Golden Seeds</div>
+                <div class="stat-val">🌱 ${state.goldenSeeds} (${getSeedMultiplier()}x)</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Ready to Harvest</div>
+                <div class="stat-val" style="color:#4ade80;">+${claimable} Seeds</div>
+              </div>
+            </div>
+
+            <div style="font-size:11.5px; color:#94a3b8;">
+              Estate Value Earned: <strong>$${formatNum(state.runEarnings)}</strong> • Next Seed in <strong>$${formatNum(remainingForNext)}</strong>
+            </div>
+
+            <button class="prestige-btn" ${claimable <= 0 ? 'disabled' : ''} onclick="openPrestigeModal()">
+              ${claimable > 0 ? `✨ Sell Estate for +${claimable} Golden Seeds` : `Reach $${formatNum(PRESTIGE_THRESHOLD)} Earnings to Rebirth`}
+            </button>
+          </div>
+        `;
       }
     }
 
     function render() {
-      const mult = getMultiplier();
-      const cps = getBaseIncomePerSec() * mult;
+      const mult = getGlobalMultiplier();
+      const cps = getIncomePerSec();
       document.getElementById('cashDisplay').textContent = '$' + formatNum(state.cash);
-      document.getElementById('rateDisplay').textContent = `$${formatNum(cps)} / sec (${mult}x Multiplier)`;
-      document.getElementById('tapVal').textContent = formatNum(state.tapPower * mult);
+      document.getElementById('rateDisplay').textContent = `$${formatNum(cps)} / sec (${mult}x Total Multiplier)`;
+      document.getElementById('tapVal').textContent = formatNum(getTapValue());
 
       const boostBtn = document.getElementById('boostBtn');
       const cashBtn = document.getElementById('cashBtn');
-      const offlineDoubleBtn = document.getElementById('offlineDoubleBtn');
-
       boostBtn.disabled = isAdPlaying;
       cashBtn.disabled = isAdPlaying;
-      if (offlineDoubleBtn) offlineDoubleBtn.disabled = isAdPlaying;
 
-      if (mult > 1) {
+      if (Date.now() < state.boostEndsAt) {
         const rem = Math.ceil((state.boostEndsAt - Date.now()) / 1000);
-        boostBtn.textContent = `🔥 2x Active (${rem}s)`;
+        boostBtn.textContent = `🔥 2x Rush (${rem}s)`;
       } else {
-        boostBtn.textContent = `📺 Watch Ad: 2x Profit (60s)`;
+        boostBtn.textContent = `📺 2x Shop Rush (60s)`;
       }
 
-      const shop = document.getElementById('shopList');
-      shop.innerHTML = UPGRADES.map((u, i) => {
-        const cost = getCost(u);
-        return `
-          <div class="card">
-            <div class="card-info">
-              <h4>${u.name} <span style="color:#38bdf8;">(Lv.${u.owned})</span></h4>
-              <p>+$${formatNum(u.baseIncome * mult)}/sec</p>
-            </div>
-            <button class="buy-btn" ${state.cash < cost ? 'disabled' : ''} onclick="buyUpgrade(${i})">
-              $${formatNum(cost)}
-            </button>
-          </div>
-        `;
-      }).join('');
+      document.getElementById('tab-prestige').classList.toggle('prestige-ready', getClaimableSeeds() > 0);
+
+      renderStage();
+      renderList();
     }
 
     loadGame();
@@ -280,9 +958,11 @@
 
     setInterval(() => {
       if (isAdPlaying) return;
-      const cps = getBaseIncomePerSec() * getMultiplier();
+      const cps = getIncomePerSec();
       if (cps > 0) {
-        state.cash += cps / 10;
+        const tickEarned = cps / 10;
+        state.cash += tickEarned;
+        state.runEarnings += tickEarned;
         render();
       }
     }, 100);
