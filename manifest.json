@@ -1,0 +1,26 @@
+{
+  "name": "Meera's Farm & Shop Tycoon",
+  "short_name": "Meera's Farm",
+  "description": "Build a farmhouse from scratch, buy land, raise & sell animals, and grow your village farm shop.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b131e",
+  "theme_color": "#0d1522",
+  "categories": ["games", "simulation"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23166534'/%3E%3Ccircle cx='256' cy='256' r='200' fill='%230d1522' opacity='0.25'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23166534'/%3E%3Ccircle cx='256' cy='256' r='200' fill='%230d1522' opacity='0.25'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle'%3E%F0%9F%8F%A1%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
