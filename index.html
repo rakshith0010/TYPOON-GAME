@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Chai & Cafe Tycoon - Idle Game</title>
+
+  <!-- 1. Google AdSense H5 Games Ad Placement API -->
+  <!-- Remove data-adbreak-test="on" when deploying to production -->
+  <script async
+    data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+    data-adbreak-test="on"
+    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+    crossorigin="anonymous">
+  </script>
+  <script>
+    window.adsbygoogle = window.adsbygoogle || [];
+    const adBreak = adConfig = function(o) { adsbygoogle.push(o); };
+    adConfig({
+      preloadAdBreaks: 'on',
+      sound: 'off'
+    });
+  </script>
+
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 440px; min-height: 100vh; background: #1e293b; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .header { background: #0f172a; padding: 16px; border-radius: 14px; text-align: center; border: 1px solid #334155; }
+    .balance { font-size: 32px; font-weight: 800; color: #38bdf8; margin: 4px 0; }
+    .rate { font-size: 14px; color: #94a3b8; }
+    .boost-bar { display: flex; gap: 8px; }
+    .ad-btn { flex: 1; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .ad-btn:disabled { background: #475569; color: #cbd5e1; cursor: not-allowed; }
+    .tap-zone { background: #334155; border: 2px solid #38bdf8; border-radius: 16px; padding: 24px; text-align: center; cursor: pointer; transition: transform 0.05s; }
+    .tap-zone:active { transform: scale(0.97); }
+    .shop { display: flex; flex-direction: column; gap: 10px; }
+    .card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card-info h4 { margin: 0 0 4px 0; font-size: 15px; }
+    .card-info p { margin: 0; font-size: 12px; color: #94a3b8; }
+    .buy-btn { background: #10b981; color: #064e3b; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 800; cursor: pointer; min-width: 95px; }
+    .buy-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .modal-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 16px; padding: 20px; max-width: 360px; width: 100%; text-align: center; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc; padding: 10px 16px; border-radius: 999px; font-size: 13px; display: none; z-index: 60; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div style="font-size:12px; text-transform:uppercase; letter-spacing:1px; color:#94a3b8;">Cafe Empire Cash</div>
+      <div class="balance" id="cashDisplay">$0</div>
+      <div class="rate" id="rateDisplay">$0 / sec (1x Multiplier)</div>
+    </div>
+
+    <div class="boost-bar">
+      <button class="ad-btn" id="boostBtn" onclick="triggerRewardedAd('boost')">📺 Watch Ad: 2x Profit (60s)</button>
+      <button class="ad-btn" id="cashBtn" onclick="triggerRewardedAd('cash')">📺 Free Cash Drop</button>
+    </div>
+
+    <div class="tap-zone" id="tapBtn">
+      <div style="font-size:36px;">☕</div>
+      <div style="font-weight:700; margin-top:6px;">Serve Order (+$<span id="tapVal">1</span>)</div>
+    </div>
+
+    <div class="shop" id="shopList"></div>
+  </div>
+
+  <!-- Offline Earnings Modal -->
+  <div class="modal" id="offlineModal">
+    <div class="modal-box">
+      <h3>Welcome Back!</h3>
+      <p id="offlineText" style="color:#cbd5e1; font-size:14px;"></p>
+      <button class="ad-btn" id="offlineDoubleBtn" style="width:100%; margin-bottom:8px;" onclick="triggerRewardedAd('offline')">📺 Watch Ad to DOUBLE It!</button>
+      <button class="buy-btn" style="width:100%; background:#334155; color:#fff;" onclick="claimOffline(false)">Collect Normal</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const UPGRADES = [
+      { id: 'tea', name: 'Tea Stall', baseCost: 15, baseIncome: 1, owned: 0 },
+      { id: 'bakery', name: 'Snacks Counter', baseCost: 100, baseIncome: 8, owned: 0 },
+      { id: 'cafe', name: 'Coffee Lounge', baseCost: 1100, baseIncome: 65, owned: 0 },
+      { id: 'kitchen', name: 'Cloud Kitchen', baseCost: 12000, baseIncome: 520, owned: 0 },
+      { id: 'franchise', name: 'City Franchise', baseCost: 130000, baseIncome: 4100, owned: 0 }
+    ];
+
+    let state = { cash: 0, tapPower: 1, boostEndsAt: 0, lastSaved: Date.now() };
+    let pendingOfflineCash = 0;
+    let isAdPlaying = false;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function loadGame() {
+      const saved = JSON.parse(localStorage.getItem('tycoonSave') || 'null');
+      if (saved) {
+        state.cash = saved.cash || 0;
+        state.tapPower = saved.tapPower || 1;
+        state.boostEndsAt = saved.boostEndsAt || 0;
+        UPGRADES.forEach((u, i) => u.owned = saved.owned?.[i] || 0);
+
+        const offlineSecs = Math.min(14400, Math.floor((Date.now() - (saved.lastSaved || Date.now())) / 1000));
+        const cps = getBaseIncomePerSec();
+        if (offlineSecs > 15 && cps > 0) {
+          pendingOfflineCash = Math.floor(offlineSecs * cps * 0.5);
+          document.getElementById('offlineText').textContent = `Your cafes earned $${formatNum(pendingOfflineCash)} while you were away.`;
+          document.getElementById('offlineModal').style.display = 'flex';
+        }
+      }
+    }
+
+    function saveGame() {
+      state.lastSaved = Date.now();
+      localStorage.setItem('tycoonSave', JSON.stringify({
+        cash: state.cash,
+        tapPower: state.tapPower,
+        boostEndsAt: state.boostEndsAt,
+        lastSaved: state.lastSaved,
+        owned: UPGRADES.map(u => u.owned)
+      }));
+    }
+
+    function claimOffline(doubleReward) {
+      state.cash += doubleReward ? pendingOfflineCash * 2 : pendingOfflineCash;
+      pendingOfflineCash = 0;
+      document.getElementById('offlineModal').style.display = 'none';
+      saveGame();
+      render();
+    }
+
+    function getCost(u) {
+      return Math.ceil(u.baseCost * Math.pow(1.15, u.owned));
+    }
+
+    function getBaseIncomePerSec() {
+      return UPGRADES.reduce((sum, u) => sum + (u.owned * u.baseIncome), 0);
+    }
+
+    function getMultiplier() {
+      return Date.now() < state.boostEndsAt ? 2 : 1;
+    }
+
+    function formatNum(n) {
+      if (n < 1000) return Math.floor(n).toLocaleString();
+      const units = ['K', 'M', 'B', 'T'];
+      const order = Math.floor(Math.log10(n) / 3) - 1;
+      return (n / Math.pow(1000, order + 1)).toFixed(2) + units[order];
+    }
+
+    function grantAdReward(type) {
+      if (type === 'boost') {
+        state.boostEndsAt = Math.max(Date.now(), state.boostEndsAt) + 60000;
+        showToast('🔥 2x Profit Boost activated for 60s!');
+      } else if (type === 'cash') {
+        const bonus = Math.max(50, getBaseIncomePerSec() * 30);
+        state.cash += bonus;
+        showToast(`💰 Claimed $${formatNum(bonus)} bonus cash!`);
+      } else if (type === 'offline') {
+        claimOffline(true);
+        showToast('🎉 Offline earnings doubled!');
+        return;
+      }
+      saveGame();
+      render();
+    }
+
+    // Real Google AdSense H5 Games Rewarded Ad Trigger
+    function triggerRewardedAd(type) {
+      if (isAdPlaying) return;
+
+      // Fallback check if ad blocker prevents adsbygoogle.js from loading
+      if (typeof adBreak !== 'function') {
+        showToast('Ad unavailable right now. Please disable ad blocker.');
+        return;
+      }
+
+      adBreak({
+        type: 'reward',
+        name: `tycoon_${type}_reward`,
+        beforeAd: () => {
+          isAdPlaying = true;
+          render();
+        },
+        afterAd: () => {
+          isAdPlaying = false;
+          render();
+        },
+        beforeReward: (showAdFn) => {
+          // Invoked immediately when an ad is ready to display
+          showAdFn();
+        },
+        adDismissed: () => {
+          // Player closed the ad early before finishing
+          isAdPlaying = false;
+          showToast('Watch the full ad to unlock your reward.');
+          render();
+        },
+        adViewed: () => {
+          // Player completed the ad -> safely grant reward
+          isAdPlaying = false;
+          grantAdReward(type);
+        },
+        adBreakDone: (placementInfo) => {
+          isAdPlaying = false;
+          if (placementInfo.breakStatus !== 'viewed' && placementInfo.breakStatus !== 'dismissed') {
+            showToast('No ad available right now. Try again shortly.');
+          }
+          render();
+        }
+      });
+    }
+
+    document.getElementById('tapBtn').addEventListener('pointerdown', () => {
+      if (isAdPlaying) return;
+      state.cash += state.tapPower * getMultiplier();
+      render();
+    });
+
+    function buyUpgrade(index) {
+      const u = UPGRADES[index];
+      const cost = getCost(u);
+      if (state.cash >= cost) {
+        state.cash -= cost;
+        u.owned++;
+        state.tapPower = 1 + Math.floor(getBaseIncomePerSec() * 0.1);
+        saveGame();
+        render();
+      }
+    }
+
+    function render() {
+      const mult = getMultiplier();
+      const cps = getBaseIncomePerSec() * mult;
+      document.getElementById('cashDisplay').textContent = '$' + formatNum(state.cash);
+      document.getElementById('rateDisplay').textContent = `$${formatNum(cps)} / sec (${mult}x Multiplier)`;
+      document.getElementById('tapVal').textContent = formatNum(state.tapPower * mult);
+
+      const boostBtn = document.getElementById('boostBtn');
+      const cashBtn = document.getElementById('cashBtn');
+      const offlineDoubleBtn = document.getElementById('offlineDoubleBtn');
+
+      boostBtn.disabled = isAdPlaying;
+      cashBtn.disabled = isAdPlaying;
+      if (offlineDoubleBtn) offlineDoubleBtn.disabled = isAdPlaying;
+
+      if (mult > 1) {
+        const rem = Math.ceil((state.boostEndsAt - Date.now()) / 1000);
+        boostBtn.textContent = `🔥 2x Active (${rem}s)`;
+      } else {
+        boostBtn.textContent = `📺 Watch Ad: 2x Profit (60s)`;
+      }
+
+      const shop = document.getElementById('shopList');
+      shop.innerHTML = UPGRADES.map((u, i) => {
+        const cost = getCost(u);
+        return `
+          <div class="card">
+            <div class="card-info">
+              <h4>${u.name} <span style="color:#38bdf8;">(Lv.${u.owned})</span></h4>
+              <p>+$${formatNum(u.baseIncome * mult)}/sec</p>
+            </div>
+            <button class="buy-btn" ${state.cash < cost ? 'disabled' : ''} onclick="buyUpgrade(${i})">
+              $${formatNum(cost)}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    loadGame();
+    render();
+
+    setInterval(() => {
+      if (isAdPlaying) return;
+      const cps = getBaseIncomePerSec() * getMultiplier();
+      if (cps > 0) {
+        state.cash += cps / 10;
+        render();
+      }
+    }, 100);
+
+    setInterval(saveGame, 5000);
+  </script>
+</body>
+</html>
