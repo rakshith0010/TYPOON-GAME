@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Little Farm World — 3D Couples & Solo Village</title>
+  <title>Pixel Harvest Village — 16x16 Couples & Solo RPG Farm</title>
 
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#e6a145" />
+  <meta name="theme-color" content="#3f6212" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <!-- Three.js r128 + Supabase JS v2 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Supabase JS v2 for Online Couples Co-op -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- Google AdSense H5 Games Ad Placement API -->
@@ -30,255 +29,60 @@
   </script>
 
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e8b05c; }
-    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-
-    /* Top-Left Farmer Portrait + Level Badge */
-    .left-hud {
+    * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace, system-ui; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #2e4a1c; }
+    canvas {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    .portrait-ring {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7);
-      border: 3.5px solid #5c3a21;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      position: relative;
-    }
-    .lv-bubble {
-      position: absolute;
-      top: -4px;
-      left: -4px;
-      background: #fef3c7;
-      color: #451a03;
-      border: 2.5px solid #5c3a21;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 900;
-      padding: 1px 6px;
-    }
-    .gear-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #f1f5f9, #94a3b8);
-      border: 2.5px solid #334155;
-      box-shadow: 0 3px 0 #334155, 0 5px 10px rgba(0,0,0,0.25);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 19px;
-      color: #0f172a;
-      cursor: pointer;
-    }
-    .gear-btn span {
-      background: #0284c7;
-      color: #fff;
-      font-size: 8.5px;
-      font-weight: 900;
-      padding: 1px 6px;
-      border-radius: 5px;
-      margin-top: -2px;
-    }
-
-    /* Top-Center Wooden Mission Signboard */
-    .mission-sign {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      background: linear-gradient(180deg, #fffbeb, #f5e6c8);
-      border: 4px solid #6b4226;
-      border-radius: 18px;
-      padding: 7px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 5px 0 #4a2c18, 0 10px 22px rgba(0,0,0,0.3);
-      pointer-events: none;
-      min-width: 240px;
-    }
-    .mission-sign::after {
-      content: '🌿';
-      position: absolute;
-      top: -11px;
-      right: -9px;
-      font-size: 22px;
-      transform: rotate(25deg);
-    }
-    .m-left {
-      background: #ede0c8;
-      border: 2px solid #b08968;
-      border-radius: 12px;
-      padding: 4px 8px;
-      text-align: center;
-      font-size: 22px;
-      line-height: 1.1;
-    }
-    .m-xp { font-size: 10px; font-weight: 900; color: #5c3a21; }
-    .m-body { flex: 1; text-align: center; }
-    .m-title { font-size: 13.5px; font-weight: 900; color: #4a2c18; }
-    .m-bar {
-      width: 100%;
-      height: 12px;
-      background: #5c3a21;
-      border-radius: 999px;
-      margin-top: 4px;
-      overflow: hidden;
-      position: relative;
-    }
-    .m-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fbbf24); transition: width 0.2s; }
-    .m-prog {
-      position: absolute;
       inset: 0;
-      font-size: 9.5px;
-      font-weight: 900;
-      color: #fff;
-      line-height: 12px;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
 
-    /* Top-Right Currency Pills + Missions + Co-op */
-    .right-hud {
+    /* Pixel-Art RPG Top HUD */
+    .hud-top {
       position: fixed;
-      top: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       z-index: 10;
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
-    .curr-row { display: flex; gap: 6px; }
-    .curr-pill {
-      background: rgba(62, 39, 35, 0.88);
-      border: 2px solid #8d6e63;
-      border-radius: 999px;
-      padding: 4px 10px;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
-    }
-    .plus-btn {
-      background: #38bdf8;
-      color: #0f172a;
-      border-radius: 50%;
-      width: 17px;
-      height: 17px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .side-tile {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #fef08a, #f59e0b);
-      border: 2.5px solid #5c3a21;
-      box-shadow: 0 3px 0 #5c3a21, 0 5px 10px rgba(0,0,0,0.25);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      color: #451a03;
-      cursor: pointer;
-    }
-    .side-tile span {
-      background: #0284c7;
-      color: #fff;
-      font-size: 8.5px;
-      font-weight: 900;
-      padding: 1px 6px;
-      border-radius: 4px;
-      margin-top: -2px;
-    }
-    .coop-tile {
-      background: linear-gradient(180deg, #f472b6, #db2777);
-      border-color: #831843;
-      box-shadow: 0 3px 0 #831843;
-      color: #fff;
-    }
-    .coop-tile span { background: #be185d; }
-
-    /* Interactive Boost Popup Card (Appears when standing next to floating 3D Backpack/Shoes) */
-    .boost-popup-card {
-      position: fixed;
-      top: 92px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 25;
-      background: linear-gradient(180deg, #fffbeb, #f5e6c8);
-      border: 4px solid #6b4226;
-      border-radius: 18px;
-      padding: 10px 16px;
-      box-shadow: 0 6px 0 #4a2c18, 0 12px 24px rgba(0,0,0,0.35);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      min-width: 230px;
-      touch-action: auto;
-    }
-    .bp-header { display: flex; align-items: center; gap: 10px; font-weight: 900; color: #4a2c18; font-size: 14px; }
-    .bp-actions { display: flex; gap: 8px; width: 100%; }
-    .bp-btn {
-      flex: 1;
-      border: 2px solid #4a2c18;
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-weight: 900;
-      font-size: 12px;
-      color: #fff;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #4a2c18;
-      touch-action: auto;
-    }
-    .bp-gem { background: linear-gradient(180deg, #4ade80, #16a34a); }
-    .bp-free { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-
-    /* Active Boost Timers */
-    .boost-row {
-      position: fixed;
-      top: 78px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9;
-      display: flex;
-      gap: 6px;
+      justify-content: space-between;
+      align-items: flex-start;
       pointer-events: none;
     }
-    .boost-tag {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1.5px solid #38bdf8;
-      color: #e0f2fe;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      display: none;
+    .hud-col { display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+    .rpg-box {
+      background: #3b2314;
+      border: 3px solid #d97706;
+      box-shadow: 0 4px 0 #1f1108;
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #fef3c7;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+    .xp-track { width: 82px; height: 9px; background: #1f1108; border: 1.5px solid #92400e; }
+    .xp-fill { height: 100%; width: 0%; background: #4ade80; transition: width 0.2s; }
+
+    .px-btn {
+      background: #f59e0b;
+      border: 3px solid #78350f;
+      box-shadow: 0 3px 0 #451a03;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 900;
+      font-size: 12px;
+      color: #291202;
+      cursor: pointer;
+    }
+    .px-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #451a03; }
+    .coop-btn { background: #ec4899; border-color: #831843; box-shadow: 0 3px 0 #500724; color: #fff; }
 
     /* Couple Emote Buttons */
     .emote-col {
@@ -291,46 +95,43 @@
       gap: 6px;
     }
     .emote-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(62, 39, 35, 0.92);
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #3b2314;
       border: 2.5px solid #f472b6;
       color: #fff;
-      font-size: 19px;
+      font-size: 18px;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
     }
 
-    /* Bottom Status Pill */
-    .bottom-pill {
+    /* Bottom RPG Dialogue / Status Bar */
+    .hud-bottom {
       position: fixed;
-      bottom: 14px;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
-      background: rgba(62, 39, 35, 0.92);
-      border: 2px solid #d97706;
-      border-radius: 999px;
-      padding: 6px 16px;
-      color: #fff;
+      background: #3b2314;
+      border: 3px solid #d97706;
+      box-shadow: 0 4px 0 #1f1108;
+      border-radius: 8px;
+      padding: 6px 14px;
+      color: #fef3c7;
       font-size: 12px;
       font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 10px;
       white-space: nowrap;
       pointer-events: none;
     }
 
-    /* Virtual Thumb Joystick */
+    /* Virtual Joystick */
     #joyBase {
       position: fixed;
-      width: 96px;
-      height: 96px;
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
-      border: 2px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.55);
       transform: translate(-50%, -50%);
       display: none;
       pointer-events: none;
@@ -338,29 +139,13 @@
     }
     #joyKnob {
       position: absolute;
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: #fff;
+      background: #fef3c7;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-    }
-
-    /* Floating Popups */
-    .float-pop {
-      position: fixed;
-      pointer-events: none;
-      font-weight: 900;
-      font-size: 18px;
-      text-shadow: 0 2px 5px rgba(0,0,0,0.9);
-      z-index: 50;
-      transform: translate(-50%, -50%);
-      animation: popUp 0.85s ease-out forwards;
-    }
-    @keyframes popUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
-      100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
     }
 
     /* Modal */
@@ -376,23 +161,23 @@
       touch-action: auto;
     }
     .modal-box {
-      background: #fdf6e3;
-      border: 4px solid #6b4226;
-      border-radius: 20px;
-      padding: 20px;
-      max-width: 350px;
+      background: #3b2314;
+      border: 4px solid #f59e0b;
+      border-radius: 12px;
+      padding: 18px;
+      max-width: 340px;
       width: 100%;
-      color: #4a2c18;
+      color: #fef3c7;
       text-align: center;
       touch-action: auto;
     }
     .modal-input {
       width: 100%;
       padding: 10px;
-      border-radius: 10px;
-      border: 2px solid #6b4226;
-      background: #fffbeb;
-      color: #4a2c18;
+      border-radius: 8px;
+      border: 2px solid #d97706;
+      background: #1f1108;
+      color: #fff;
       font-size: 15px;
       font-weight: 900;
       text-align: center;
@@ -400,163 +185,258 @@
       user-select: text;
       touch-action: auto;
     }
-    .modal-btn {
-      width: 100%;
-      padding: 11px;
-      border-radius: 12px;
-      border: 2px solid #5c3a21;
-      font-weight: 900;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 8px;
-      touch-action: auto;
-    }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Top-Left Farmer Portrait + Level (1 to 199, 100 XP each) -->
-  <div class="left-hud">
-    <div class="portrait-ring">
-      🧔🏽
-      <div class="lv-bubble" id="lvBadge">1</div>
+  <!-- Top RPG HUD -->
+  <div class="hud-top">
+    <div class="hud-col">
+      <div class="rpg-box">
+        <span id="lvText" style="color:#fde047;">LV.1/199</span>
+        <div class="xp-track"><div class="xp-fill" id="xpBar"></div></div>
+        <span id="xpText">0/100</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="px-btn" onclick="triggerRewardedAd('boost')">📺 2x BOOST</button>
+        <button class="px-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+      </div>
     </div>
-    <button class="gear-btn" id="soundBtn" onclick="toggleSound()">🔊<span>SOUND</span></button>
-    <button class="gear-btn" id="installBtn" style="display:none;" onclick="installPWA()">📲<span>APP</span></button>
-  </div>
 
-  <!-- Top-Center Wooden Mission Signboard -->
-  <div class="mission-sign">
-    <div class="m-left">
-      <div id="missionEmoji">🍅</div>
-      <div class="m-xp" id="missionXpTag">⭐ 100</div>
-    </div>
-    <div class="m-body">
-      <div class="m-title" id="missionTitle">Plant Tomato</div>
-      <div class="m-bar">
-        <div class="m-fill" id="missionFill"></div>
-        <div class="m-prog" id="missionProg">0/1</div>
+    <div class="hud-col" style="align-items:flex-end;">
+      <div class="rpg-box">
+        <span>🪙 <span id="cashText">60</span></span>
+        <span style="color:#4ade80;" id="rateText">+1/min</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="px-btn coop-btn" onclick="openCoopModal()">💑 CO-OP</button>
+        <button class="px-btn" id="installBtn" style="display:none;" onclick="installPWA()">📲 APP</button>
       </div>
     </div>
   </div>
 
-  <!-- Proximity Boost Card (Matches Screenshot 6 & 7: Gem or Free Ad) -->
-  <div class="boost-popup-card" id="boostCard">
-    <div class="bp-header">
-      <span id="bpIcon" style="font-size:28px;">🎒</span>
-      <div>
-        <div id="bpTitle">Stack upto 52 Items</div>
-        <div id="bpDuration" style="font-size:12px;color:#78350f;">03:00</div>
-      </div>
-    </div>
-    <div class="bp-actions">
-      <button class="bp-btn bp-gem" id="bpGemBtn">💎 5</button>
-      <button class="bp-btn bp-free" id="bpFreeBtn">📺 Free</button>
-    </div>
-  </div>
-
-  <!-- Active Boost Timers -->
-  <div class="boost-row">
-    <div class="boost-tag" id="speedChip">👟 1.5x Speed: 02:00</div>
-    <div class="boost-tag" id="bagChip">🎒 Stack 52: 03:00</div>
-  </div>
-
-  <!-- Top-Right Gems, Cash, Co-op & Missions -->
-  <div class="right-hud">
-    <div class="curr-row">
-      <div class="curr-pill">💎 <span id="gemText">5</span> <span class="plus-btn" onclick="triggerRewardedAd('gems')">+</span></div>
-      <div class="curr-pill">💵 <span id="cashText">700</span> <span class="plus-btn" onclick="triggerRewardedAd('cash')">+</span></div>
-    </div>
-    <button class="side-tile coop-tile" onclick="openModal('coop')">💑<span>CO-OP</span></button>
-    <button class="side-tile" onclick="openModal('stats')">📋<span>199 LV</span></button>
-  </div>
-
-  <!-- Couple Emote Buttons -->
+  <!-- Couple Emotes -->
   <div class="emote-col">
-    <button class="emote-btn" onclick="sendEmote('heart')" title="Send Love Heart">💖</button>
-    <button class="emote-btn" onclick="sendEmote('wave')" title="Wave">👋</button>
-    <button class="emote-btn" onclick="sendEmote('gift')" title="Gift Cash">🎁</button>
+    <button class="emote-btn" onclick="sendEmote('heart')">💖</button>
+    <button class="emote-btn" onclick="sendEmote('wave')">👋</button>
+    <button class="emote-btn" onclick="sendEmote('gift')">🎁</button>
   </div>
 
-  <!-- Bottom Carry & Rate Pill -->
-  <div class="bottom-pill">
-    <span id="bagHud">🎒 Bag: 0/12</span>
-    <span style="color:#4ade80;" id="rateHud">+1/min</span>
-    <span style="color:#fde047;" id="xpHud">XP: 0/100</span>
-  </div>
+  <div class="hud-bottom" id="statusPill">🧺 Bag: 0/15 • Walk over crops to harvest &amp; sell at stall!</div>
 
-  <!-- Touch Joystick -->
   <div id="joyBase"><div id="joyKnob"></div></div>
 
-  <!-- Modal -->
-  <div class="modal" id="gameModal">
-    <div class="modal-box" id="modalBox"></div>
+  <div class="modal" id="coopModal">
+    <div class="modal-box" id="modalBody"></div>
   </div>
 
   <script>
     // ==========================================
-    // 1. Procedural Stylized Canvas Textures (Sand, Soil, Wood, Water)
+    // 1. 16x16 Pixel-Art Sprite Sheet Loader + Procedural Fallback
     // ==========================================
-    function makeNoiseTexture(baseHex, dotHex, size = 256, count = 450) {
+    const TILE_SIZE = 16;
+    const SCALE = 3; // Crisp 48x48 screen pixels per 16x16 tile
+
+    // Built-in 16x16 Pixel-Art Atlas (Used automatically until you drop ./assets/tileset.png & ./assets/player.png)
+    function createFallbackPixelAtlas() {
       const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
+      c.width = 16 * 8; // 8 tiles wide
+      c.height = 16 * 4; // 4 rows tall
       const ctx = c.getContext('2d');
-      ctx.fillStyle = baseHex;
-      ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = dotHex;
-      for (let i = 0; i < count; i++) {
-        const x = Math.random() * size;
-        const y = Math.random() * size;
-        const r = 1 + Math.random() * 2.5;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
+
+      function drawPixels(tx, ty, palette, rows) {
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
+            const ch = rows[y]?.[x];
+            if (ch && palette[ch]) {
+              ctx.fillStyle = palette[ch];
+              ctx.fillRect(tx * 16 + x, ty * 16 + y, 1, 1);
+            }
+          }
+        }
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(18, 18);
-      return tex;
+
+      // Tile (0,0): Lush RPG Grass Tile
+      ctx.fillStyle = '#4d7c0f';
+      ctx.fillRect(0, 0, 16, 16);
+      ctx.fillStyle = '#65a30d';
+      [[2,3],[7,2],[12,5],[4,10],[10,12],[14,9]].forEach(([x,y]) => ctx.fillRect(x, y, 2, 1));
+      ctx.fillStyle = '#84cc16';
+      [[3,2],[11,11],[6,14]].forEach(([x,y]) => ctx.fillRect(x, y, 1, 1));
+
+      // Tile (1,0): Dirt Village Path Tile
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(16, 0, 16, 16);
+      ctx.fillStyle = '#b45309';
+      [[18,4],[23,2],[28,9],[20,12],[26,14]].forEach(([x,y]) => ctx.fillRect(x, y, 2, 2));
+      ctx.fillStyle = '#f59e0b';
+      [[19,7],[27,4],[22,10]].forEach(([x,y]) => ctx.fillRect(x, y, 1, 1));
+
+      // Tile (2,0): Plowed Farmland Soil Tile
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(32, 0, 16, 16);
+      ctx.fillStyle = '#451a03';
+      for (let y = 2; y < 16; y += 4) ctx.fillRect(33, y, 14, 1);
+
+      // Tile (3,0): Sparkling River Water Tile
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(48, 0, 16, 16);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(50, 4, 5, 1);
+      ctx.fillRect(55, 11, 6, 1);
+
+      // Tile (4,0): Wooden Fence Tile
+      ctx.fillStyle = '#4d7c0f';
+      ctx.fillRect(64, 0, 16, 16);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(66, 3, 3, 12);
+      ctx.fillRect(75, 3, 3, 12);
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(64, 6, 16, 2);
+      ctx.fillRect(64, 11, 16, 2);
+
+      // Tile (5,0): Ripe Tomato Crop Sprite
+      drawPixels(5, 0, { G: '#16a34a', L: '#4ade80', R: '#ef4444', H: '#fca5a5' }, [
+        '................',
+        '......GG........',
+        '.....GLLG.......',
+        '....GLLLLG......',
+        '...GG.GG.GG.....',
+        '..GLLGRRGLLG....',
+        '..GGGRHRRGGG....',
+        '...GGRRRRGG.....',
+        '....GGGGGG......',
+        '...GRRGGGRRG....',
+        '...GRHRGGRHR....',
+        '....RRGGGGRR....',
+        '.....GGGGGG.....',
+        '.......GG.......',
+        '.......GG.......',
+        '................'
+      ]);
+
+      // Tile (6,0): Sprout Seedling Sprite
+      drawPixels(6, 0, { G: '#22c55e', D: '#15803d' }, [
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+        '.....GG..GG.....',
+        '....GDDGGDDG....',
+        '.....GGGGGG.....',
+        '.......DD.......',
+        '.......DD.......',
+        '.......DD.......',
+        '................',
+        '................',
+        '................',
+        '................'
+      ]);
+
+      // Tile (7,0): Dairy Cow Sprite (16x16)
+      drawPixels(7, 0, { W: '#ffffff', B: '#1e293b', P: '#fda4af', H: '#facc15' }, [
+        '................',
+        '................',
+        '..........HH....',
+        '.........WWWW...',
+        '..WWWWWWWWBBWW..',
+        '.WBBWWWWWWPPPP..',
+        '.WBBWWWWWWWWWW..',
+        '.WWWWBBBBWWWWW..',
+        '.WWWWBBBBWWWWW..',
+        '..WWWWWWWWWWW...',
+        '...WW.....WW....',
+        '...WW.....WW....',
+        '...BB.....BB....',
+        '................',
+        '................',
+        '................'
+      ]);
+
+      // Row 1: Player 1 (Farmer) & Player 2 (Partner) 16x16 Sprites
+      drawPixels(0, 1, { Y: '#facc15', S: '#e09f67', E: '#0f172a', B: '#2563eb', D: '#1e3a8a', R: '#78350f' }, [
+        '.....YYYYYY.....',
+        '....YYYYYYYY....',
+        '...YYYYYYYYYY...',
+        '....SSSSSSSS....',
+        '....SEESSEES....',
+        '....SSSSSSSS....',
+        '.....SSSSSS.....',
+        '...BBBBBBBBBB...',
+        '..SSBBBBBBBBSS..',
+        '..SSBBBBBBBBSS..',
+        '....DDDDDDDD....',
+        '....DDD..DDD....',
+        '....DDD..DDD....',
+        '....RRR..RRR....',
+        '................',
+        '................'
+      ]);
+
+      drawPixels(1, 1, { H: '#78350f', S: '#f3c69f', E: '#0f172a', P: '#ec4899', D: '#334155', R: '#831843' }, [
+        '.....HHHHHH.....',
+        '....HHHHHHHH....',
+        '...HHSSSSSSHH...',
+        '...HHSEESEEHH...',
+        '...HHSSSSSSHH...',
+        '....HSSSSSSH....',
+        '.....SSSSSS.....',
+        '...PPPPPPPPPP...',
+        '..SSPPPPPPPPSS..',
+        '..SSPPPPPPPPSS..',
+        '....DDDDDDDD....',
+        '....DDD..DDD....',
+        '....DDD..DDD....',
+        '....RRR..RRR....',
+        '................',
+        '................'
+      ]);
+
+      // Tile (2,1): Farmhouse Roof & Wall Tiles
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(32, 16, 16, 16);
+      ctx.fillStyle = '#991b1b';
+      for (let y = 18; y < 32; y += 4) ctx.fillRect(32, y, 16, 1);
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(48, 16, 16, 16);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(52, 20, 8, 8);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(53, 21, 6, 6);
+
+      return c;
     }
 
-    function makeWoodTexture() {
-      const c = document.createElement('canvas');
-      c.width = 128;
-      c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#8b5a2b';
-      ctx.fillRect(0, 0, 128, 128);
-      ctx.fillStyle = '#6f4518';
-      for (let y = 0; y < 128; y += 8) {
-        ctx.fillRect(0, y, 128, 2);
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      return tex;
-    }
+    const fallbackAtlas = createFallbackPixelAtlas();
 
-    const sandTex = makeNoiseTexture('#f3c474', '#e0a952', 256, 600);
-    const soilTex = makeNoiseTexture('#b87c56', '#8c583a', 128, 350);
-    const woodTex = makeWoodTexture();
+    // Optional external Anokolisa PNG sprite sheets (auto-used if present in ./assets/)
+    const customTileset = new Image();
+    let hasCustomTileset = false;
+    customTileset.onload = () => { hasCustomTileset = true; };
+    customTileset.src = './assets/tileset.png';
+
+    const customPlayer = new Image();
+    let hasCustomPlayer = false;
+    customPlayer.onload = () => { hasCustomPlayer = true; };
+    customPlayer.src = './assets/player.png';
 
     // ==========================================
-    // 2. Supabase Co-op Config
+    // 2. Supabase Online Couples Co-op & PWA
     // ==========================================
     const SUPABASE_URL = 'YOUR_SUPABASE_URL';
     const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     let supabaseClient = null;
-    let realtimeChannel = null;
-    let lastBroadcast = 0;
+    let channel = null;
+    const myId = 'px_' + Math.random().toString(36).slice(2, 8);
 
     if (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
-    const myId = 'u_' + Math.random().toString(36).substring(2, 8);
 
-    // ==========================================
-    // 3. PWA & Sound Effects
-    // ==========================================
     let deferredPrompt = null;
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
@@ -564,7 +444,7 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      document.getElementById('installBtn').style.display = 'flex';
+      document.getElementById('installBtn').style.display = 'inline-block';
     });
     async function installPWA() {
       if (!deferredPrompt) return;
@@ -578,9 +458,9 @@
     let soundOn = true;
     function toggleSound() {
       soundOn = !soundOn;
-      document.getElementById('soundBtn').innerHTML = soundOn ? '🔊<span>SOUND</span>' : '🔇<span>MUTE</span>';
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
     }
-    function playBeep(freqs, dur = 0.12) {
+    function playBeep(freqs, dur = 0.1) {
       if (!soundOn) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -588,9 +468,9 @@
       freqs.forEach((f, i) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'triangle';
+        osc.type = 'square'; // Retro 8-bit RPG chiptune sound
         osc.frequency.setValueAtTime(f, now + i * 0.05);
-        gain.gain.setValueAtTime(0.12, now + i * 0.05);
+        gain.gain.setValueAtTime(0.08, now + i * 0.05);
         gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -599,22 +479,8 @@
       });
     }
 
-    function spawnPopup3D(worldPos, text, color = '#4ade80') {
-      const v = worldPos.clone().project(camera);
-      const x = (v.x * 0.5 + 0.5) * window.innerWidth;
-      const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
-      const el = document.createElement('div');
-      el.className = 'float-pop';
-      el.textContent = text;
-      el.style.left = x + 'px';
-      el.style.top = y + 'px';
-      el.style.color = color;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 850);
-    }
-
     // ==========================================
-    // 4. Game State (199 Levels, 100 XP/Level, 1 Coin/Min Base Rate)
+    // 3. Game State: 199 Levels (100 XP/Level) & 1 Coin/Min Base Rate
     // ==========================================
     const MAX_LEVEL = 199;
     const XP_PER_LEVEL = 100;
@@ -622,1217 +488,411 @@
     let state = {
       mode: 'solo',
       roomCode: '',
-      cash: 700,
-      gems: 5,
+      cash: 60,
       xp: 0,
       level: 1,
-      tomatoPlanted: false,
-      ketchupUnlocked: false,
-      landExpanded: false,
-      tomatoesCarried: 0,
-      ketchupCarried: 0,
-      ketchupHopperCount: 0,
-      ketchupBottlesReady: 0,
-      missionStep: 0,
-      missionCount: 0,
-      speedBoostEnds: 0,
-      bagBoostEnds: 0
+      houseLv: 1,
+      cows: 1,
+      bag: 0,
+      maxBag: 15,
+      boostEnds: 0
     };
     let isAdPlaying = false;
 
-    const MISSIONS = [
-      { id: 'plant', emoji: '🍅', title: 'Plant Tomato', target: 1, xp: 100 },
-      { id: 'collect', emoji: '🍅', title: 'Collect 30 Tomatoes', target: 30, xp: 100 },
-      { id: 'sell', emoji: '💵', title: 'Sell 30 Tomatoes', target: 30, xp: 100 },
-      { id: 'unlockKetchup', emoji: '🍾', title: 'Unlock Ketchup Machine', target: 1, xp: 100 },
-      { id: 'makeKetchup', emoji: '🍅', title: 'Drop Tomatoes into Machine', target: 10, xp: 100 }
-    ];
-
-    function getMaxBag() { return Date.now() < state.bagBoostEnds ? 52 : 12; }
-    function getTotalCarried() { return state.tomatoesCarried + state.ketchupCarried; }
-    function getMoveSpeed() { return Date.now() < state.speedBoostEnds ? 10.2 : 6.8; }
-
     function getPassivePerMin() {
-      const base = 1 + (state.ketchupUnlocked ? 2 : 0) + (state.landExpanded ? 4 : 0);
-      const mult = 1 + (state.level - 1) * 0.02 + (state.mode === 'coop' ? 0.25 : 0);
+      const base = 1 + (state.houseLv - 1) * 3 + state.cows * 4;
+      const mult = (1 + (state.level - 1) * 0.02) * (state.mode === 'coop' ? 1.25 : 1) * (Date.now() < state.boostEnds ? 2 : 1);
       return +(base * mult).toFixed(1);
     }
 
-    function addXP(amount) {
+    function addXP(pts) {
       if (state.level >= MAX_LEVEL) {
         state.xp = XP_PER_LEVEL;
         return;
       }
-      state.xp += amount;
-      let leveled = false;
+      state.xp += pts;
       while (state.xp >= XP_PER_LEVEL && state.level < MAX_LEVEL) {
         state.xp -= XP_PER_LEVEL;
         state.level++;
-        leveled = true;
+        playBeep([523, 659, 784, 1046], 0.18);
+        spawnFloatText(player.x, player.y - 24, `LV.${state.level}!`, '#fde047');
       }
       if (state.level >= MAX_LEVEL) state.xp = XP_PER_LEVEL;
-      if (leveled) {
-        playBeep([523, 659, 784, 1046], 0.25);
-        spawnPopup3D(p1Rig.root.position, `⭐ LEVEL ${state.level} / 199!`, '#fde047');
-      }
     }
 
-    function advanceMission(stepId, amount = 1) {
-      const m = MISSIONS[state.missionStep % MISSIONS.length];
-      if (m.id !== stepId) return;
-      state.missionCount += amount;
-      if (state.missionCount >= m.target) {
-        state.missionCount = 0;
-        state.missionStep++;
-        addXP(m.xp);
-        playBeep([523, 659, 784, 1046], 0.22);
-        spawnPopup3D(p1Rig.root.position, `✅ Mission Complete! +${m.xp} XP`, '#fde047');
-      }
-      updateMissionHUD();
-    }
-
-    function updateMissionHUD() {
-      const m = MISSIONS[state.missionStep % MISSIONS.length];
-      document.getElementById('missionEmoji').textContent = m.emoji;
-      document.getElementById('missionXpTag').textContent = `⭐ ${m.xp}`;
-      document.getElementById('missionTitle').textContent = m.title;
-      const pct = Math.min(100, (state.missionCount / m.target) * 100);
-      document.getElementById('missionFill').style.width = `${pct}%`;
-      document.getElementById('missionProg').textContent = `${Math.min(state.missionCount, m.target)}/${m.target}`;
-    }
-
-    function saveLocal() { localStorage.setItem('lfw_polished199_v1', JSON.stringify(state)); }
-    function loadLocal() {
-      const s = JSON.parse(localStorage.getItem('lfw_polished199_v1') || 'null');
+    function saveGame() { localStorage.setItem('pixelVillage199_v1', JSON.stringify(state)); }
+    function loadGame() {
+      const s = JSON.parse(localStorage.getItem('pixelVillage199_v1') || 'null');
       if (s && s.mode === 'solo') Object.assign(state, s);
     }
 
     // ==========================================
-    // 5. Three.js High-Detail Stylized Little Farm World
+    // 4. 2D Tilemap World (36 x 28 Tiles of 16x16)
     // ==========================================
-    const canvas = document.getElementById('gameCanvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeec070);
-
-    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
-
-    // Rich Warm Stylized Lighting (Soft shadows + warm rim light)
-    scene.add(new THREE.HemisphereLight(0xfffbeb, 0xb45309, 0.72));
-    const sunLight = new THREE.DirectionalLight(0xfff7ed, 0.92);
-    sunLight.position.set(14, 26, 14);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 2;
-    sunLight.shadow.camera.far = 65;
-    const dCam = 18;
-    sunLight.shadow.camera.left = -dCam;
-    sunLight.shadow.camera.right = dCam;
-    sunLight.shadow.camera.top = dCam;
-    sunLight.shadow.camera.bottom = -dCam;
-    sunLight.shadow.bias = -0.0005;
-    scene.add(sunLight);
-
-    // Textured Golden Sand Ground
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(160, 160),
-      new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.92 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    // Sculpted Raised Sand Dune Plateau on the Right (Under Ranch Fence — Matching Screenshot 2)
-    const dunePlateau = new THREE.Mesh(
-      new THREE.CylinderGeometry(7.5, 8.6, 0.45, 24),
-      new THREE.MeshStandardMaterial({ map: sandTex, color: 0xe6b462, roughness: 0.92 })
-    );
-    dunePlateau.scale.set(0.85, 1, 1.35);
-    dunePlateau.position.set(8.6, 0.2, -0.5);
-    dunePlateau.receiveShadow = true;
-    scene.add(dunePlateau);
-
-    // Scattered Sand Pebbles & Lush Tropical Palm Clusters
-    const pebbleMat = new THREE.MeshStandardMaterial({ color: 0xdfa754, roughness: 0.9 });
-    [[-1.8, 3.2, 0.45], [-2.5, 4.0, 0.3], [1.6, -1.8, 0.4], [-3.2, -5.8, 0.38], [3.5, 7.2, 0.45], [3.6, 1.8, 0.42]].forEach(([px, pz, pr]) => {
-      const peb = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.12, 0.04, 14), pebbleMat);
-      peb.position.set(px, 0.02, pz);
-      peb.receiveShadow = true;
-      scene.add(peb);
-    });
-
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.65 });
-    function addTropicalCluster(bx, bz) {
-      const bg = new THREE.Group();
-      for (let i = 0; i < 5; i++) {
-        const blade = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), leafMat);
-        blade.scale.set(0.45, 0.18, 1.6);
-        blade.rotation.y = (i * Math.PI * 2) / 5;
-        blade.rotation.x = 0.28;
-        blade.position.y = 0.18;
-        blade.castShadow = true;
-        bg.add(blade);
+    const MAP_COLS = 36;
+    const MAP_ROWS = 28;
+    // 0 = Grass, 1 = Dirt Path, 2 = Plowed Soil, 3 = River Water, 4 = Fence
+    const worldMap = [];
+    for (let r = 0; r < MAP_ROWS; r++) {
+      const row = [];
+      for (let c = 0; c < MAP_COLS; c++) {
+        if (c >= 3 && c <= 5) row.push(3); // River on left
+        else if (r === 14 && c >= 3 && c <= 28) row.push(1); // East-West Road & Bridge
+        else if (c === 17 && r >= 5 && r <= 23) row.push(1); // North-South Village Path
+        else if (r >= 9 && r <= 12 && c >= 9 && c <= 14) row.push(2); // Plowed Crop Plot
+        else if ((r === 8 || r === 18) && c >= 20 && c <= 29) row.push(4); // Cattle Pasture Fence
+        else if ((c === 20 || c === 29) && r >= 8 && r <= 18 && r !== 14) row.push(4);
+        else row.push(0);
       }
-      bg.position.set(bx, 0, bz);
-      scene.add(bg);
-    }
-    [[-8.2, 1.5], [-8.4, -4.8], [4.2, -3.2], [4.4, 2.2], [-6.8, 6.2], [5.2, -6.4]].forEach(([x, z]) => addTropicalCluster(x, z));
-
-    // Staggered Cream Cobblestone Pavers with Beveled Edges
-    const paverMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
-    function addPaverStrip(x1, z1, x2, z2) {
-      const steps = Math.max(Math.abs(x2 - x1), Math.abs(z2 - z1)) / 0.95;
-      for (let i = 0; i <= steps; i++) {
-        const t = steps === 0 ? 0 : i / steps;
-        const cx = THREE.MathUtils.lerp(x1, x2, t);
-        const cz = THREE.MathUtils.lerp(z1, z2, t);
-        [-0.55, 0.55].forEach((offset, idx) => {
-          const tile = new THREE.Mesh(
-            new THREE.BoxGeometry(0.86 + (idx % 2) * 0.16, 0.08, 0.86),
-            paverMat
-          );
-          const isHoriz = Math.abs(x2 - x1) > Math.abs(z2 - z1);
-          tile.position.set(
-            isHoriz ? cx + (idx * 0.35) : cx + offset,
-            0.04,
-            isHoriz ? cz + offset : cz + (idx * 0.35)
-          );
-          tile.receiveShadow = true;
-          scene.add(tile);
-        });
-      }
-    }
-    addPaverStrip(-0.5, -5.2, -0.5, 5.5);
-    addPaverStrip(-8.5, 3.8, 3.8, 3.8);
-    addPaverStrip(-8.5, -4.6, 3.5, -4.6);
-    addPaverStrip(2.2, 3.8, 2.2, 8.8);
-
-    // Sunken Blue Water Canal with Rounded Rim & Wooden Plank Bridge (Left Side)
-    const canalGroup = new THREE.Group();
-    canalGroup.position.set(-9.6, 0, -0.8);
-    scene.add(canalGroup);
-
-    const canalBank = new THREE.Mesh(
-      new THREE.BoxGeometry(2.7, 0.36, 9.0),
-      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 })
-    );
-    canalBank.position.y = 0.16;
-    canalBank.receiveShadow = true;
-    canalGroup.add(canalBank);
-
-    const canalWater = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, 0.38, 8.0),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.15, metalness: 0.1 })
-    );
-    canalWater.position.y = 0.17;
-    canalGroup.add(canalWater);
-
-    // Wooden Plank Bridge with Individual Planks & Side Rails
-    const bridgeGroup = new THREE.Group();
-    bridgeGroup.position.set(-9.6, 0.25, 3.8);
-    scene.add(bridgeGroup);
-
-    for (let p = -4; p <= 4; p++) {
-      const plank = new THREE.Mesh(
-        new THREE.BoxGeometry(2.9, 0.14, 0.24),
-        new THREE.MeshStandardMaterial({ map: woodTex, color: 0xb45309 })
-      );
-      plank.position.set(0, 0.12, p * 0.27);
-      plank.castShadow = true;
-      plank.receiveShadow = true;
-      bridgeGroup.add(plank);
-    }
-    [-1.3, 1.3].forEach(rx => {
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.35, 2.5), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-      beam.position.set(rx, 0.25, 0);
-      bridgeGroup.add(beam);
-    });
-
-    // Detailed Green Harvester / Water Pump Tractor by Bridge (Screenshots 2, 3, 4)
-    const tractor = new THREE.Group();
-    tractor.position.set(-7.6, 0.08, 2.4);
-    tractor.rotation.y = 0.45;
-    const tChassis = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 1.35), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.5 }));
-    tChassis.position.y = 0.52;
-    tChassis.castShadow = true;
-    tractor.add(tChassis);
-
-    const tEngine = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-    tEngine.position.set(0, 0.85, -0.35);
-    tractor.add(tEngine);
-
-    const tScoop = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.5), new THREE.MeshStandardMaterial({ color: 0x64748b }));
-    tScoop.position.set(0, 0.22, 0.82);
-    tScoop.rotation.x = 0.2;
-    tractor.add(tScoop);
-
-    [[-0.52, 0.42], [0.52, 0.42], [-0.52, -0.42], [0.52, -0.42]].forEach(([wx, wz]) => {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      wheel.rotation.z = Math.PI / 2;
-      wheel.position.set(wx, 0.32, wz);
-      wheel.castShadow = true;
-      tractor.add(wheel);
-    });
-    scene.add(tractor);
-
-    // Cream Adobe Courtyard Walls with Stepped Caps
-    const adobeMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
-    const adobeCapMat = new THREE.MeshStandardMaterial({ color: 0xfde68a });
-    function addAdobeWall(x, z, w, d) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.15, d), adobeMat);
-      wall.position.set(x, 0.58, z);
-      wall.castShadow = true;
-      wall.receiveShadow = true;
-      scene.add(wall);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.16, d + 0.14), adobeCapMat);
-      cap.position.set(x, 1.2, z);
-      scene.add(cap);
-    }
-    addAdobeWall(-4.5, -7.8, 7.5, 0.65);
-    addAdobeWall(2.5, -7.8, 4.2, 0.65);
-    addAdobeWall(-2.5, 5.6, 5.2, 0.6);
-
-    // Detailed Wooden Ranch Fences with Cap Balls (Right Side)
-    const fenceGroup = new THREE.Group();
-    scene.add(fenceGroup);
-
-    function rebuildFences() {
-      while (fenceGroup.children.length) fenceGroup.remove(fenceGroup.children[0]);
-      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x8b5a2b, roughness: 0.85 });
-      const leftFenceX = 4.6;
-      const rightFenceX = state.landExpanded ? 11.5 : 8.5;
-
-      for (let z = -6.5; z <= 5.5; z += 2.0) {
-        [leftFenceX, rightFenceX].forEach(fx => {
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.5, 10), woodMat);
-          post.position.set(fx, 0.75, z);
-          post.castShadow = true;
-          fenceGroup.add(post);
-
-          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), woodMat);
-          cap.position.set(fx, 1.52, z);
-          fenceGroup.add(cap);
-        });
-      }
-
-      [0.55, 1.08].forEach(ry => {
-        const railL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 12.2), woodMat);
-        railL.position.set(leftFenceX, ry, -0.5);
-        railL.castShadow = true;
-        fenceGroup.add(railL);
-
-        const railR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 12.2), woodMat);
-        railR.position.set(rightFenceX, ry, -0.5);
-        railR.castShadow = true;
-        fenceGroup.add(railR);
-
-        const midRail = new THREE.Mesh(new THREE.BoxGeometry(rightFenceX - leftFenceX, 0.16, 0.16), woodMat);
-        midRail.position.set((leftFenceX + rightFenceX) / 2, ry, 0.5);
-        fenceGroup.add(midRail);
-      });
+      worldMap.push(row);
     }
 
-    // Blue Signpost Boards (🍅 Tomato Plot Sign & 🥚 Egg Pen Sign)
-    function createBlueSignpost(x, z, emoji) {
-      const sg = new THREE.Group();
-      sg.position.set(x, 0, z);
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 1.15, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-      post.position.y = 0.58;
-      post.castShadow = true;
-      sg.add(post);
-
-      const c = document.createElement('canvas');
-      c.width = 128;
-      c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fillRect(0, 0, 128, 128);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(10, 10, 108, 108);
-      ctx.font = '68px system-ui';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(emoji, 64, 68);
-
-      const board = new THREE.Mesh(
-        new THREE.BoxGeometry(0.78, 0.78, 0.12),
-        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) })
-      );
-      board.position.y = 1.18;
-      board.rotation.x = -0.25;
-      board.castShadow = true;
-      sg.add(board);
-      scene.add(sg);
-    }
-    createBlueSignpost(-1.6, 2.3, '🍅');
-    createBlueSignpost(-5.5, -5.8, '🥚');
-
-    // Plowed Brown Tomato Soil Furrow Bed with Textured Soil
-    const fieldGroup = new THREE.Group();
-    fieldGroup.position.set(-4.6, 0.08, -0.4);
-    scene.add(fieldGroup);
-
-    const soilBed = new THREE.Mesh(
-      new THREE.BoxGeometry(6.3, 0.22, 5.3),
-      new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.95 })
-    );
-    soilBed.receiveShadow = true;
-    fieldGroup.add(soilBed);
-
-    for (let i = -3; i <= 3; i++) {
-      const ridge = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.34, 0.4, 5.1, 12),
-        new THREE.MeshStandardMaterial({ map: soilTex, color: 0x9c6644, roughness: 0.95 })
-      );
-      ridge.rotation.x = Math.PI / 2;
-      ridge.position.set(i * 0.82, 0.13, 0);
-      ridge.receiveShadow = true;
-      fieldGroup.add(ridge);
-    }
-
-    // Detailed Tomatoes with Green Star-Shaped Calyx Leaves (Matching Screenshot 7!)
-    const tomatoNodes = [];
-    const bushMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 });
-    const tomatoMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 });
-
-    for (let row = 0; row < 5; row++) {
-      for (let col = 0; col < 6; col++) {
-        const node = new THREE.Group();
-        node.position.set(-2.3 + col * 0.9, 0.24, -2.0 + row * 1.0);
-
-        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), bushMat);
-        bush.scale.set(1.1, 0.65, 1.1);
-        node.add(bush);
-
-        const fruitGroup = new THREE.Group();
-        fruitGroup.position.set(0.08, 0.14, 0.06);
-        const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), tomatoMat);
-        fruit.castShadow = true;
-        fruitGroup.add(fruit);
-
-        // Green Star Calyx on Top of Tomato
-        const calyx = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.02, 0.04, 5), bushMat);
-        calyx.position.y = 0.15;
-        fruitGroup.add(calyx);
-
-        node.add(fruitGroup);
-        node.visible = false;
-        fieldGroup.add(node);
-        tomatoNodes.push({ group: node, fruit: fruitGroup, growth: 0, ripe: false });
+    // Crop Nodes inside Plowed Plot
+    const cropNodes = [];
+    for (let r = 9; r <= 12; r++) {
+      for (let c = 9; c <= 14; c++) {
+        cropNodes.push({ col: c, row: r, growth: 1 });
       }
     }
 
-    // Blue Watering Spray Stream
-    const waterStream = new THREE.Mesh(
-      new THREE.ConeGeometry(0.45, 1.5, 10, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
-    );
-    waterStream.rotation.x = Math.PI / 2;
-    waterStream.position.set(0, 0.82, 0.95);
-    waterStream.visible = false;
+    // Roaming Pixel Cows in Pasture
+    const cowEntities = [
+      { x: 23 * 16, y: 11 * 16, tx: 26 * 16, ty: 12 * 16 },
+      { x: 26 * 16, y: 16 * 16, tx: 22 * 16, ty: 15 * 16 }
+    ];
 
-    // Blue-and-White Striped SELL Rug
-    const sellGroup = new THREE.Group();
-    sellGroup.position.set(2.2, 0.06, 5.6);
-    scene.add(sellGroup);
+    // Interactive Zones (World Pixel Coordinates)
+    const ZONES = {
+      market: { x: 17 * 16, y: 21 * 16, label: 'SELL STALL' },
+      house: { x: 12 * 16, y: 6 * 16, label: 'UPGRADE HOUSE' },
+      buyCow: { x: 21 * 16, y: 14 * 16, label: 'BUY COW ($120)' }
+    };
 
-    for (let s = -2; s <= 2; s++) {
-      const stripe = new THREE.Mesh(
-        new THREE.BoxGeometry(0.46, 0.04, 1.9),
-        new THREE.MeshBasicMaterial({ color: s % 2 === 0 ? 0x2563eb : 0xffffff })
-      );
-      stripe.position.set(s * 0.46, 0.02, 0);
-      sellGroup.add(stripe);
+    const player = { x: 17 * 16, y: 14 * 16, animFrame: 0, dir: 1 };
+    const partner = { x: 18 * 16, y: 14 * 16, visible: false, tx: 18 * 16, ty: 14 * 16 };
+    const floatTexts = [];
+
+    function spawnFloatText(wx, wy, text, color = '#4ade80') {
+      floatTexts.push({ x: wx, y: wy, text, color, life: 1.0 });
     }
 
-    // Ketchup Machine
-    const machineGroup = new THREE.Group();
-    machineGroup.position.set(-2.5, 0.1, -6.4);
-    machineGroup.visible = false;
-    scene.add(machineGroup);
-
-    const machineBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.5, 1.2), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 }));
-    machineBody.position.y = 0.75;
-    machineBody.castShadow = true;
-    machineGroup.add(machineBody);
-
-    const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.45, 0.65, 12), new THREE.MeshStandardMaterial({ map: woodTex, color: 0xb45309 }));
-    hopper.position.set(-0.5, 1.65, 0);
-    machineGroup.add(hopper);
-
     // ==========================================
-    // 6. Floating 3D Power-Up Pickups (Rotating Backpack & Shoes on Path — Screenshot 6 & 7)
+    // 5. Controls, Co-op & AdSense H5
     // ==========================================
-    const bagPickup = new THREE.Group();
-    bagPickup.position.set(1.8, 0.75, 0.5);
-    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.45), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 }));
-    bagBody.castShadow = true;
-    bagPickup.add(bagBody);
-    const bagFlap = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.25, 0.48), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
-    bagFlap.position.y = 0.28;
-    bagPickup.add(bagFlap);
-    const bagRing = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.82, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
-    bagRing.rotation.x = -Math.PI / 2;
-    bagRing.position.y = -0.66;
-    bagPickup.add(bagRing);
-    scene.add(bagPickup);
-
-    const speedPickup = new THREE.Group();
-    speedPickup.position.set(1.8, 0.75, -2.5);
-    [-0.2, 0.2].forEach(sx => {
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.52), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-      shoe.position.set(sx, 0, 0);
-      shoe.castShadow = true;
-      speedPickup.add(shoe);
-    });
-    const speedRing = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.82, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
-    speedRing.rotation.x = -Math.PI / 2;
-    speedRing.position.y = -0.66;
-    speedPickup.add(speedRing);
-    scene.add(speedPickup);
-
-    // ==========================================
-    // 7. Smooth Stylized White-Bearded Farmer + Individual Stacked Tomatoes on Back
-    // ==========================================
-    function createSmoothFarmer({ isPartner }) {
-      const root = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe09f67, roughness: 0.6 });
-      const vestMat = new THREE.MeshStandardMaterial({ color: isPartner ? 0xec4899 : 0x1e293b, roughness: 0.7 });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.75 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 });
-      const beardMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
-
-      function makeLeg(x) {
-        const hip = new THREE.Group();
-        hip.position.set(x, 0.58, 0);
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.44, 12), pantsMat);
-        leg.position.y = -0.22;
-        leg.castShadow = true;
-        hip.add(leg);
-        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), shoeMat);
-        shoe.scale.set(0.95, 0.7, 1.35);
-        shoe.position.set(0, -0.48, 0.05);
-        shoe.castShadow = true;
-        hip.add(shoe);
-        root.add(hip);
-        return hip;
-      }
-      const leftLeg = makeLeg(-0.14);
-      const rightLeg = makeLeg(0.14);
-
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.58, 14), vestMat);
-      torso.position.y = 0.88;
-      torso.castShadow = true;
-      root.add(torso);
-
-      function makeArm(x) {
-        const sh = new THREE.Group();
-        sh.position.set(x, 1.14, 0);
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.4, 12), shirtMat);
-        arm.position.y = -0.2;
-        arm.castShadow = true;
-        sh.add(arm);
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat);
-        hand.position.y = -0.42;
-        sh.add(hand);
-        root.add(sh);
-        return sh;
-      }
-      const leftArm = makeArm(-0.31);
-      const rightArm = makeArm(0.31);
-
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 16), skinMat);
-      head.position.y = 1.48;
-      head.castShadow = true;
-      root.add(head);
-
-      // Eyes
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      [-0.08, 0.08].forEach(ex => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), eyeMat);
-        eye.position.set(ex, 1.5, 0.24);
-        root.add(eye);
-      });
-
-      if (!isPartner) {
-        const beard = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 14), beardMat);
-        beard.scale.set(1.06, 0.85, 0.92);
-        beard.position.set(0, 1.37, 0.11);
-        root.add(beard);
-      }
-
-      const capCrown = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), shirtMat);
-      capCrown.position.y = 1.52;
-      capCrown.castShadow = true;
-      root.add(capCrown);
-
-      const capVisor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 14), shirtMat);
-      capVisor.position.set(0, 1.58, 0.19);
-      root.add(capVisor);
-
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.55, 0.72, 28),
-        new THREE.MeshBasicMaterial({ color: isPartner ? 0xf472b6 : 0x38bdf8, side: THREE.DoubleSide })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.03;
-      root.add(ring);
-
-      return { root, leftLeg, rightLeg, leftArm, rightArm, waveTimer: 0 };
-    }
-
-    const p1Rig = createSmoothFarmer({ isPartner: false });
-    p1Rig.root.position.set(0.4, 0.08, 1.8);
-    p1Rig.root.add(waterStream);
-    scene.add(p1Rig.root);
-
-    // Wooden Crate + Individual Stacked Tomatoes on Farmer's Back (Screenshot 3!)
-    const backCrateGroup = new THREE.Group();
-    backCrateGroup.position.set(0, 0.88, -0.36);
-    backCrateGroup.visible = false;
-    p1Rig.root.add(backCrateGroup);
-
-    const crateBox = new THREE.Mesh(
-      new THREE.BoxGeometry(0.52, 0.28, 0.38),
-      new THREE.MeshStandardMaterial({ map: woodTex, color: 0x78350f })
-    );
-    crateBox.castShadow = true;
-    backCrateGroup.add(crateBox);
-
-    const stackedItemMeshes = [];
-    for (let i = 0; i < 24; i++) {
-      const col = i % 3;
-      const row = Math.floor(i / 3);
-      const item = new THREE.Mesh(
-        new THREE.SphereGeometry(0.085, 8, 8),
-        new THREE.MeshStandardMaterial({ color: 0xef4444 })
-      );
-      item.position.set((col - 1) * 0.14, 0.15 + row * 0.13, 0);
-      item.visible = false;
-      backCrateGroup.add(item);
-      stackedItemMeshes.push(item);
-    }
-
-    const partnerRig = createSmoothFarmer({ isPartner: true });
-    partnerRig.root.position.set(1.6, 0.08, 1.8);
-    partnerRig.root.visible = false;
-    scene.add(partnerRig.root);
-
-    let partnerPos = new THREE.Vector3(1.6, 0.08, 1.8);
-    let partnerRot = 0;
-    let partnerMoving = false;
-    let partnerWalk = 0;
-
-    // ==========================================
-    // 8. Golden Arrow Trail & Interactive Ground Pads
-    // ==========================================
-    const arrowMarkers = [];
-    const arrowMat = new THREE.MeshBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.85 });
-    for (let i = 0; i < 8; i++) {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.42, 4), arrowMat);
-      cone.rotation.x = Math.PI / 2;
-      cone.position.y = 0.12;
-      scene.add(cone);
-      arrowMarkers.push(cone);
-    }
-
-    const pads = [];
-
-    function makePadSign(title, sub, border = '#16a34a') {
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 120;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fdf6e3';
-      ctx.beginPath();
-      ctx.roundRect(10, 10, 236, 100, 20);
-      ctx.fill();
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = border;
-      ctx.stroke();
-
-      ctx.fillStyle = '#4a2c18';
-      ctx.font = 'bold 23px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText(title, 128, 52);
-
-      ctx.fillStyle = '#15803d';
-      ctx.font = 'bold 24px system-ui';
-      ctx.fillText(sub, 128, 90);
-
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
-      sp.scale.set(2.2, 1.02, 1);
-      return sp;
-    }
-
-    function createPad(id, x, z, getTitle, getSub, colorHex, onTrigger) {
-      const g = new THREE.Group();
-      g.position.set(x, 0.1, z);
-
-      const base = new THREE.Mesh(
-        new THREE.BoxGeometry(1.75, 0.08, 1.75),
-        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.8 })
-      );
-      g.add(base);
-
-      const fill = new THREE.Mesh(
-        new THREE.BoxGeometry(1.55, 0.11, 1.55),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-      );
-      fill.scale.set(0.01, 1, 0.01);
-      g.add(fill);
-
-      const label = makePadSign(getTitle(), getSub());
-      label.position.set(0, 1.35, 0);
-      g.add(label);
-
-      scene.add(g);
-      const pad = { id, group: g, fill, label, getTitle, getSub, onTrigger, progress: 0, colorHex };
-      pads.push(pad);
-      return pad;
-    }
-
-    function refreshPad(pad) {
-      pad.group.remove(pad.label);
-      const border = pad.colorHex === 0x0284c7 ? '#0284c7' : '#16a34a';
-      pad.label = makePadSign(pad.getTitle(), pad.getSub(), border);
-      pad.label.position.set(0, 1.35, 0);
-      pad.group.add(pad.label);
-    }
-
-    const plantPad = createPad('plantTomato', -1.8, 2.3, () => '🍅 Plant Tomato', () => 'FREE', 0x22c55e, () => {
-      if (state.tomatoPlanted) return;
-      state.tomatoPlanted = true;
-      tomatoNodes.forEach(n => { n.group.visible = true; n.growth = 0.25; });
-      plantPad.group.visible = false;
-      advanceMission('plant', 1);
-      playBeep([523, 659, 784]);
-      spawnPopup3D(p1Rig.root.position, '🌱 Tomatoes Planted! Water them!');
-    });
-
-    const ketchupUnlockPad = createPad('unlockKetchup', -0.5, -5.2, () => '🍾 Ketchup Machine', () => '$650', 0x22c55e, () => {
-      if (state.ketchupUnlocked || state.cash < 650) return;
-      state.cash -= 650;
-      state.ketchupUnlocked = true;
-      ketchupUnlockPad.group.visible = false;
-      machineGroup.visible = true;
-      ketchupDropPad.group.visible = true;
-      ketchupCollectPad.group.visible = true;
-      advanceMission('unlockKetchup', 1);
-      playBeep([523, 659, 784, 1046]);
-      spawnPopup3D(machineGroup.position, '🍾 Ketchup Machine Built!');
-    });
-
-    const ketchupDropPad = createPad('dropTomatoes', -4.2, -5.2, () => '🍅 Drop Tomatoes', () => `Hopper: ${state.ketchupHopperCount}`, 0x0284c7, () => {});
-    ketchupDropPad.group.visible = false;
-
-    const ketchupCollectPad = createPad('collectKetchup', -1.2, -6.8, () => '🍾 Take Ketchup', () => `Ready: ${state.ketchupBottlesReady}`, 0x22c55e, () => {});
-    ketchupCollectPad.group.visible = false;
-
-    // ==========================================
-    // 9. Queueing Stylized Villagers (Purple Sunhat & Orange Pigtails)
-    // ==========================================
-    function createVillager(shirtColor, hairColor, hatColor = null) {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.9, 12), new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.7 }));
-      body.position.y = 0.45;
-      body.castShadow = true;
-      g.add(body);
-
-      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.6 }));
-      hd.position.y = 1.12;
-      hd.castShadow = true;
-      g.add(hd);
-
-      if (hatColor) {
-        const sunHat = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.6, 0.08, 18), new THREE.MeshStandardMaterial({ color: hatColor }));
-        sunHat.position.y = 1.32;
-        sunHat.castShadow = true;
-        g.add(sunHat);
-      } else {
-        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: hairColor }));
-        hair.position.y = 1.15;
-        g.add(hair);
-      }
-      return g;
-    }
-
-    const v1 = createVillager(0xf472b6, 0x7c2d12, 0xc084fc);
-    v1.position.set(1.6, 0.06, 7.2);
-    scene.add(v1);
-
-    const v2 = createVillager(0x38bdf8, 0xea580c, null);
-    v2.position.set(2.9, 0.06, 7.6);
-    scene.add(v2);
-
-    const v3 = createVillager(0xef4444, 0x1c1917, null);
-    v3.position.set(1.2, 0.06, 8.6);
-    scene.add(v3);
-
-    // ==========================================
-    // 10. Controls, Boost Popup Card, Rewarded Ads & Online Co-op
-    // ==========================================
-    const input = { x: 0, z: 0 };
+    const input = { x: 0, y: 0 };
     const keys = {};
     window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
     window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
     const joyBase = document.getElementById('joyBase');
     const joyKnob = document.getElementById('joyKnob');
     let joyOrigin = null;
 
-    canvas.addEventListener('pointerdown', (e) => {
+    canvas.addEventListener('pointerdown', e => {
       joyOrigin = { x: e.clientX, y: e.clientY };
       joyBase.style.left = e.clientX + 'px';
       joyBase.style.top = e.clientY + 'px';
       joyBase.style.display = 'block';
-      joyKnob.style.transform = 'translate(-50%, -50%)';
     });
-    window.addEventListener('pointermove', (e) => {
+    window.addEventListener('pointermove', e => {
       if (!joyOrigin) return;
       const dx = e.clientX - joyOrigin.x;
       const dy = e.clientY - joyOrigin.y;
-      const maxR = 36;
       const dist = Math.hypot(dx, dy);
+      const maxR = 36;
       const clamped = Math.min(dist, maxR);
-      const angle = Math.atan2(dy, dx);
-      const kx = Math.cos(angle) * clamped;
-      const ky = Math.sin(angle) * clamped;
+      const ang = Math.atan2(dy, dx);
+      const kx = Math.cos(ang) * clamped;
+      const ky = Math.sin(ang) * clamped;
       joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
-      input.x = dist > 5 ? (kx / maxR) : 0;
-      input.z = dist > 5 ? (ky / maxR) : 0;
+      input.x = dist > 5 ? kx / maxR : 0;
+      input.y = dist > 5 ? ky / maxR : 0;
     });
     window.addEventListener('pointerup', () => {
       joyOrigin = null;
       joyBase.style.display = 'none';
       input.x = 0;
-      input.z = 0;
+      input.y = 0;
     });
 
-    function buyBoostWithGems(type, cost) {
-      if (state.gems < cost) {
-        spawnPopup3D(p1Rig.root.position, 'Not enough Gems!', '#f87171');
-        return;
-      }
-      state.gems -= cost;
-      playBeep([523, 659, 784, 1046]);
-      if (type === 'speed') {
-        state.speedBoostEnds = Date.now() + 120000;
-        spawnPopup3D(p1Rig.root.position, '👟 1.5x Move Speed (02:00)!', '#38bdf8');
-      } else {
-        state.bagBoostEnds = Date.now() + 180000;
-        spawnPopup3D(p1Rig.root.position, '🎒 Stack up to 52 Items (03:00)!', '#fde047');
-      }
-      saveLocal();
-    }
-
     function triggerRewardedAd(type) {
-      if (isAdPlaying) return;
-      if (typeof adBreak !== 'function') {
-        spawnPopup3D(p1Rig.root.position, 'Ad not ready', '#f87171');
-        return;
-      }
+      if (isAdPlaying || typeof adBreak !== 'function') return;
       adBreak({
         type: 'reward',
-        name: `lfw_${type}`,
+        name: `pixel_${type}`,
         beforeAd: () => { isAdPlaying = true; },
         afterAd: () => { isAdPlaying = false; },
-        beforeReward: (showAdFn) => showAdFn(),
+        beforeReward: showAd => showAd(),
         adDismissed: () => { isAdPlaying = false; },
         adViewed: () => {
           isAdPlaying = false;
+          state.boostEnds = Math.max(Date.now(), state.boostEnds) + 60000;
           playBeep([523, 659, 784, 1046]);
-          if (type === 'speed') {
-            state.speedBoostEnds = Date.now() + 120000;
-            spawnPopup3D(p1Rig.root.position, '👟 1.5x Move Speed (02:00)!', '#38bdf8');
-          } else if (type === 'bag') {
-            state.bagBoostEnds = Date.now() + 180000;
-            spawnPopup3D(p1Rig.root.position, '🎒 Stack up to 52 Items (03:00)!', '#fde047');
-          } else if (type === 'gems') {
-            state.gems += 5;
-            spawnPopup3D(p1Rig.root.position, '+5 Gems 💎!', '#38bdf8');
-          } else {
-            state.cash += 250;
-            spawnPopup3D(p1Rig.root.position, '+$250 Cash 💵!', '#4ade80');
-          }
-          saveLocal();
+          spawnFloatText(player.x, player.y - 20, '2x BOOST (60s)!', '#fde047');
+          saveGame();
         }
       });
     }
 
-    async function joinCoopRoom(code) {
+    function openCoopModal() {
+      const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+      document.getElementById('modalBody').innerHTML = `
+        <h3 style="margin-top:0;color:#f472b6;">💑 COUPLES PIXEL CO-OP</h3>
+        <p style="font-size:12px;">Play together online with a 6-letter Room Code (+25% Co-op bonus)!</p>
+        <button class="px-btn coop-btn" style="width:100%;margin-top:6px;" onclick="joinRoom('${code}')">CREATE ROOM (${code})</button>
+        <input class="modal-input" id="roomIn" maxlength="6" placeholder="PARTNER CODE" />
+        <button class="px-btn" style="width:100%;margin-top:8px;" onclick="joinRoom(document.getElementById('roomIn').value)">JOIN PARTNER</button>
+        <div style="margin-top:10px;"><a href="./privacy.html" style="color:#fde047;font-size:11px;">Privacy Policy &amp; Game Rules</a></div>
+        <button class="px-btn" style="width:100%;margin-top:8px;background:#94a3b8;" onclick="document.getElementById('coopModal').style.display='none'">CLOSE</button>
+      `;
+      document.getElementById('coopModal').style.display = 'flex';
+    }
+
+    function joinRoom(code) {
       const clean = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       if (clean.length < 4) return;
       state.mode = 'coop';
       state.roomCode = clean;
-      partnerRig.root.visible = true;
+      partner.visible = true;
+      document.getElementById('coopModal').style.display = 'none';
+      playBeep([523, 659, 784, 1046]);
+      spawnFloatText(player.x, player.y - 20, `ROOM ${clean}!`, '#f472b6');
 
       if (supabaseClient) {
-        if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
-        realtimeChannel = supabaseClient.channel(`lfw_${clean}`);
-        realtimeChannel
+        if (channel) supabaseClient.removeChannel(channel);
+        channel = supabaseClient.channel(`px_${clean}`);
+        channel
           .on('broadcast', { event: 'pos' }, ({ payload }) => {
-            if (payload.id === myId) return;
-            partnerPos.set(payload.x, 0.08, payload.z);
-            partnerRot = payload.rot;
-            partnerMoving = payload.moving;
+            if (payload.id !== myId) {
+              partner.tx = payload.x;
+              partner.ty = payload.y;
+            }
           })
           .on('broadcast', { event: 'emote' }, ({ payload }) => {
-            if (payload.id === myId) return;
-            spawnPopup3D(partnerRig.root.position, payload.text, '#f472b6');
-            if (payload.type === 'wave') partnerRig.waveTimer = 0.8;
+            if (payload.id !== myId) spawnFloatText(partner.x, partner.y - 20, payload.msg, '#f472b6');
           })
           .subscribe();
       }
-      closeModal();
-      playBeep([523, 659, 784, 1046]);
-      spawnPopup3D(p1Rig.root.position, `💑 Co-op Room: ${clean}`, '#f472b6');
     }
 
     function sendEmote(type) {
-      const msg = type === 'heart' ? '💖 Love!' : (type === 'wave' ? '👋 Hello!' : '🎁 +$15 Gift!');
-      if (type === 'wave') p1Rig.waveTimer = 0.8;
+      const msg = type === 'heart' ? '💖 LOVE!' : (type === 'wave' ? '👋 HELLO!' : '🎁 +$15 GIFT!');
       if (type === 'gift') { state.cash += 15; addXP(10); }
       playBeep([659, 880]);
-      spawnPopup3D(p1Rig.root.position, msg, '#f472b6');
-      if (state.mode === 'coop' && realtimeChannel) {
-        realtimeChannel.send({ type: 'broadcast', event: 'emote', payload: { id: myId, type, text: msg } });
+      spawnFloatText(player.x, player.y - 20, msg, '#f472b6');
+      if (state.mode === 'coop' && channel) {
+        channel.send({ type: 'broadcast', event: 'emote', payload: { id: myId, msg } });
       }
     }
 
-    function openModal(tab) {
-      const box = document.getElementById('modalBox');
-      if (tab === 'coop') {
-        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-        box.innerHTML = `
-          <h3 style="margin-top:0;">💑 Online Couples Co-op</h3>
-          <p style="font-size:13px;">Play together in real time with a 6-letter Room Code!</p>
-          <button class="modal-btn" style="background:#db2777;color:#fff;" onclick="joinCoopRoom('${code}')">✨ Create Room (${code})</button>
-          <input class="modal-input" id="codeIn" maxlength="6" placeholder="ENTER PARTNER CODE" />
-          <button class="modal-btn" style="background:#2563eb;color:#fff;" onclick="joinCoopRoom(document.getElementById('codeIn').value)">🔗 Join Partner</button>
-          <button class="modal-btn" style="background:#e2e8f0;color:#0f172a;" onclick="closeModal()">Close</button>
-        `;
-      } else {
-        box.innerHTML = `
-          <h3 style="margin-top:0;">⭐ Village Level ${state.level} / 199</h3>
-          <p style="font-size:13px;line-height:1.6;">
-            Progress: <b>${state.xp} / 100 XP</b> per level<br>
-            Passive Rate: <b>+${getPassivePerMin()} coins/min</b><br>
-            Ketchup Machine: <b>${state.ketchupUnlocked ? 'Unlocked ✓' : '$650'}</b>
-          </p>
-          <a href="./privacy.html" style="color:#6b4226;font-size:12px;">Privacy Policy &amp; Game Rules</a>
-          <button class="modal-btn" style="background:#f59e0b;color:#451a03;" onclick="closeModal()">Back to Farm</button>
-        `;
+    // ==========================================
+    // 6. Main 60 FPS Pixel-Art Render & Update Loop
+    // ==========================================
+    let lastTime = performance.now();
+    let lastBroadcast = 0;
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
       }
-      document.getElementById('gameModal').style.display = 'flex';
-    }
-    function closeModal() { document.getElementById('gameModal').style.display = 'none'; }
 
-    // ==========================================
-    // 11. Main 60 FPS Loop
-    // ==========================================
-    const clock = new THREE.Clock();
-    let machineTimer = 0;
-    let p1Walk = 0;
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.1);
-
-      // Animate Floating 3D Pickups (Backpack & Shoes)
-      bagPickup.rotation.y += dt * 1.8;
-      bagPickup.position.y = 0.72 + Math.sin(clock.elapsedTime * 3) * 0.1;
-      speedPickup.rotation.y += dt * 1.8;
-      speedPickup.position.y = 0.72 + Math.cos(clock.elapsedTime * 3) * 0.1;
-
+      // Move Player
       let mx = input.x;
-      let mz = input.z;
+      let my = input.y;
       if (keys['a'] || keys['arrowleft']) mx -= 1;
       if (keys['d'] || keys['arrowright']) mx += 1;
-      if (keys['w'] || keys['arrowup']) mz -= 1;
-      if (keys['s'] || keys['arrowdown']) mz += 1;
+      if (keys['w'] || keys['arrowup']) my -= 1;
+      if (keys['s'] || keys['arrowdown']) my += 1;
 
-      const len = Math.hypot(mx, mz);
-      const moving = len > 0.05 && !isAdPlaying;
-      const spd = getMoveSpeed();
-
-      if (moving) {
+      const len = Math.hypot(mx, my);
+      if (len > 0.05 && !isAdPlaying) {
         const nx = mx / Math.max(1, len);
-        const nz = mz / Math.max(1, len);
-        p1Rig.root.position.x = THREE.MathUtils.clamp(p1Rig.root.position.x + nx * spd * dt, -8.5, 4.2);
-        p1Rig.root.position.z = THREE.MathUtils.clamp(p1Rig.root.position.z + nz * spd * dt, -7.2, 7.6);
-        p1Rig.root.rotation.y = Math.atan2(nx, nz);
-
-        p1Walk += dt * 14;
-        const swing = Math.sin(p1Walk) * 0.65;
-        p1Rig.leftLeg.rotation.x = swing;
-        p1Rig.rightLeg.rotation.x = -swing;
-        p1Rig.leftArm.rotation.x = -swing * 0.8;
-        p1Rig.rightArm.rotation.x = swing * 0.8;
+        const ny = my / Math.max(1, len);
+        player.x = Math.max(16, Math.min((MAP_COLS - 2) * 16, player.x + nx * 85 * dt));
+        player.y = Math.max(16, Math.min((MAP_ROWS - 2) * 16, player.y + ny * 85 * dt));
+        player.animFrame += dt * 10;
+        if (nx !== 0) player.dir = nx > 0 ? 1 : -1;
       } else {
-        p1Rig.leftLeg.rotation.x *= 0.82;
-        p1Rig.rightLeg.rotation.x *= 0.82;
-        p1Rig.leftArm.rotation.x *= 0.82;
+        player.animFrame = 0;
       }
 
-      if (p1Rig.waveTimer > 0) {
-        p1Rig.waveTimer -= dt;
-        p1Rig.rightArm.rotation.z = Math.PI * 0.75 + Math.sin(p1Rig.waveTimer * 22) * 0.35;
-      } else {
-        p1Rig.rightArm.rotation.z *= 0.8;
+      if (state.mode === 'coop' && channel && now - lastBroadcast > 100) {
+        lastBroadcast = now;
+        channel.send({ type: 'broadcast', event: 'pos', payload: { id: myId, x: player.x, y: player.y } });
+      }
+      if (partner.visible) {
+        partner.x += (partner.tx - partner.x) * 0.2;
+        partner.y += (partner.ty - partner.y) * 0.2;
       }
 
-      if (state.mode === 'coop' && realtimeChannel && performance.now() - lastBroadcast > 100) {
-        lastBroadcast = performance.now();
-        realtimeChannel.send({
-          type: 'broadcast',
-          event: 'pos',
-          payload: { id: myId, x: p1Rig.root.position.x, z: p1Rig.root.position.z, rot: p1Rig.root.rotation.y, moving }
-        });
-      }
-      if (partnerRig.root.visible) {
-        partnerRig.root.position.lerp(partnerPos, 0.18);
-        partnerRig.root.rotation.y = partnerRot;
-        if (partnerMoving) {
-          partnerWalk += dt * 14;
-          partnerRig.leftLeg.rotation.x = Math.sin(partnerWalk) * 0.65;
-          partnerRig.rightLeg.rotation.x = -Math.sin(partnerWalk) * 0.65;
+      // Harvest Crops
+      cropNodes.forEach(c => {
+        if (c.growth < 1) {
+          c.growth = Math.min(1, c.growth + 0.2 * dt);
+        } else if (state.bag < state.maxBag && Math.hypot(player.x - c.col * 16, player.y - c.row * 16) < 15) {
+          c.growth = 0;
+          state.bag++;
+          playBeep([660, 880], 0.06);
         }
-      }
-
-      // Isometric Camera Follow
-      camera.position.lerp(
-        new THREE.Vector3(p1Rig.root.position.x, 11.8, p1Rig.root.position.z + 11.8),
-        0.1
-      );
-      camera.lookAt(p1Rig.root.position.x, 0.6, p1Rig.root.position.z - 1.0);
-
-      // Proximity Check for Floating 3D Boost Pickups (Shows Gem / Free Ad Popup Card)
-      const boostCard = document.getElementById('boostCard');
-      const nearBag = Math.hypot(p1Rig.root.position.x - bagPickup.position.x, p1Rig.root.position.z - bagPickup.position.z) < 1.35;
-      const nearSpeed = Math.hypot(p1Rig.root.position.x - speedPickup.position.x, p1Rig.root.position.z - speedPickup.position.z) < 1.35;
-
-      if (nearBag || nearSpeed) {
-        boostCard.style.display = 'flex';
-        if (nearBag) {
-          document.getElementById('bpIcon').textContent = '🎒';
-          document.getElementById('bpTitle').textContent = 'Stack upto 52 Items';
-          document.getElementById('bpDuration').textContent = '03:00';
-          document.getElementById('bpGemBtn').textContent = '💎 5';
-          document.getElementById('bpGemBtn').onclick = () => buyBoostWithGems('bag', 5);
-          document.getElementById('bpFreeBtn').onclick = () => triggerRewardedAd('bag');
-        } else {
-          document.getElementById('bpIcon').textContent = '👟';
-          document.getElementById('bpTitle').textContent = '1.5x Move Speed';
-          document.getElementById('bpDuration').textContent = '02:00';
-          document.getElementById('bpGemBtn').textContent = '💎 2';
-          document.getElementById('bpGemBtn').onclick = () => buyBoostWithGems('speed', 2);
-          document.getElementById('bpFreeBtn').onclick = () => triggerRewardedAd('speed');
-        }
-      } else {
-        boostCard.style.display = 'none';
-      }
-
-      // Watering & Harvesting Tomatoes
-      const inTomatoField =
-        state.tomatoPlanted &&
-        Math.abs(p1Rig.root.position.x - (-4.6)) < 3.3 &&
-        Math.abs(p1Rig.root.position.z - (-0.4)) < 2.8;
-
-      waterStream.visible = inTomatoField;
-
-      if (state.tomatoPlanted) {
-        tomatoNodes.forEach(n => {
-          const worldX = -4.6 + n.group.position.x;
-          const worldZ = -0.4 + n.group.position.z;
-          const dist = Math.hypot(p1Rig.root.position.x - worldX, p1Rig.root.position.z - worldZ);
-
-          if (!n.ripe) {
-            n.growth += (dist < 2.2 ? 0.9 : 0.12) * dt;
-            const s = Math.min(1, 0.35 + n.growth * 0.65);
-            n.group.scale.set(s, s, s);
-            n.fruit.visible = n.growth > 0.65;
-            if (n.growth >= 1.0) {
-              n.ripe = true;
-              n.fruit.scale.set(1.25, 1.25, 1.25);
-            }
-          } else if (dist < 1.05 && getTotalCarried() < getMaxBag()) {
-            n.ripe = false;
-            n.growth = 0.15;
-            n.fruit.visible = false;
-            state.tomatoesCarried++;
-            advanceMission('collect', 1);
-            playBeep([660, 880], 0.06);
-          }
-        });
-      }
-
-      // Update Individual Stacked Items on Farmer's Back Crate
-      const totalBag = getTotalCarried();
-      backCrateGroup.visible = totalBag > 0;
-      stackedItemMeshes.forEach((mesh, idx) => {
-        mesh.visible = idx < totalBag;
-        mesh.material.color.setHex(idx < state.ketchupCarried ? 0xfacc15 : 0xef4444);
       });
 
-      // Drop Tomatoes into Ketchup Machine
-      if (
-        state.ketchupUnlocked &&
-        state.tomatoesCarried > 0 &&
-        Math.hypot(p1Rig.root.position.x - (-4.2), p1Rig.root.position.z - (-5.2)) < 1.35
-      ) {
-        const dropped = state.tomatoesCarried;
-        state.tomatoesCarried = 0;
-        state.ketchupHopperCount += dropped;
-        advanceMission('makeKetchup', dropped);
-        refreshPad(ketchupDropPad);
-        playBeep([523, 659], 0.1);
-        spawnPopup3D(machineGroup.position, `Dropped ${dropped} Tomatoes!`);
-      }
-
-      // Process Ketchup Bottles
-      if (state.ketchupUnlocked && state.ketchupHopperCount >= 2) {
-        machineTimer += dt;
-        if (machineTimer >= 1.2) {
-          machineTimer = 0;
-          state.ketchupHopperCount -= 2;
-          state.ketchupBottlesReady += 1;
-          refreshPad(ketchupDropPad);
-          refreshPad(ketchupCollectPad);
-        }
-      }
-
-      // Collect Bottled Ketchup
-      if (
-        state.ketchupUnlocked &&
-        state.ketchupBottlesReady > 0 &&
-        getTotalCarried() < getMaxBag() &&
-        Math.hypot(p1Rig.root.position.x - (-1.2), p1Rig.root.position.z - (-6.8)) < 1.35
-      ) {
-        const take = Math.min(state.ketchupBottlesReady, getMaxBag() - getTotalCarried());
-        state.ketchupBottlesReady -= take;
-        state.ketchupCarried += take;
-        refreshPad(ketchupCollectPad);
-        playBeep([784, 987], 0.1);
-      }
-
-      // Sell on Blue-and-White Striped SELL Rug
-      if (totalBag > 0 && Math.hypot(p1Rig.root.position.x - 2.2, p1Rig.root.position.z - 5.6) < 1.65) {
-        const soldT = state.tomatoesCarried;
-        const soldK = state.ketchupCarried;
-        const payout = soldT * 12 + soldK * 45;
-        const xpGain = soldT * 5 + soldK * 15;
-
+      // Sell at Market Stall (+Cash & +10 XP toward 199 Levels)
+      if (state.bag > 0 && Math.hypot(player.x - ZONES.market.x, player.y - ZONES.market.y) < 22) {
+        const mult = Date.now() < state.boostEnds ? 2 : 1;
+        const payout = state.bag * 12 * mult;
+        const xpGain = state.bag * 10;
         state.cash += payout;
-        state.tomatoesCarried = 0;
-        state.ketchupCarried = 0;
-        if (soldT > 0) advanceMission('sell', soldT);
         addXP(xpGain);
-        playBeep([784, 1046, 1318], 0.14);
-        spawnPopup3D(sellGroup.position, `+$${payout} (+${xpGain} XP)!`, '#4ade80');
-        saveLocal();
+        state.bag = 0;
+        playBeep([784, 1046, 1318], 0.12);
+        spawnFloatText(ZONES.market.x, ZONES.market.y - 12, `+$${payout} (+${xpGain} XP)`, '#4ade80');
+        saveGame();
       }
 
-      // Ground Pads Progress
-      pads.forEach(pad => {
-        if (!pad.group.visible || pad.id === 'dropTomatoes' || pad.id === 'collectKetchup') return;
-        const dist = Math.hypot(p1Rig.root.position.x - pad.group.position.x, p1Rig.root.position.z - pad.group.position.z);
-        if (dist < 1.25 && !isAdPlaying) {
-          pad.progress += dt * 1.4;
-          pad.fill.scale.set(Math.min(1, pad.progress), 1, Math.min(1, pad.progress));
-          if (pad.progress >= 1.0) {
-            pad.progress = 0;
-            pad.fill.scale.set(0.01, 1, 0.01);
-            pad.onTrigger();
-            pads.forEach(refreshPad);
-            saveLocal();
-          }
+      // Upgrade Farmhouse
+      const houseCost = 100 * state.houseLv;
+      if (state.cash >= houseCost && Math.hypot(player.x - ZONES.house.x, player.y - ZONES.house.y) < 22) {
+        state.cash -= houseCost;
+        state.houseLv++;
+        addXP(45);
+        playBeep([440, 554, 659, 880]);
+        spawnFloatText(ZONES.house.x, ZONES.house.y - 16, `HOUSE LV.${state.houseLv}!`, '#fde047');
+        saveGame();
+      }
+
+      // Buy Cow
+      const cowCost = 120 * state.cows;
+      if (state.cash >= cowCost && Math.hypot(player.x - ZONES.buyCow.x, player.y - ZONES.buyCow.y) < 22) {
+        state.cash -= cowCost;
+        state.cows++;
+        addXP(50);
+        cowEntities.push({ x: 24 * 16, y: 13 * 16, tx: 27 * 16, ty: 15 * 16 });
+        playBeep([523, 659, 784, 1046]);
+        spawnFloatText(ZONES.buyCow.x, ZONES.buyCow.y - 16, `+1 COW!`, '#4ade80');
+        saveGame();
+      }
+
+      // Roaming Cows
+      cowEntities.forEach(cow => {
+        const dx = cow.tx - cow.x;
+        const dy = cow.ty - cow.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 4) {
+          cow.tx = (21 + Math.random() * 7) * 16;
+          cow.ty = (9 + Math.random() * 8) * 16;
         } else {
-          pad.progress = 0;
-          pad.fill.scale.set(0.01, 1, 0.01);
+          cow.x += (dx / d) * 14 * dt;
+          cow.y += (dy / d) * 14 * dt;
         }
       });
 
-      // Golden Arrow Trail
-      let arrowTarget = new THREE.Vector3(-4.6, 0.12, -0.4);
-      if (!state.tomatoPlanted) arrowTarget.set(-1.8, 0.12, 2.3);
-      else if (totalBag >= 6) arrowTarget.set(2.2, 0.12, 5.6);
+      // Render Crisp Pixel-Art World
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#2e4a1c';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      arrowMarkers.forEach((cone, idx) => {
-        const t = (idx + 1) / (arrowMarkers.length + 1);
-        cone.position.x = THREE.MathUtils.lerp(p1Rig.root.position.x, arrowTarget.x, t);
-        cone.position.z = THREE.MathUtils.lerp(p1Rig.root.position.z, arrowTarget.z, t);
-        cone.rotation.y = Math.atan2(arrowTarget.x - p1Rig.root.position.x, arrowTarget.z - p1Rig.root.position.z);
+      const camX = Math.floor(player.x * SCALE - canvas.width / 2);
+      const camY = Math.floor(player.y * SCALE - canvas.height / 2);
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      const tileSheet = hasCustomTileset ? customTileset : fallbackAtlas;
+
+      // Draw 16x16 Ground Tiles
+      for (let r = 0; r < MAP_ROWS; r++) {
+        for (let c = 0; c < MAP_COLS; c++) {
+          const tileId = worldMap[r][c];
+          ctx.drawImage(
+            tileSheet,
+            tileId * 16, 0, 16, 16,
+            c * 16 * SCALE, r * 16 * SCALE, 16 * SCALE, 16 * SCALE
+          );
+        }
+      }
+
+      // Draw Crops
+      cropNodes.forEach(c => {
+        const sx = c.growth >= 1 ? 5 * 16 : 6 * 16;
+        ctx.drawImage(
+          fallbackAtlas,
+          sx, 0, 16, 16,
+          c.col * 16 * SCALE, c.row * 16 * SCALE, 16 * SCALE, 16 * SCALE
+        );
       });
+
+      // Draw Farmhouse (Scales with House Level)
+      const hw = (2 + Math.min(3, Math.floor(state.houseLv / 2))) * 16 * SCALE;
+      ctx.drawImage(fallbackAtlas, 2 * 16, 16, 16, 16, 10 * 16 * SCALE, 3 * 16 * SCALE, hw, 32 * SCALE);
+      ctx.drawImage(fallbackAtlas, 3 * 16, 16, 16, 16, 10 * 16 * SCALE, 5 * 16 * SCALE, hw, 32 * SCALE);
+
+      // Draw Interactive Pad Labels
+      ctx.font = 'bold 12px Courier New';
+      ctx.textAlign = 'center';
+      [
+        { ...ZONES.market, text: 'SELL STALL' },
+        { ...ZONES.house, text: `HOUSE $${100 * state.houseLv}` },
+        { ...ZONES.buyCow, text: `COW $${120 * state.cows}` }
+      ].forEach(z => {
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.fillRect(z.x * SCALE - 44, z.y * SCALE - 12, 88, 22);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(z.text, z.x * SCALE, z.y * SCALE + 3);
+      });
+
+      // Draw Roaming Cows
+      cowEntities.forEach(cow => {
+        ctx.drawImage(fallbackAtlas, 7 * 16, 0, 16, 16, cow.x * SCALE, cow.y * SCALE, 16 * SCALE, 16 * SCALE);
+      });
+
+      // Draw Online Partner & Player 1 Sprites
+      if (partner.visible) {
+        ctx.drawImage(fallbackAtlas, 16, 16, 16, 16, partner.x * SCALE, partner.y * SCALE, 16 * SCALE, 16 * SCALE);
+      }
+
+      const bob = Math.abs(Math.sin(player.animFrame)) * 4;
+      const pSheet = hasCustomPlayer ? customPlayer : fallbackAtlas;
+      const pSrcY = hasCustomPlayer ? 0 : 16;
+      ctx.drawImage(pSheet, 0, pSrcY, 16, 16, player.x * SCALE, player.y * SCALE - bob, 16 * SCALE, 16 * SCALE);
+
+      // Draw Floating Pixel Popups
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.life -= dt;
+        ft.y -= 24 * dt;
+        ctx.fillStyle = ft.color;
+        ctx.font = 'bold 15px Courier New';
+        ctx.fillText(ft.text, ft.x * SCALE, ft.y * SCALE);
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+      }
+
+      ctx.restore();
 
       // Update HUD
-      document.getElementById('lvBadge').textContent = state.level;
+      document.getElementById('lvText').textContent = `LV.${state.level}/${MAX_LEVEL}`;
+      document.getElementById('xpBar').style.width = `${(state.xp / XP_PER_LEVEL) * 100}%`;
+      document.getElementById('xpText').textContent = `${state.xp}/100`;
       document.getElementById('cashText').textContent = Math.floor(state.cash);
-      document.getElementById('gemText').textContent = state.gems;
-      document.getElementById('bagHud').textContent = `🎒 Bag: ${totalBag}/${getMaxBag()}`;
-      document.getElementById('rateHud').textContent = `+${getPassivePerMin()}/min`;
-      document.getElementById('xpHud').textContent = `XP: ${state.xp}/100`;
-
-      const speedChip = document.getElementById('speedChip');
-      if (Date.now() < state.speedBoostEnds) {
-        const rem = Math.ceil((state.speedBoostEnds - Date.now()) / 1000);
-        speedChip.style.display = 'block';
-        speedChip.textContent = `👟 1.5x Speed: ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`;
-      } else {
-        speedChip.style.display = 'none';
-      }
-
-      const bagChip = document.getElementById('bagChip');
-      if (Date.now() < state.bagBoostEnds) {
-        const rem = Math.ceil((state.bagBoostEnds - Date.now()) / 1000);
-        bagChip.style.display = 'block';
-        bagChip.textContent = `🎒 Stack 52: ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`;
-      } else {
-        bagChip.style.display = 'none';
-      }
-
-      renderer.render(scene, camera);
+      document.getElementById('rateText').textContent = `+${getPassivePerMin()}/min`;
+      document.getElementById('statusPill').textContent = `🧺 Bag: ${state.bag}/${state.maxBag} • House Lv.${state.houseLv} • Cows: ${state.cows}`;
     }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    loadGame();
+    requestAnimationFrame(loop);
 
-    loadLocal();
-    if (state.tomatoPlanted) {
-      plantPad.group.visible = false;
-      tomatoNodes.forEach(n => { n.group.visible = true; n.growth = 0.5; });
-    }
-    if (state.ketchupUnlocked) {
-      ketchupUnlockPad.group.visible = false;
-      machineGroup.visible = true;
-      ketchupDropPad.group.visible = true;
-      ketchupCollectPad.group.visible = true;
-    }
-    rebuildFences();
-    updateMissionHUD();
-    pads.forEach(refreshPad);
-    animate();
-
-    // 1 Coin Per Minute Passive Income (600 ticks/min at 100ms)
+    // 1 Coin Per Minute Base Passive Income (600 ticks/min at 100ms)
     setInterval(() => {
-      if (isAdPlaying) return;
-      state.cash += getPassivePerMin() / 600;
+      if (!isAdPlaying) state.cash += getPassivePerMin() / 600;
     }, 100);
 
-    setInterval(saveLocal, 5000);
+    setInterval(saveGame, 5000);
   </script>
 </body>
 </html>
