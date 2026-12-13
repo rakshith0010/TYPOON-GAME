@@ -7,7 +7,7 @@
 
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#f3c677" />
+  <meta name="theme-color" content="#e6a145" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
@@ -30,11 +30,11 @@
   </script>
 
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f3c677; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e8b05c; }
     #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-    /* Top-Left Farmer Portrait + Level Badge (1 to 199, 100 XP each) */
+    /* Top-Left Farmer Portrait + Level Badge */
     .left-hud {
       position: fixed;
       top: 12px;
@@ -46,16 +46,16 @@
       gap: 8px;
     }
     .portrait-ring {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      background: linear-gradient(180deg, #bae6fd, #38bdf8);
+      background: radial-gradient(circle at 30% 30%, #7dd3fc, #0284c7);
       border: 3.5px solid #5c3a21;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
+      font-size: 30px;
       position: relative;
     }
     .lv-bubble {
@@ -64,92 +64,92 @@
       left: -4px;
       background: #fef3c7;
       color: #451a03;
-      border: 2px solid #5c3a21;
+      border: 2.5px solid #5c3a21;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 900;
       padding: 1px 6px;
     }
     .gear-btn {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
-      background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+      background: linear-gradient(180deg, #f1f5f9, #94a3b8);
       border: 2.5px solid #334155;
-      box-shadow: 0 3px 0 #334155;
+      box-shadow: 0 3px 0 #334155, 0 5px 10px rgba(0,0,0,0.25);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 19px;
       color: #0f172a;
       cursor: pointer;
     }
     .gear-btn span {
       background: #0284c7;
       color: #fff;
-      font-size: 8px;
+      font-size: 8.5px;
       font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 4px;
+      padding: 1px 6px;
+      border-radius: 5px;
       margin-top: -2px;
     }
 
-    /* Top-Center Wooden Mission Signboard with Palm Leaf Accent */
+    /* Top-Center Wooden Mission Signboard */
     .mission-sign {
       position: fixed;
       top: 12px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
-      background: #fdf6e3;
+      background: linear-gradient(180deg, #fffbeb, #f5e6c8);
       border: 4px solid #6b4226;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 7px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 5px 0 #4a2c18, 0 10px 20px rgba(0,0,0,0.28);
+      box-shadow: 0 5px 0 #4a2c18, 0 10px 22px rgba(0,0,0,0.3);
       pointer-events: none;
-      min-width: 230px;
+      min-width: 240px;
     }
     .mission-sign::after {
       content: '🌿';
       position: absolute;
-      top: -10px;
-      right: -8px;
-      font-size: 20px;
+      top: -11px;
+      right: -9px;
+      font-size: 22px;
       transform: rotate(25deg);
     }
     .m-left {
-      background: #f5e6c8;
+      background: #ede0c8;
       border: 2px solid #b08968;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 4px 8px;
       text-align: center;
-      font-size: 20px;
+      font-size: 22px;
       line-height: 1.1;
     }
     .m-xp { font-size: 10px; font-weight: 900; color: #5c3a21; }
     .m-body { flex: 1; text-align: center; }
-    .m-title { font-size: 13px; font-weight: 900; color: #4a2c18; }
+    .m-title { font-size: 13.5px; font-weight: 900; color: #4a2c18; }
     .m-bar {
       width: 100%;
-      height: 11px;
+      height: 12px;
       background: #5c3a21;
       border-radius: 999px;
       margin-top: 4px;
       overflow: hidden;
       position: relative;
     }
-    .m-fill { height: 100%; width: 0%; background: #f59e0b; transition: width 0.2s; }
+    .m-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fbbf24); transition: width 0.2s; }
     .m-prog {
       position: absolute;
       inset: 0;
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 900;
       color: #fff;
-      line-height: 11px;
+      line-height: 12px;
     }
 
     /* Top-Right Currency Pills + Missions + Co-op */
@@ -165,50 +165,52 @@
     }
     .curr-row { display: flex; gap: 6px; }
     .curr-pill {
-      background: rgba(62, 39, 35, 0.85);
+      background: rgba(62, 39, 35, 0.88);
       border: 2px solid #8d6e63;
       border-radius: 999px;
       padding: 4px 10px;
       color: #fff;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 900;
       display: flex;
       align-items: center;
       gap: 5px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
     }
     .plus-btn {
       background: #38bdf8;
       color: #0f172a;
       border-radius: 50%;
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
+      font-weight: 900;
       cursor: pointer;
     }
     .side-tile {
-      width: 50px;
-      height: 50px;
+      width: 52px;
+      height: 52px;
       border-radius: 14px;
       background: linear-gradient(180deg, #fef08a, #f59e0b);
       border: 2.5px solid #5c3a21;
-      box-shadow: 0 3px 0 #5c3a21;
+      box-shadow: 0 3px 0 #5c3a21, 0 5px 10px rgba(0,0,0,0.25);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 19px;
+      font-size: 20px;
       color: #451a03;
       cursor: pointer;
     }
     .side-tile span {
       background: #0284c7;
       color: #fff;
-      font-size: 8px;
+      font-size: 8.5px;
       font-weight: 900;
-      padding: 1px 5px;
+      padding: 1px 6px;
       border-radius: 4px;
       margin-top: -2px;
     }
@@ -220,7 +222,43 @@
     }
     .coop-tile span { background: #be185d; }
 
-    /* Timed Boost Chips */
+    /* Interactive Boost Popup Card (Appears when standing next to floating 3D Backpack/Shoes) */
+    .boost-popup-card {
+      position: fixed;
+      top: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: linear-gradient(180deg, #fffbeb, #f5e6c8);
+      border: 4px solid #6b4226;
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: 0 6px 0 #4a2c18, 0 12px 24px rgba(0,0,0,0.35);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 230px;
+      touch-action: auto;
+    }
+    .bp-header { display: flex; align-items: center; gap: 10px; font-weight: 900; color: #4a2c18; font-size: 14px; }
+    .bp-actions { display: flex; gap: 8px; width: 100%; }
+    .bp-btn {
+      flex: 1;
+      border: 2px solid #4a2c18;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-weight: 900;
+      font-size: 12px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #4a2c18;
+      touch-action: auto;
+    }
+    .bp-gem { background: linear-gradient(180deg, #4ade80, #16a34a); }
+    .bp-free { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+
+    /* Active Boost Timers */
     .boost-row {
       position: fixed;
       top: 78px;
@@ -245,7 +283,7 @@
     /* Couple Emote Buttons */
     .emote-col {
       position: fixed;
-      bottom: 56px;
+      bottom: 58px;
       right: 12px;
       z-index: 12;
       display: flex;
@@ -253,14 +291,15 @@
       gap: 6px;
     }
     .emote-btn {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: rgba(62, 39, 35, 0.9);
-      border: 2px solid #f472b6;
+      background: rgba(62, 39, 35, 0.92);
+      border: 2.5px solid #f472b6;
       color: #fff;
-      font-size: 18px;
+      font-size: 19px;
       cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
     }
 
     /* Bottom Status Pill */
@@ -402,9 +441,24 @@
     </div>
   </div>
 
+  <!-- Proximity Boost Card (Matches Screenshot 6 & 7: Gem or Free Ad) -->
+  <div class="boost-popup-card" id="boostCard">
+    <div class="bp-header">
+      <span id="bpIcon" style="font-size:28px;">🎒</span>
+      <div>
+        <div id="bpTitle">Stack upto 52 Items</div>
+        <div id="bpDuration" style="font-size:12px;color:#78350f;">03:00</div>
+      </div>
+    </div>
+    <div class="bp-actions">
+      <button class="bp-btn bp-gem" id="bpGemBtn">💎 5</button>
+      <button class="bp-btn bp-free" id="bpFreeBtn">📺 Free</button>
+    </div>
+  </div>
+
   <!-- Active Boost Timers -->
   <div class="boost-row">
-    <div class="boost-tag" id="speedChip">👟 1.5x Move Speed: 02:00</div>
+    <div class="boost-tag" id="speedChip">👟 1.5x Speed: 02:00</div>
     <div class="boost-tag" id="bagChip">🎒 Stack 52: 03:00</div>
   </div>
 
@@ -442,7 +496,52 @@
 
   <script>
     // ==========================================
-    // 1. Supabase Co-op Config
+    // 1. Procedural Stylized Canvas Textures (Sand, Soil, Wood, Water)
+    // ==========================================
+    function makeNoiseTexture(baseHex, dotHex, size = 256, count = 450) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = dotHex;
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const r = 1 + Math.random() * 2.5;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(18, 18);
+      return tex;
+    }
+
+    function makeWoodTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#6f4518';
+      for (let y = 0; y < 128; y += 8) {
+        ctx.fillRect(0, y, 128, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const sandTex = makeNoiseTexture('#f3c474', '#e0a952', 256, 600);
+    const soilTex = makeNoiseTexture('#b87c56', '#8c583a', 128, 350);
+    const woodTex = makeWoodTexture();
+
+    // ==========================================
+    // 2. Supabase Co-op Config
     // ==========================================
     const SUPABASE_URL = 'YOUR_SUPABASE_URL';
     const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
@@ -456,7 +555,7 @@
     const myId = 'u_' + Math.random().toString(36).substring(2, 8);
 
     // ==========================================
-    // 2. PWA & Web Audio Synthesizer
+    // 3. PWA & Sound Effects
     // ==========================================
     let deferredPrompt = null;
     if ('serviceWorker' in navigator) {
@@ -515,7 +614,7 @@
     }
 
     // ==========================================
-    // 3. Game State (199 Levels, 100 XP/Level, 1 Coin/Min Base Rate)
+    // 4. Game State (199 Levels, 100 XP/Level, 1 Coin/Min Base Rate)
     // ==========================================
     const MAX_LEVEL = 199;
     const XP_PER_LEVEL = 100;
@@ -526,17 +625,14 @@
       cash: 700,
       gems: 5,
       xp: 0,
-      level: 1, // 1 to 199 (100 XP per level)
+      level: 1,
       tomatoPlanted: false,
       ketchupUnlocked: false,
-      coopUnlocked: false,
       landExpanded: false,
       tomatoesCarried: 0,
       ketchupCarried: 0,
-      eggsCarried: 0,
       ketchupHopperCount: 0,
       ketchupBottlesReady: 0,
-      hensCount: 0,
       missionStep: 0,
       missionCount: 0,
       speedBoostEnds: 0,
@@ -549,17 +645,15 @@
       { id: 'collect', emoji: '🍅', title: 'Collect 30 Tomatoes', target: 30, xp: 100 },
       { id: 'sell', emoji: '💵', title: 'Sell 30 Tomatoes', target: 30, xp: 100 },
       { id: 'unlockKetchup', emoji: '🍾', title: 'Unlock Ketchup Machine', target: 1, xp: 100 },
-      { id: 'makeKetchup', emoji: '🍅', title: 'Drop Tomatoes into Machine', target: 10, xp: 100 },
-      { id: 'unlockCoop', emoji: '🐓', title: 'Unlock Chicken Pen', target: 1, xp: 100 }
+      { id: 'makeKetchup', emoji: '🍅', title: 'Drop Tomatoes into Machine', target: 10, xp: 100 }
     ];
 
     function getMaxBag() { return Date.now() < state.bagBoostEnds ? 52 : 12; }
-    function getTotalCarried() { return state.tomatoesCarried + state.ketchupCarried + state.eggsCarried; }
+    function getTotalCarried() { return state.tomatoesCarried + state.ketchupCarried; }
     function getMoveSpeed() { return Date.now() < state.speedBoostEnds ? 10.2 : 6.8; }
 
-    // Slow base passive rate: 1 coin/min at start
     function getPassivePerMin() {
-      const base = 1 + (state.ketchupUnlocked ? 2 : 0) + (state.coopUnlocked ? 3 : 0) + (state.landExpanded ? 4 : 0);
+      const base = 1 + (state.ketchupUnlocked ? 2 : 0) + (state.landExpanded ? 4 : 0);
       const mult = 1 + (state.level - 1) * 0.02 + (state.mode === 'coop' ? 0.25 : 0);
       return +(base * mult).toFixed(1);
     }
@@ -607,14 +701,14 @@
       document.getElementById('missionProg').textContent = `${Math.min(state.missionCount, m.target)}/${m.target}`;
     }
 
-    function saveLocal() { localStorage.setItem('lfw_exact199_v1', JSON.stringify(state)); }
+    function saveLocal() { localStorage.setItem('lfw_polished199_v1', JSON.stringify(state)); }
     function loadLocal() {
-      const s = JSON.parse(localStorage.getItem('lfw_exact199_v1') || 'null');
+      const s = JSON.parse(localStorage.getItem('lfw_polished199_v1') || 'null');
       if (s && s.mode === 'solo') Object.assign(state, s);
     }
 
     // ==========================================
-    // 4. Three.js Exact Little Farm World Environment
+    // 5. Three.js High-Detail Stylized Little Farm World
     // ==========================================
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -622,55 +716,78 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf3c677);
+    scene.background = new THREE.Color(0xeec070);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
 
-    // Bright Warm Daylight
-    scene.add(new THREE.HemisphereLight(0xfffbeb, 0xd97706, 0.88));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
-    dirLight.position.set(16, 28, 16);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 1024;
-    dirLight.shadow.mapSize.height = 1024;
-    scene.add(dirLight);
+    // Rich Warm Stylized Lighting (Soft shadows + warm rim light)
+    scene.add(new THREE.HemisphereLight(0xfffbeb, 0xb45309, 0.72));
+    const sunLight = new THREE.DirectionalLight(0xfff7ed, 0.92);
+    sunLight.position.set(14, 26, 14);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 65;
+    const dCam = 18;
+    sunLight.shadow.camera.left = -dCam;
+    sunLight.shadow.camera.right = dCam;
+    sunLight.shadow.camera.top = dCam;
+    sunLight.shadow.camera.bottom = -dCam;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
 
-    // Warm Golden-Sand Ground Plane
+    // Textured Golden Sand Ground
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(160, 160),
-      new THREE.MeshStandardMaterial({ color: 0xf3c677, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.92 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Scattered Sand Pebbles & Tropical Leaf Tufts (Exact Visual Accent from Screenshots)
-    const pebbleMat = new THREE.MeshStandardMaterial({ color: 0xe6b566, roughness: 0.9 });
-    [[-1.8, 3.2, 0.45], [-2.5, 4.0, 0.3], [1.4, -1.8, 0.4], [-3.2, -5.8, 0.38], [3.5, 7.2, 0.45]].forEach(([px, pz, pr]) => {
-      const peb = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.1, 0.05, 12), pebbleMat);
-      peb.position.set(px, 0.025, pz);
+    // Sculpted Raised Sand Dune Plateau on the Right (Under Ranch Fence — Matching Screenshot 2)
+    const dunePlateau = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.5, 8.6, 0.45, 24),
+      new THREE.MeshStandardMaterial({ map: sandTex, color: 0xe6b462, roughness: 0.92 })
+    );
+    dunePlateau.scale.set(0.85, 1, 1.35);
+    dunePlateau.position.set(8.6, 0.2, -0.5);
+    dunePlateau.receiveShadow = true;
+    scene.add(dunePlateau);
+
+    // Scattered Sand Pebbles & Lush Tropical Palm Clusters
+    const pebbleMat = new THREE.MeshStandardMaterial({ color: 0xdfa754, roughness: 0.9 });
+    [[-1.8, 3.2, 0.45], [-2.5, 4.0, 0.3], [1.6, -1.8, 0.4], [-3.2, -5.8, 0.38], [3.5, 7.2, 0.45], [3.6, 1.8, 0.42]].forEach(([px, pz, pr]) => {
+      const peb = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.12, 0.04, 14), pebbleMat);
+      peb.position.set(px, 0.02, pz);
+      peb.receiveShadow = true;
       scene.add(peb);
     });
 
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x65a30d });
-    function addTropicalBush(bx, bz) {
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.65 });
+    function addTropicalCluster(bx, bz) {
       const bg = new THREE.Group();
-      for (let i = 0; i < 4; i++) {
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.06, 0.75), leafMat);
-        blade.rotation.y = (i * Math.PI) / 2;
-        blade.rotation.x = 0.25;
-        blade.position.y = 0.15;
+      for (let i = 0; i < 5; i++) {
+        const blade = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), leafMat);
+        blade.scale.set(0.45, 0.18, 1.6);
+        blade.rotation.y = (i * Math.PI * 2) / 5;
+        blade.rotation.x = 0.28;
+        blade.position.y = 0.18;
+        blade.castShadow = true;
         bg.add(blade);
       }
       bg.position.set(bx, 0, bz);
       scene.add(bg);
     }
-    [[-8.2, 1.5], [-8.4, -4.8], [3.8, -3.5], [4.5, 5.2], [-6.8, 6.2]].forEach(([x, z]) => addTropicalBush(x, z));
+    [[-8.2, 1.5], [-8.4, -4.8], [4.2, -3.2], [4.4, 2.2], [-6.8, 6.2], [5.2, -6.4]].forEach(([x, z]) => addTropicalCluster(x, z));
 
-    // Staggered Cream Cobblestone Paths (Matching Screenshots 1–7)
-    const paverMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 });
+    // Staggered Cream Cobblestone Pavers with Beveled Edges
+    const paverMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
     function addPaverStrip(x1, z1, x2, z2) {
       const steps = Math.max(Math.abs(x2 - x1), Math.abs(z2 - z1)) / 0.95;
       for (let i = 0; i <= steps; i++) {
@@ -679,13 +796,13 @@
         const cz = THREE.MathUtils.lerp(z1, z2, t);
         [-0.55, 0.55].forEach((offset, idx) => {
           const tile = new THREE.Mesh(
-            new THREE.BoxGeometry(0.88 + (idx % 2) * 0.15, 0.07, 0.88),
+            new THREE.BoxGeometry(0.86 + (idx % 2) * 0.16, 0.08, 0.86),
             paverMat
           );
           const isHoriz = Math.abs(x2 - x1) > Math.abs(z2 - z1);
           tile.position.set(
             isHoriz ? cx + (idx * 0.35) : cx + offset,
-            0.035,
+            0.04,
             isHoriz ? cz + offset : cz + (idx * 0.35)
           );
           tile.receiveShadow = true;
@@ -693,50 +810,89 @@
         });
       }
     }
-    addPaverStrip(-0.5, -5.2, -0.5, 5.5);  // Main North-South Stone Path
-    addPaverStrip(-8.5, 3.8, 3.8, 3.8);    // East-West Path to Wooden Bridge & Sell Rug
-    addPaverStrip(-8.5, -4.6, 3.5, -4.6);  // Upper Courtyard Path to Ketchup Machine
-    addPaverStrip(2.2, 3.8, 2.2, 8.8);     // Path down through Sell Zone
+    addPaverStrip(-0.5, -5.2, -0.5, 5.5);
+    addPaverStrip(-8.5, 3.8, 3.8, 3.8);
+    addPaverStrip(-8.5, -4.6, 3.5, -4.6);
+    addPaverStrip(2.2, 3.8, 2.2, 8.8);
 
-    // Sunken Blue Water Canal & Wooden Plank Bridge on Left (Screenshots 2 & 3)
-    const canalRim = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.28, 8.8), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
-    canalRim.position.set(-9.6, 0.12, -0.8);
-    scene.add(canalRim);
+    // Sunken Blue Water Canal with Rounded Rim & Wooden Plank Bridge (Left Side)
+    const canalGroup = new THREE.Group();
+    canalGroup.position.set(-9.6, 0, -0.8);
+    scene.add(canalGroup);
 
-    const canalWater = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.3, 8.0), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2 }));
-    canalWater.position.set(-9.6, 0.13, -0.8);
-    scene.add(canalWater);
+    const canalBank = new THREE.Mesh(
+      new THREE.BoxGeometry(2.7, 0.36, 9.0),
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 })
+    );
+    canalBank.position.y = 0.16;
+    canalBank.receiveShadow = true;
+    canalGroup.add(canalBank);
 
-    const woodenBridge = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.35, 2.3), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
-    woodenBridge.position.set(-9.6, 0.17, 3.8);
-    woodenBridge.castShadow = true;
-    scene.add(woodenBridge);
+    const canalWater = new THREE.Mesh(
+      new THREE.BoxGeometry(1.75, 0.38, 8.0),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.15, metalness: 0.1 })
+    );
+    canalWater.position.y = 0.17;
+    canalGroup.add(canalWater);
 
-    // Green Water-Pump / Harvester Tractor Parked by Bridge (Screenshots 2, 3, 4)
+    // Wooden Plank Bridge with Individual Planks & Side Rails
+    const bridgeGroup = new THREE.Group();
+    bridgeGroup.position.set(-9.6, 0.25, 3.8);
+    scene.add(bridgeGroup);
+
+    for (let p = -4; p <= 4; p++) {
+      const plank = new THREE.Mesh(
+        new THREE.BoxGeometry(2.9, 0.14, 0.24),
+        new THREE.MeshStandardMaterial({ map: woodTex, color: 0xb45309 })
+      );
+      plank.position.set(0, 0.12, p * 0.27);
+      plank.castShadow = true;
+      plank.receiveShadow = true;
+      bridgeGroup.add(plank);
+    }
+    [-1.3, 1.3].forEach(rx => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.35, 2.5), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      beam.position.set(rx, 0.25, 0);
+      bridgeGroup.add(beam);
+    });
+
+    // Detailed Green Harvester / Water Pump Tractor by Bridge (Screenshots 2, 3, 4)
     const tractor = new THREE.Group();
-    tractor.position.set(-7.6, 0.1, 2.4);
-    tractor.rotation.y = 0.4;
-    const tBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.75, 1.3), new THREE.MeshStandardMaterial({ color: 0x0d9488 }));
-    tBody.position.y = 0.55;
-    tBody.castShadow = true;
-    tractor.add(tBody);
-    [[-0.5, 0.4], [0.5, 0.4], [-0.5, -0.4], [0.5, -0.4]].forEach(([wx, wz]) => {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    tractor.position.set(-7.6, 0.08, 2.4);
+    tractor.rotation.y = 0.45;
+    const tChassis = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 1.35), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.5 }));
+    tChassis.position.y = 0.52;
+    tChassis.castShadow = true;
+    tractor.add(tChassis);
+
+    const tEngine = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+    tEngine.position.set(0, 0.85, -0.35);
+    tractor.add(tEngine);
+
+    const tScoop = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.5), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+    tScoop.position.set(0, 0.22, 0.82);
+    tScoop.rotation.x = 0.2;
+    tractor.add(tScoop);
+
+    [[-0.52, 0.42], [0.52, 0.42], [-0.52, -0.42], [0.52, -0.42]].forEach(([wx, wz]) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
       wheel.rotation.z = Math.PI / 2;
-      wheel.position.set(wx, 0.3, wz);
+      wheel.position.set(wx, 0.32, wz);
+      wheel.castShadow = true;
       tractor.add(wheel);
     });
     scene.add(tractor);
 
-    // Curved Cream Adobe Courtyard Walls (Screenshots 4 & 5)
+    // Cream Adobe Courtyard Walls with Stepped Caps
     const adobeMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
     const adobeCapMat = new THREE.MeshStandardMaterial({ color: 0xfde68a });
     function addAdobeWall(x, z, w, d) {
       const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.15, d), adobeMat);
       wall.position.set(x, 0.58, z);
       wall.castShadow = true;
+      wall.receiveShadow = true;
       scene.add(wall);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.16, d + 0.12), adobeCapMat);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.16, d + 0.14), adobeCapMat);
       cap.position.set(x, 1.2, z);
       scene.add(cap);
     }
@@ -744,51 +900,53 @@
     addAdobeWall(2.5, -7.8, 4.2, 0.65);
     addAdobeWall(-2.5, 5.6, 5.2, 0.6);
 
-    // Wooden Ranch Fences on Right (Screenshots 1 & 4)
+    // Detailed Wooden Ranch Fences with Cap Balls (Right Side)
     const fenceGroup = new THREE.Group();
     scene.add(fenceGroup);
 
     function rebuildFences() {
       while (fenceGroup.children.length) fenceGroup.remove(fenceGroup.children[0]);
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x8b5a2b, roughness: 0.85 });
       const leftFenceX = 4.6;
       const rightFenceX = state.landExpanded ? 11.5 : 8.5;
 
-      // Perimeter Fence Posts & Double Horizontal Rails
       for (let z = -6.5; z <= 5.5; z += 2.0) {
-        const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.45, 8), woodMat);
-        p1.position.set(leftFenceX, 0.72, z);
-        p1.castShadow = true;
-        fenceGroup.add(p1);
+        [leftFenceX, rightFenceX].forEach(fx => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 1.5, 10), woodMat);
+          post.position.set(fx, 0.75, z);
+          post.castShadow = true;
+          fenceGroup.add(post);
 
-        const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.45, 8), woodMat);
-        p2.position.set(rightFenceX, 0.72, z);
-        p2.castShadow = true;
-        fenceGroup.add(p2);
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), woodMat);
+          cap.position.set(fx, 1.52, z);
+          fenceGroup.add(cap);
+        });
       }
 
-      [0.55, 1.05].forEach(ry => {
-        const railL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 12), woodMat);
+      [0.55, 1.08].forEach(ry => {
+        const railL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 12.2), woodMat);
         railL.position.set(leftFenceX, ry, -0.5);
+        railL.castShadow = true;
         fenceGroup.add(railL);
 
-        const railR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 12), woodMat);
+        const railR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 12.2), woodMat);
         railR.position.set(rightFenceX, ry, -0.5);
+        railR.castShadow = true;
         fenceGroup.add(railR);
 
-        // Cross Partition Fence
-        const midRail = new THREE.Mesh(new THREE.BoxGeometry(rightFenceX - leftFenceX, 0.14, 0.14), woodMat);
+        const midRail = new THREE.Mesh(new THREE.BoxGeometry(rightFenceX - leftFenceX, 0.16, 0.16), woodMat);
         midRail.position.set((leftFenceX + rightFenceX) / 2, ry, 0.5);
         fenceGroup.add(midRail);
       });
     }
 
-    // Blue Signpost Boards (🍅 Tomato Plot Sign & 🥚 Egg Pen Sign from Screenshots)
+    // Blue Signpost Boards (🍅 Tomato Plot Sign & 🥚 Egg Pen Sign)
     function createBlueSignpost(x, z, emoji) {
       const sg = new THREE.Group();
       sg.position.set(x, 0, z);
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-      post.position.y = 0.55;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 1.15, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      post.position.y = 0.58;
+      post.castShadow = true;
       sg.add(post);
 
       const c = document.createElement('canvas');
@@ -806,68 +964,83 @@
       ctx.fillText(emoji, 64, 68);
 
       const board = new THREE.Mesh(
-        new THREE.BoxGeometry(0.75, 0.75, 0.12),
+        new THREE.BoxGeometry(0.78, 0.78, 0.12),
         new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) })
       );
-      board.position.y = 1.15;
+      board.position.y = 1.18;
       board.rotation.x = -0.25;
+      board.castShadow = true;
       sg.add(board);
       scene.add(sg);
     }
     createBlueSignpost(-1.6, 2.3, '🍅');
     createBlueSignpost(-5.5, -5.8, '🥚');
 
-    // Plowed Brown Tomato Soil Furrow Bed (Screenshots 1, 2, 3)
+    // Plowed Brown Tomato Soil Furrow Bed with Textured Soil
     const fieldGroup = new THREE.Group();
     fieldGroup.position.set(-4.6, 0.08, -0.4);
     scene.add(fieldGroup);
 
     const soilBed = new THREE.Mesh(
-      new THREE.BoxGeometry(6.2, 0.22, 5.2),
-      new THREE.MeshStandardMaterial({ color: 0xc28562, roughness: 0.95 })
+      new THREE.BoxGeometry(6.3, 0.22, 5.3),
+      new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.95 })
     );
     soilBed.receiveShadow = true;
     fieldGroup.add(soilBed);
 
     for (let i = -3; i <= 3; i++) {
       const ridge = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.32, 0.38, 5.0, 10),
-        new THREE.MeshStandardMaterial({ color: 0xa66c4c, roughness: 0.95 })
+        new THREE.CylinderGeometry(0.34, 0.4, 5.1, 12),
+        new THREE.MeshStandardMaterial({ map: soilTex, color: 0x9c6644, roughness: 0.95 })
       );
       ridge.rotation.x = Math.PI / 2;
       ridge.position.set(i * 0.82, 0.13, 0);
+      ridge.receiveShadow = true;
       fieldGroup.add(ridge);
     }
 
+    // Detailed Tomatoes with Green Star-Shaped Calyx Leaves (Matching Screenshot 7!)
     const tomatoNodes = [];
-    const bushMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
-    const tomatoMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+    const bushMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 });
+    const tomatoMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 });
 
     for (let row = 0; row < 5; row++) {
       for (let col = 0; col < 6; col++) {
         const node = new THREE.Group();
         node.position.set(-2.3 + col * 0.9, 0.24, -2.0 + row * 1.0);
-        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), bushMat);
+
+        const bush = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), bushMat);
+        bush.scale.set(1.1, 0.65, 1.1);
         node.add(bush);
-        const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), tomatoMat);
-        fruit.position.set(0.1, 0.15, 0.08);
-        node.add(fruit);
+
+        const fruitGroup = new THREE.Group();
+        fruitGroup.position.set(0.08, 0.14, 0.06);
+        const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), tomatoMat);
+        fruit.castShadow = true;
+        fruitGroup.add(fruit);
+
+        // Green Star Calyx on Top of Tomato
+        const calyx = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.02, 0.04, 5), bushMat);
+        calyx.position.y = 0.15;
+        fruitGroup.add(calyx);
+
+        node.add(fruitGroup);
         node.visible = false;
         fieldGroup.add(node);
-        tomatoNodes.push({ group: node, fruit, growth: 0, ripe: false });
+        tomatoNodes.push({ group: node, fruit: fruitGroup, growth: 0, ripe: false });
       }
     }
 
-    // Blue Watering Spray Stream (Screenshot 3)
+    // Blue Watering Spray Stream
     const waterStream = new THREE.Mesh(
       new THREE.ConeGeometry(0.45, 1.5, 10, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
     );
     waterStream.rotation.x = Math.PI / 2;
     waterStream.position.set(0, 0.82, 0.95);
     waterStream.visible = false;
 
-    // Blue-and-White Striped SELL Rug (Screenshot 4)
+    // Blue-and-White Striped SELL Rug
     const sellGroup = new THREE.Group();
     sellGroup.position.set(2.2, 0.06, 5.6);
     scene.add(sellGroup);
@@ -881,89 +1054,134 @@
       sellGroup.add(stripe);
     }
 
-    // Ketchup Machine (Screenshots 5 & 6)
+    // Ketchup Machine
     const machineGroup = new THREE.Group();
     machineGroup.position.set(-2.5, 0.1, -6.4);
     machineGroup.visible = false;
     scene.add(machineGroup);
 
-    const machineBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.5, 1.2), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+    const machineBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.5, 1.2), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 }));
     machineBody.position.y = 0.75;
     machineBody.castShadow = true;
     machineGroup.add(machineBody);
 
-    const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.45, 0.65, 12), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+    const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.45, 0.65, 12), new THREE.MeshStandardMaterial({ map: woodTex, color: 0xb45309 }));
     hopper.position.set(-0.5, 1.65, 0);
     machineGroup.add(hopper);
 
     // ==========================================
-    // 5. White-Capped, White-Bearded Farmer Character + Online Partner
+    // 6. Floating 3D Power-Up Pickups (Rotating Backpack & Shoes on Path — Screenshot 6 & 7)
     // ==========================================
-    function createLittleFarmCharacter({ isPartner }) {
+    const bagPickup = new THREE.Group();
+    bagPickup.position.set(1.8, 0.75, 0.5);
+    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.45), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 }));
+    bagBody.castShadow = true;
+    bagPickup.add(bagBody);
+    const bagFlap = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.25, 0.48), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+    bagFlap.position.y = 0.28;
+    bagPickup.add(bagFlap);
+    const bagRing = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.82, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+    bagRing.rotation.x = -Math.PI / 2;
+    bagRing.position.y = -0.66;
+    bagPickup.add(bagRing);
+    scene.add(bagPickup);
+
+    const speedPickup = new THREE.Group();
+    speedPickup.position.set(1.8, 0.75, -2.5);
+    [-0.2, 0.2].forEach(sx => {
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.52), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      shoe.position.set(sx, 0, 0);
+      shoe.castShadow = true;
+      speedPickup.add(shoe);
+    });
+    const speedRing = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.82, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+    speedRing.rotation.x = -Math.PI / 2;
+    speedRing.position.y = -0.66;
+    speedPickup.add(speedRing);
+    scene.add(speedPickup);
+
+    // ==========================================
+    // 7. Smooth Stylized White-Bearded Farmer + Individual Stacked Tomatoes on Back
+    // ==========================================
+    function createSmoothFarmer({ isPartner }) {
       const root = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd97706 });
-      const vestMat = new THREE.MeshStandardMaterial({ color: isPartner ? 0xec4899 : 0x1e293b });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
-      const beardMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe09f67, roughness: 0.6 });
+      const vestMat = new THREE.MeshStandardMaterial({ color: isPartner ? 0xec4899 : 0x1e293b, roughness: 0.7 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.75 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 });
+      const beardMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
 
       function makeLeg(x) {
         const hip = new THREE.Group();
         hip.position.set(x, 0.58, 0);
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.48, 10), pantsMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.44, 12), pantsMat);
         leg.position.y = -0.22;
+        leg.castShadow = true;
         hip.add(leg);
-        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.32), shoeMat);
-        shoe.position.set(0, -0.5, 0.05);
+        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), shoeMat);
+        shoe.scale.set(0.95, 0.7, 1.35);
+        shoe.position.set(0, -0.48, 0.05);
+        shoe.castShadow = true;
         hip.add(shoe);
         root.add(hip);
         return hip;
       }
-      const leftLeg = makeLeg(-0.15);
-      const rightLeg = makeLeg(0.15);
+      const leftLeg = makeLeg(-0.14);
+      const rightLeg = makeLeg(0.14);
 
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.6, 12), vestMat);
-      torso.position.y = 0.9;
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.58, 14), vestMat);
+      torso.position.y = 0.88;
       torso.castShadow = true;
       root.add(torso);
 
       function makeArm(x) {
         const sh = new THREE.Group();
-        sh.position.set(x, 1.16, 0);
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.42, 10), shirtMat);
+        sh.position.set(x, 1.14, 0);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.4, 12), shirtMat);
         arm.position.y = -0.2;
+        arm.castShadow = true;
         sh.add(arm);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat);
+        hand.position.y = -0.42;
+        sh.add(hand);
         root.add(sh);
         return sh;
       }
-      const leftArm = makeArm(-0.32);
-      const rightArm = makeArm(0.32);
+      const leftArm = makeArm(-0.31);
+      const rightArm = makeArm(0.31);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), skinMat);
-      head.position.y = 1.52;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 16), skinMat);
+      head.position.y = 1.48;
       head.castShadow = true;
       root.add(head);
 
-      // White Farmer Beard (Matching Little Farm World Character!)
+      // Eyes
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      [-0.08, 0.08].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), eyeMat);
+        eye.position.set(ex, 1.5, 0.24);
+        root.add(eye);
+      });
+
       if (!isPartner) {
-        const beard = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), beardMat);
-        beard.scale.set(1.05, 0.85, 0.9);
-        beard.position.set(0, 1.4, 0.12);
+        const beard = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 14), beardMat);
+        beard.scale.set(1.06, 0.85, 0.92);
+        beard.position.set(0, 1.37, 0.11);
         root.add(beard);
       }
 
-      // White Farmer Cap with Brim
-      const capCrown = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), shirtMat);
-      capCrown.position.y = 1.56;
+      const capCrown = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), shirtMat);
+      capCrown.position.y = 1.52;
+      capCrown.castShadow = true;
       root.add(capCrown);
 
-      const capVisor = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 12), shirtMat);
-      capVisor.position.set(0, 1.62, 0.18);
+      const capVisor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 14), shirtMat);
+      capVisor.position.set(0, 1.58, 0.19);
       root.add(capVisor);
 
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.55, 0.72, 24),
+        new THREE.RingGeometry(0.55, 0.72, 28),
         new THREE.MeshBasicMaterial({ color: isPartner ? 0xf472b6 : 0x38bdf8, side: THREE.DoubleSide })
       );
       ring.rotation.x = -Math.PI / 2;
@@ -973,21 +1191,39 @@
       return { root, leftLeg, rightLeg, leftArm, rightArm, waveTimer: 0 };
     }
 
-    const p1Rig = createLittleFarmCharacter({ isPartner: false });
+    const p1Rig = createSmoothFarmer({ isPartner: false });
     p1Rig.root.position.set(0.4, 0.08, 1.8);
     p1Rig.root.add(waterStream);
     scene.add(p1Rig.root);
 
-    // Wooden Crate Stacked on Farmer's Back (Screenshot 3)
-    const stackCrate = new THREE.Mesh(
-      new THREE.BoxGeometry(0.48, 0.36, 0.38),
-      new THREE.MeshStandardMaterial({ color: 0x78350f })
-    );
-    stackCrate.position.set(0, 0.95, -0.35);
-    stackCrate.visible = false;
-    p1Rig.root.add(stackCrate);
+    // Wooden Crate + Individual Stacked Tomatoes on Farmer's Back (Screenshot 3!)
+    const backCrateGroup = new THREE.Group();
+    backCrateGroup.position.set(0, 0.88, -0.36);
+    backCrateGroup.visible = false;
+    p1Rig.root.add(backCrateGroup);
 
-    const partnerRig = createLittleFarmCharacter({ isPartner: true });
+    const crateBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.52, 0.28, 0.38),
+      new THREE.MeshStandardMaterial({ map: woodTex, color: 0x78350f })
+    );
+    crateBox.castShadow = true;
+    backCrateGroup.add(crateBox);
+
+    const stackedItemMeshes = [];
+    for (let i = 0; i < 24; i++) {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const item = new THREE.Mesh(
+        new THREE.SphereGeometry(0.085, 8, 8),
+        new THREE.MeshStandardMaterial({ color: 0xef4444 })
+      );
+      item.position.set((col - 1) * 0.14, 0.15 + row * 0.13, 0);
+      item.visible = false;
+      backCrateGroup.add(item);
+      stackedItemMeshes.push(item);
+    }
+
+    const partnerRig = createSmoothFarmer({ isPartner: true });
     partnerRig.root.position.set(1.6, 0.08, 1.8);
     partnerRig.root.visible = false;
     scene.add(partnerRig.root);
@@ -998,7 +1234,7 @@
     let partnerWalk = 0;
 
     // ==========================================
-    // 6. Golden Arrow Trail & Interactive Ground Pads
+    // 8. Golden Arrow Trail & Interactive Ground Pads
     // ==========================================
     const arrowMarkers = [];
     const arrowMat = new THREE.MeshBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.85 });
@@ -1103,49 +1339,48 @@
     const ketchupCollectPad = createPad('collectKetchup', -1.2, -6.8, () => '🍾 Take Ketchup', () => `Ready: ${state.ketchupBottlesReady}`, 0x22c55e, () => {});
     ketchupCollectPad.group.visible = false;
 
-    createPad('speedBoost', 1.8, -2.5, () => '👟 1.5x Move Speed', () => '📺 FREE (02:00)', 0x0284c7, () => triggerRewardedAd('speed'));
-    createPad('bagBoost', 1.8, 0.5, () => '🎒 Stack 52 Items', () => '📺 FREE (03:00)', 0x0284c7, () => triggerRewardedAd('bag'));
-
     // ==========================================
-    // 7. Queueing Stylized Villagers at Striped SELL Rug (Screenshot 4)
+    // 9. Queueing Stylized Villagers (Purple Sunhat & Orange Pigtails)
     // ==========================================
     function createVillager(shirtColor, hairColor, hatColor = null) {
       const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.92, 10), new THREE.MeshStandardMaterial({ color: shirtColor }));
-      body.position.y = 0.46;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.9, 12), new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.7 }));
+      body.position.y = 0.45;
       body.castShadow = true;
       g.add(body);
 
-      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfdba74 }));
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.6 }));
       hd.position.y = 1.12;
+      hd.castShadow = true;
       g.add(hd);
 
       if (hatColor) {
-        const sunHat = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.58, 0.08, 16), new THREE.MeshStandardMaterial({ color: hatColor }));
+        const sunHat = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.6, 0.08, 18), new THREE.MeshStandardMaterial({ color: hatColor }));
         sunHat.position.y = 1.32;
+        sunHat.castShadow = true;
         g.add(sunHat);
       } else {
-        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: hairColor }));
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: hairColor }));
         hair.position.y = 1.15;
         g.add(hair);
       }
       return g;
     }
 
-    const v1 = createVillager(0xf472b6, 0x7c2d12, 0xc084fc); // Purple Wide-Brim Sunhat Customer
+    const v1 = createVillager(0xf472b6, 0x7c2d12, 0xc084fc);
     v1.position.set(1.6, 0.06, 7.2);
     scene.add(v1);
 
-    const v2 = createVillager(0x38bdf8, 0xea580c, null); // Orange-Hair Customer
+    const v2 = createVillager(0x38bdf8, 0xea580c, null);
     v2.position.set(2.9, 0.06, 7.6);
     scene.add(v2);
 
-    const v3 = createVillager(0xef4444, 0x1c1917, null); // Red-Shirt Customer
+    const v3 = createVillager(0xef4444, 0x1c1917, null);
     v3.position.set(1.2, 0.06, 8.6);
     scene.add(v3);
 
     // ==========================================
-    // 8. Controls, Rewarded Ads & Online Couples Co-op
+    // 10. Controls, Boost Popup Card, Rewarded Ads & Online Co-op
     // ==========================================
     const input = { x: 0, z: 0 };
     const keys = {};
@@ -1183,6 +1418,23 @@
       input.x = 0;
       input.z = 0;
     });
+
+    function buyBoostWithGems(type, cost) {
+      if (state.gems < cost) {
+        spawnPopup3D(p1Rig.root.position, 'Not enough Gems!', '#f87171');
+        return;
+      }
+      state.gems -= cost;
+      playBeep([523, 659, 784, 1046]);
+      if (type === 'speed') {
+        state.speedBoostEnds = Date.now() + 120000;
+        spawnPopup3D(p1Rig.root.position, '👟 1.5x Move Speed (02:00)!', '#38bdf8');
+      } else {
+        state.bagBoostEnds = Date.now() + 180000;
+        spawnPopup3D(p1Rig.root.position, '🎒 Stack up to 52 Items (03:00)!', '#fde047');
+      }
+      saveLocal();
+    }
 
     function triggerRewardedAd(type) {
       if (isAdPlaying) return;
@@ -1287,7 +1539,7 @@
     function closeModal() { document.getElementById('gameModal').style.display = 'none'; }
 
     // ==========================================
-    // 9. Main 60 FPS Loop
+    // 11. Main 60 FPS Loop
     // ==========================================
     const clock = new THREE.Clock();
     let machineTimer = 0;
@@ -1296,6 +1548,12 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.1);
+
+      // Animate Floating 3D Pickups (Backpack & Shoes)
+      bagPickup.rotation.y += dt * 1.8;
+      bagPickup.position.y = 0.72 + Math.sin(clock.elapsedTime * 3) * 0.1;
+      speedPickup.rotation.y += dt * 1.8;
+      speedPickup.position.y = 0.72 + Math.cos(clock.elapsedTime * 3) * 0.1;
 
       let mx = input.x;
       let mz = input.z;
@@ -1352,11 +1610,38 @@
         }
       }
 
+      // Isometric Camera Follow
       camera.position.lerp(
-        new THREE.Vector3(p1Rig.root.position.x, 12.2, p1Rig.root.position.z + 12.5),
+        new THREE.Vector3(p1Rig.root.position.x, 11.8, p1Rig.root.position.z + 11.8),
         0.1
       );
       camera.lookAt(p1Rig.root.position.x, 0.6, p1Rig.root.position.z - 1.0);
+
+      // Proximity Check for Floating 3D Boost Pickups (Shows Gem / Free Ad Popup Card)
+      const boostCard = document.getElementById('boostCard');
+      const nearBag = Math.hypot(p1Rig.root.position.x - bagPickup.position.x, p1Rig.root.position.z - bagPickup.position.z) < 1.35;
+      const nearSpeed = Math.hypot(p1Rig.root.position.x - speedPickup.position.x, p1Rig.root.position.z - speedPickup.position.z) < 1.35;
+
+      if (nearBag || nearSpeed) {
+        boostCard.style.display = 'flex';
+        if (nearBag) {
+          document.getElementById('bpIcon').textContent = '🎒';
+          document.getElementById('bpTitle').textContent = 'Stack upto 52 Items';
+          document.getElementById('bpDuration').textContent = '03:00';
+          document.getElementById('bpGemBtn').textContent = '💎 5';
+          document.getElementById('bpGemBtn').onclick = () => buyBoostWithGems('bag', 5);
+          document.getElementById('bpFreeBtn').onclick = () => triggerRewardedAd('bag');
+        } else {
+          document.getElementById('bpIcon').textContent = '👟';
+          document.getElementById('bpTitle').textContent = '1.5x Move Speed';
+          document.getElementById('bpDuration').textContent = '02:00';
+          document.getElementById('bpGemBtn').textContent = '💎 2';
+          document.getElementById('bpGemBtn').onclick = () => buyBoostWithGems('speed', 2);
+          document.getElementById('bpFreeBtn').onclick = () => triggerRewardedAd('speed');
+        }
+      } else {
+        boostCard.style.display = 'none';
+      }
 
       // Watering & Harvesting Tomatoes
       const inTomatoField =
@@ -1392,11 +1677,13 @@
         });
       }
 
+      // Update Individual Stacked Items on Farmer's Back Crate
       const totalBag = getTotalCarried();
-      stackCrate.visible = totalBag > 0;
-      if (totalBag > 0) {
-        stackCrate.scale.y = 0.6 + Math.min(12, totalBag) * 0.22;
-      }
+      backCrateGroup.visible = totalBag > 0;
+      stackedItemMeshes.forEach((mesh, idx) => {
+        mesh.visible = idx < totalBag;
+        mesh.material.color.setHex(idx < state.ketchupCarried ? 0xfacc15 : 0xef4444);
+      });
 
       // Drop Tomatoes into Ketchup Machine
       if (
