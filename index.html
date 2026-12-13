@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Little Farm World — 3D Couples & Solo Village</title>
+  <title>Little Farm World — Anime Couples & Solo 3D Village</title>
 
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json" />
@@ -11,8 +11,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <!-- Three.js r128 + Supabase JS v2 -->
+  <!-- Three.js r128 + GLTFLoader + Supabase JS v2 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- Google AdSense H5 Games Ad Placement API -->
@@ -34,7 +35,7 @@
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f5c686; }
     #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-    /* Top-Left Portrait & Settings Gear */
+    /* Top-Left Portrait, Character Switcher & Settings Gear */
     .top-left-hud {
       position: fixed;
       top: 12px;
@@ -43,20 +44,21 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
     .portrait-wrap {
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #bae6fd, #0284c7);
+      background: radial-gradient(circle at 35% 30%, #334155, #0f172a);
       border: 3.5px solid #5c3a21;
       box-shadow: 0 4px 10px rgba(0,0,0,0.3);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 29px;
+      font-size: 28px;
       position: relative;
+      cursor: pointer;
     }
     .lv-badge {
       position: absolute;
@@ -86,7 +88,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 21px;
     }
     .blue-ribbon {
       background: linear-gradient(180deg, #38bdf8, #0284c7);
@@ -388,11 +390,15 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Top-Left Portrait & Settings Gear -->
+  <!-- Top-Left Portrait, Hero Switcher & Settings Gear -->
   <div class="top-left-hud">
-    <div class="portrait-wrap">
-      🧔🏽
+    <div class="portrait-wrap" id="portraitBtn" onclick="switchPlayableAvatar()" title="Tap to Switch Hero / Heroine">
+      🖤
       <div class="lv-badge" id="lvBadge">1</div>
+    </div>
+    <div class="gear-tile" onclick="switchPlayableAvatar()">
+      <div class="gear-circle" style="background:linear-gradient(180deg,#22d3ee,#0284c7);color:#fff;">🔄</div>
+      <div class="blue-ribbon" id="heroSwitchLabel">Heroine</div>
     </div>
     <div class="gear-tile" onclick="toggleSound()">
       <div class="gear-circle" id="soundIcon">⚙️</div>
@@ -411,10 +417,10 @@
       <div class="m-xp-pill" id="missionXpTag">⭐ 100</div>
     </div>
     <div class="m-text-col">
-      <div class="m-title" id="missionTitle">Harvest 20 Tomatoes</div>
+      <div class="m-title" id="missionTitle">Drop Tomatoes Into Machine</div>
       <div class="m-track">
         <div class="m-fill" id="missionFill"></div>
-        <div class="m-prog" id="missionProg">0/20</div>
+        <div class="m-prog" id="missionProg">0/30</div>
       </div>
     </div>
   </div>
@@ -475,7 +481,7 @@
     // ==========================================
     // 1. Procedural Stylized Canvas Textures
     // ==========================================
-    function makeGroundTex(baseHex, speckHex, repeat = 24) {
+    function makeGroundTex(baseHex, speckHex, repeat = 26) {
       const c = document.createElement('canvas');
       c.width = 256;
       c.height = 256;
@@ -578,26 +584,23 @@
     let state = {
       mode: 'solo',
       roomCode: '',
+      activeChar: 'hero', // 'hero' (Black Coat) | 'heroine' (Silver-Cyan Ponytail)
       cash: 450,
       gems: 5,
       xp: 0,
       level: 1,
-      // Carried goods
       tomatoesCarried: 0,
       ketchupCarried: 0,
       eggsCarried: 0,
       milkCarried: 0,
       woolCarried: 0,
       honeyCarried: 0,
-      // Machine & Animal Unlocks
       ketchupHopperCount: 0,
       ketchupBottlesReady: 0,
       chickensUnlocked: false,
       cowsUnlocked: false,
       sheepUnlocked: false,
       beesUnlocked: false,
-      houseLv: 0,
-      landExpanded: false,
       speedBoostEnds: 0,
       bagBoostEnds: 0,
       missionStep: 0,
@@ -606,11 +609,10 @@
     let isAdPlaying = false;
 
     const MISSIONS = [
-      { id: 'unlockChickens', emoji: '🐓', title: 'Unlock Chicken Pen ($250)', target: 1, xp: 100 },
-      { id: 'harvest', emoji: '🍅', title: 'Harvest 20 Tomatoes', target: 20, xp: 100 },
-      { id: 'dropTomatoes', emoji: '🍾', title: 'Drop Tomatoes Into Machine', target: 15, xp: 100 },
+      { id: 'dropTomatoes', emoji: '🍅', title: 'Drop Tomatoes Into Machine', target: 30, xp: 100 },
+      { id: 'unlockChickens', emoji: '🐓', title: 'Unlock Chicken Stall ($250)', target: 1, xp: 100 },
       { id: 'serveCustomers', emoji: '💵', title: 'Serve 5 Village Customers', target: 5, xp: 100 },
-      { id: 'unlockCows', emoji: '🐄', title: 'Unlock Dairy Cows ($650)', target: 1, xp: 100 }
+      { id: 'unlockCows', emoji: '🐄', title: 'Unlock Dairy Cow Stall ($650)', target: 1, xp: 100 }
     ];
 
     function getMaxBag() { return Date.now() < state.bagBoostEnds ? 52 : 24; }
@@ -622,12 +624,10 @@
     function getPassivePerMin() {
       const base =
         1 +
-        state.houseLv * 2 +
         (state.chickensUnlocked ? 2 : 0) +
         (state.cowsUnlocked ? 4 : 0) +
         (state.sheepUnlocked ? 6 : 0) +
-        (state.beesUnlocked ? 10 : 0) +
-        (state.landExpanded ? 4 : 0);
+        (state.beesUnlocked ? 10 : 0);
       const mult = 1 + (state.level - 1) * 0.02 + (state.mode === 'coop' ? 0.25 : 0);
       return +(base * mult).toFixed(1);
     }
@@ -647,7 +647,7 @@
       if (state.level >= MAX_LEVEL) state.xp = XP_PER_LEVEL;
       if (leveled) {
         playTone([523, 659, 784, 1046], 0.22);
-        spawnFloat(p1Rig.root.position, `⭐ LEVEL ${state.level} / 199!`, '#fde047');
+        spawnFloat(activeRig.root.position, `⭐ LEVEL ${state.level} / 199!`, '#fde047');
       }
     }
 
@@ -660,7 +660,7 @@
         state.missionStep++;
         addXP(m.xp);
         playTone([523, 659, 784, 1046], 0.2);
-        spawnFloat(p1Rig.root.position, `Mission Complete! +${m.xp} XP`, '#fde047');
+        spawnFloat(activeRig.root.position, `Mission Complete! +${m.xp} XP`, '#fde047');
       }
       updateMissionHUD();
     }
@@ -676,14 +676,14 @@
       document.getElementById('lvBadge').textContent = state.level;
     }
 
-    function saveGame() { localStorage.setItem('lfw_animals_v3', JSON.stringify(state)); }
+    function saveGame() { localStorage.setItem('lfw_anime_v4', JSON.stringify(state)); }
     function loadGame() {
-      const s = JSON.parse(localStorage.getItem('lfw_animals_v3') || 'null');
+      const s = JSON.parse(localStorage.getItem('lfw_anime_v4') || 'null');
       if (s && s.mode === 'solo') Object.assign(state, s);
     }
 
     // ==========================================
-    // 5. Three.js Exact Little Farm World Environment
+    // 5. Three.js Exact Little Farm World Environment & Partitioned Fences
     // ==========================================
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -698,13 +698,14 @@
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
 
     scene.add(new THREE.HemisphereLight(0xfffbeb, 0xc2854c, 0.86));
-    const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.9);
+    const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.92);
     dirLight.position.set(16, 30, 16);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 1024;
     dirLight.shadow.mapSize.height = 1024;
     scene.add(dirLight);
 
+    // Textured Warm Peach-Sand Ground
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(160, 160),
       new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.92 })
@@ -713,44 +714,25 @@
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Raised Sand Embankment on Right (Under Ranch Fence)
+    // Raised Sand Embankment on Right (Under Partitioned Ranch Fences — Exact Screenshot Match)
     const rightDune = new THREE.Mesh(
-      new THREE.CylinderGeometry(8.5, 9.5, 0.45, 24),
-      new THREE.MeshStandardMaterial({ map: sandTex, color: 0xeab676, roughness: 0.92 })
+      new THREE.CylinderGeometry(9.5, 10.5, 0.5, 24),
+      new THREE.MeshStandardMaterial({ map: sandTex, color: 0xe8b272, roughness: 0.92 })
     );
-    rightDune.scale.set(0.85, 1, 1.45);
-    rightDune.position.set(9.4, 0.2, -2.0);
+    rightDune.scale.set(0.95, 1, 1.45);
+    rightDune.position.set(9.8, 0.22, -2.5);
     rightDune.receiveShadow = true;
     scene.add(rightDune);
 
-    // Tropical Palm Trees Along Back Adobe Courtyard Wall (Matches New Screenshot!)
-    function addPalmTree(px, pz) {
-      const pg = new THREE.Group();
-      pg.position.set(px, 0, pz);
-      const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.26, 2.8, 8),
-        new THREE.MeshStandardMaterial({ color: 0x78350f })
-      );
-      trunk.position.y = 1.4;
-      trunk.rotation.z = 0.08;
-      trunk.castShadow = true;
-      pg.add(trunk);
+    // Scattered Sand Pebbles
+    const pebbleMat = new THREE.MeshStandardMaterial({ color: 0xe0a960, roughness: 0.9 });
+    [[3.6, -2.2, 0.45], [4.2, -1.2, 0.3], [3.5, 3.6, 0.4], [-1.2, 5.2, 0.38], [3.2, 9.8, 0.45]].forEach(([px, pz, pr]) => {
+      const peb = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.1, 0.04, 14), pebbleMat);
+      peb.position.set(px, 0.02, pz);
+      scene.add(peb);
+    });
 
-      const frondMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.7 });
-      for (let i = 0; i < 6; i++) {
-        const frond = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 6), frondMat);
-        frond.scale.set(0.45, 0.16, 2.1);
-        frond.rotation.y = (i * Math.PI * 2) / 6;
-        frond.rotation.x = 0.35;
-        frond.position.y = 2.75;
-        frond.castShadow = true;
-        pg.add(frond);
-      }
-      scene.add(pg);
-    }
-    [[-8.2, -10.8], [-3.8, -11.2], [1.4, -10.8]].forEach(([x, z]) => addPalmTree(x, z));
-
-    // Staggered Cream Cobblestone Pavers
+    // Staggered Irregular Cream Cobblestone Pavers
     const paverMat = new THREE.MeshStandardMaterial({ color: 0xfdebc8, roughness: 0.82 });
     function addPaverRow(x1, z1, x2, z2) {
       const steps = Math.max(Math.abs(x2 - x1), Math.abs(z2 - z1)) / 0.95;
@@ -779,26 +761,7 @@
     addPaverRow(-7.2, -5.8, 2.2, -5.8);
     addPaverRow(0.4, 6.2, 0.4, 13.5);
 
-    // Stepped Cream Adobe Courtyard Walls (Back & Front Sell Zone)
-    const adobeMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
-    const adobeCapMat = new THREE.MeshStandardMaterial({ color: 0xfde68a });
-    function addCourtyardWall(x, z, w, d) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.1, d), adobeMat);
-      wall.position.set(x, 0.55, z);
-      wall.castShadow = true;
-      wall.receiveShadow = true;
-      scene.add(wall);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.15, d + 0.12), adobeCapMat);
-      cap.position.set(x, 1.15, z);
-      scene.add(cap);
-    }
-    addCourtyardWall(-4.8, -10.2, 9.5, 0.65);
-    addCourtyardWall(2.4, -10.2, 4.5, 0.65);
-    addCourtyardWall(-4.2, 5.2, 5.8, 0.65);
-    addCourtyardWall(3.2, 5.2, 2.2, 0.65);
-    addCourtyardWall(4.2, 8.2, 0.65, 6.2);
-
-    // Furrowed Reddish-Peach Tomato Soil Plot
+    // Furrowed Reddish-Peach 7-Ridge Tomato Soil Plot
     const furrowGroup = new THREE.Group();
     furrowGroup.position.set(-2.4, 0.06, -1.0);
     scene.add(furrowGroup);
@@ -840,7 +803,7 @@
       }
     }
 
-    // Blue Signpost Boards (🍅 Tomato Plot Sign & 🥚 Chicken Egg Pen Sign from Screenshot!)
+    // Blue Tomato Signpost at Bottom-Right Corner of Soil Plot
     function makeIconSign(x, z, emoji) {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
@@ -869,142 +832,56 @@
       scene.add(g);
     }
     makeIconSign(0.6, 2.4, '🍅');
-    makeIconSign(-4.2, -6.4, '🥚');
 
     // ==========================================
-    // 6. White Rope-Fenced Chicken Coop Pen (Upper Left — Matches Latest Screenshot!)
-    //    Plus Cows, Sheep & Bee Hives to Unlock
+    // 6. Exact Multi-Partitioned Wooden Ranch Fences (Matching Screenshot 1!)
     // ==========================================
-    const chickenPenGroup = new THREE.Group();
-    chickenPenGroup.position.set(-5.8, 0.05, -8.2);
-    scene.add(chickenPenGroup);
+    const ranchFenceGroup = new THREE.Group();
+    scene.add(ranchFenceGroup);
 
-    // White Rope Fence Posts & Cord (Exact Match to Screenshot!)
-    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
-    const postWoodMat = new THREE.MeshStandardMaterial({ color: 0x92400e });
-    [
-      [-2.2, 1.6], [0, 1.6], [2.2, 1.6],
-      [2.2, 0], [2.2, -1.6]
-    ].forEach(([px, pz]) => {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.75, 8), postWoodMat);
-      post.position.set(px, 0.38, pz);
+    const fenceWoodMat = new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.85 });
+    const railWoodMat = new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.85 });
+
+    function addFencePost(x, z, yBase = 0) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.4, 8), fenceWoodMat);
+      post.position.set(x, yBase + 0.7, z);
       post.castShadow = true;
-      chickenPenGroup.add(post);
-    });
-    const frontRope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 4.4, 8), ropeMat);
-    frontRope.rotation.z = Math.PI / 2;
-    frontRope.position.set(0, 0.52, 1.6);
-    chickenPenGroup.add(frontRope);
+      ranchFenceGroup.add(post);
 
-    const sideRope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.2, 8), ropeMat);
-    sideRope.rotation.x = Math.PI / 2;
-    sideRope.position.set(2.2, 0.52, 0);
-    chickenPenGroup.add(sideRope);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), fenceWoodMat);
+      cap.position.set(x, yBase + 1.42, z);
+      ranchFenceGroup.add(cap);
+    }
 
-    // Animated 3D Hens & Eggs inside the Chicken Pen
-    const henEntities = [];
-    const eggDrops = [];
-    function spawnChickensAndEggs() {
-      for (let i = 0; i < 4; i++) {
-        const hg = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-        body.scale.set(0.9, 0.9, 1.2);
-        body.position.y = 0.28;
-        body.castShadow = true;
-        hg.add(body);
-
-        const comb = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-        comb.position.set(0, 0.5, 0.15);
-        hg.add(comb);
-
-        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 6), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-        beak.rotation.x = Math.PI / 2;
-        beak.position.set(0, 0.36, 0.28);
-        hg.add(beak);
-
-        hg.position.set(-7.2 + (i % 2) * 1.8, 0.05, -8.8 + Math.floor(i / 2) * 1.2);
-        scene.add(hg);
-        henEntities.push({ mesh: hg, tx: hg.position.x, tz: hg.position.z, hop: Math.random() * 5 });
+    function addFenceRun(x1, z1, x2, z2, yBase = 0) {
+      const dist = Math.hypot(x2 - x1, z2 - z1);
+      const steps = Math.max(1, Math.round(dist / 2.2));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        addFencePost(THREE.MathUtils.lerp(x1, x2, t), THREE.MathUtils.lerp(z1, z2, t), yBase);
       }
+      const midX = (x1 + x2) / 2;
+      const midZ = (z1 + z2) / 2;
+      const angle = Math.atan2(x2 - x1, z2 - z1);
+      [0.48, 0.98].forEach(ry => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, dist), railWoodMat);
+        rail.position.set(midX, yBase + ry, midZ);
+        rail.rotation.y = angle;
+        rail.castShadow = true;
+        ranchFenceGroup.add(rail);
+      });
     }
 
-    function spawnFreshEgg() {
-      if (!state.chickensUnlocked || eggDrops.length >= 6) return;
-      const egg = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfffbeb }));
-      egg.scale.set(0.85, 1.2, 0.85);
-      egg.position.set(-7.2 + Math.random() * 2.4, 0.18, -9.0 + Math.random() * 1.6);
-      egg.castShadow = true;
-      scene.add(egg);
-      eggDrops.push(egg);
-    }
+    // Main Vertical Ranch Spine + Upper & Lower Partitioned Animal Pens (Exact Match to image_e3ec6d.jpg!)
+    addFenceRun(4.6, -8.5, 4.6, 8.5, 0.05);   // Main north-south fence spine
+    addFenceRun(4.6, -1.2, 13.5, -1.2, 0.25); // Mid-level cross fence dividing upper stalls from lower paddock
+    addFenceRun(4.6, -4.8, 13.5, -4.8, 0.35); // Upper terrace rail
+    // 3 Partitioned Animal Stalls along the upper embankment
+    addFenceRun(7.4, -4.8, 7.4, -2.2, 0.35);
+    addFenceRun(10.2, -4.8, 10.2, -2.2, 0.35);
+    addFenceRun(13.0, -4.8, 13.0, -2.2, 0.35);
 
-    // Animated 3D Dairy Cows, Merino Sheep & Bee Hives in Right Ranch Pasture
-    const cowEntities = [];
-    const sheepEntities = [];
-    const milkDrops = [];
-    const woolDrops = [];
-    const honeyDrops = [];
-
-    function spawnDairyCows() {
-      for (let i = 0; i < 3; i++) {
-        const cg = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.58, 1.1), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-        body.position.y = 0.65;
-        body.castShadow = true;
-        cg.add(body);
-        const spot = new THREE.Mesh(new THREE.BoxGeometry(0.67, 0.3, 0.4), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-        spot.position.set(0, 0.72, 0.05);
-        cg.add(spot);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.4), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-        head.position.set(0, 0.82, 0.68);
-        cg.add(head);
-        cg.position.set(5.8 + i * 0.8, 0.15, -4.5 + i * 1.4);
-        scene.add(cg);
-        cowEntities.push({ mesh: cg, tx: cg.position.x, tz: cg.position.z });
-      }
-    }
-
-    function spawnMerinoSheep() {
-      for (let i = 0; i < 3; i++) {
-        const sg = new THREE.Group();
-        const wool = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-        wool.scale.set(0.95, 0.9, 1.2);
-        wool.position.y = 0.52;
-        wool.castShadow = true;
-        sg.add(wool);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.3), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-        head.position.set(0, 0.65, 0.5);
-        sg.add(head);
-        sg.position.set(6.0 + i * 0.8, 0.15, 0.5 + i * 1.3);
-        scene.add(sg);
-        sheepEntities.push({ mesh: sg, tx: sg.position.x, tz: sg.position.z });
-      }
-    }
-
-    const beehiveGroup = new THREE.Group();
-    beehiveGroup.position.set(6.5, 0.15, 4.8);
-    beehiveGroup.visible = false;
-    scene.add(beehiveGroup);
-    [-0.7, 0.7].forEach(hx => {
-      const hive = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.75, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      hive.position.set(hx, 0.38, 0);
-      hive.castShadow = true;
-      beehiveGroup.add(hive);
-    });
-
-    function spawnPastureDrop(list, colorHex, x, z) {
-      if (list.length >= 4) return;
-      const drop = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.16, 0.16, 0.32, 10),
-        new THREE.MeshStandardMaterial({ color: colorHex })
-      );
-      drop.position.set(x + (Math.random() - 0.5) * 1.4, 0.25, z + (Math.random() - 0.5) * 1.4);
-      drop.castShadow = true;
-      scene.add(drop);
-      list.push(drop);
-    }
-
-    // Ketchup Machine (Upper Center-Right — Exact Match to Screenshot!)
+    // Ketchup Machine (Top)
     const machine = new THREE.Group();
     machine.position.set(-1.4, 0.06, -7.8);
     const mBase = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.3, 1.2), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
@@ -1015,17 +892,12 @@
     const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.42, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
     hopper.position.set(-0.2, 1.5, 0);
     machine.add(hopper);
-
-    const redMash = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-    redMash.position.set(-0.2, 1.75, 0);
-    machine.add(redMash);
     scene.add(machine);
 
     // Blue-and-White Striped SELL Rug
     const sellZoneGroup = new THREE.Group();
     sellZoneGroup.position.set(0.4, 0.05, 6.2);
     scene.add(sellZoneGroup);
-
     for (let s = -2; s <= 2; s++) {
       const stripe = new THREE.Mesh(
         new THREE.BoxGeometry(0.44, 0.04, 1.6),
@@ -1035,9 +907,9 @@
       sellZoneGroup.add(stripe);
     }
 
-    // Floating 3D Power-Up Pickups (Red Shoes & Brown Backpack)
+    // Floating 3D Power-Up Pickups (Red Shoes & Brown Backpack — Matching Screenshot 1!)
     const speedPickup = new THREE.Group();
-    speedPickup.position.set(2.4, 0.75, -9.2);
+    speedPickup.position.set(0.6, 0.75, -7.4);
     [-0.18, 0.18].forEach(sx => {
       const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.2, 0.48), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
       shoe.position.set(sx, 0, 0);
@@ -1046,30 +918,327 @@
     scene.add(speedPickup);
 
     const bagPickup = new THREE.Group();
-    bagPickup.position.set(2.2, 0.75, -4.6);
+    bagPickup.position.set(1.8, 0.75, -5.2);
     bagPickup.add(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.42), new THREE.MeshStandardMaterial({ color: 0x92400e })));
+    const bagRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.76, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+    bagRing.rotation.x = -Math.PI / 2;
+    bagRing.position.y = -0.66;
+    bagPickup.add(bagRing);
     scene.add(bagPickup);
 
-    // Angled Rustic Post-and-Rail Ranch Fence on Right
-    const fence = new THREE.Group();
-    fence.position.set(4.8, 0, -2.5);
-    fence.rotation.y = 0.22;
-    scene.add(fence);
-    for (let z = -6; z <= 11; z += 2.2) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 1.35, 8), new THREE.MeshStandardMaterial({ color: 0x854d0e }));
-      post.position.set(0, 0.68, z);
-      post.castShadow = true;
-      fence.add(post);
+    // ==========================================
+    // 7. High-Detail Anime Hero (Black Trench Coat) & Heroine (Silver-Cyan Ponytail)
+    // ==========================================
+    function createAnimeHeroRig() {
+      // Matches image_e6898d.png: Black-haired anime hero in long glossy dark trench coat & boots
+      const root = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfbe2d4, roughness: 0.55 });
+      const coatMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.28, metalness: 0.35 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.6 });
+      const silverMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.3 });
+
+      const legs = [];
+      [-0.13, 0.13].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.55, 10), coatMat);
+        leg.position.set(lx, 0.28, 0);
+        leg.castShadow = true;
+        root.add(leg);
+        legs.push(leg);
+      });
+
+      // Upper Fitted Jacket + Flared Long Trench Coat Skirts
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.56, 12), coatMat);
+      torso.position.y = 0.82;
+      torso.castShadow = true;
+      root.add(torso);
+
+      const coatSkirt = new THREE.Mesh(
+        new THREE.ConeGeometry(0.36, 0.68, 12, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, side: THREE.DoubleSide })
+      );
+      coatSkirt.position.y = 0.45;
+      coatSkirt.castShadow = true;
+      root.add(coatSkirt);
+
+      // High Gothic Collar & Silver Belt Buckle
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.14, 10, 1, true), coatMat);
+      collar.position.y = 1.12;
+      root.add(collar);
+
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.06, 12), silverMat);
+      belt.position.y = 0.62;
+      root.add(belt);
+
+      const arms = [];
+      [-0.28, 0.28].forEach(ax => {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.065, 0.48, 10), coatMat);
+        arm.position.set(ax, 0.84, 0);
+        arm.castShadow = true;
+        root.add(arm);
+        arms.push(arm);
+      });
+
+      // Anime Head & Messy Raven Hair
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 16), skinMat);
+      head.position.y = 1.32;
+      head.castShadow = true;
+      root.add(head);
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+      [-0.075, 0.075].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), eyeMat);
+        eye.position.set(ex, 1.31, 0.21);
+        root.add(eye);
+      });
+
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.245, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+      hairCap.position.y = 1.35;
+      root.add(hairCap);
+
+      // Layered Hair Fringe Bangs
+      [-0.08, 0, 0.08].forEach((bx, idx) => {
+        const bang = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.18, 6), hairMat);
+        bang.position.set(bx, 1.38, 0.22);
+        bang.rotation.x = 2.6;
+        bang.rotation.z = (idx - 1) * 0.2;
+        root.add(bang);
+      });
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.48, 0.64, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.03;
+      root.add(ring);
+
+      return { root, legs, arms };
     }
-    [0.48, 0.98].forEach(ry => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 17.5), new THREE.MeshStandardMaterial({ color: 0x713f12 }));
-      rail.position.set(0, ry, 2.5);
-      fence.add(rail);
-    });
+
+    function createAnimeHeroineRig() {
+      // Matches image_e5d942.jpg: Silver-blue high ponytail, white/black cropped tech-jacket with cyan collar & straps
+      const root = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfce7dc, roughness: 0.52 });
+      const blackMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35 });
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+      const cyanMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0891b2, emissiveIntensity: 0.2 });
+      const silverHairMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.45 });
+
+      const legs = [];
+      [-0.13, 0.13].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.08, 0.55, 10), blackMat);
+        leg.position.set(lx, 0.28, 0);
+        leg.castShadow = true;
+        root.add(leg);
+        legs.push(leg);
+      });
+
+      // Cyan Cargo Strap on Left Leg
+      const legStrap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.36, 0.18), cyanMat);
+      legStrap.position.set(-0.18, 0.34, 0);
+      root.add(legStrap);
+
+      // Cropped White & Black Jacket Torso with Cyan Collar
+      const midriff = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.2, 12), skinMat);
+      midriff.position.y = 0.64;
+      root.add(midriff);
+
+      const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.21, 0.36, 12), whiteMat);
+      jacket.position.y = 0.92;
+      jacket.castShadow = true;
+      root.add(jacket);
+
+      const vestFront = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.35, 0.24), blackMat);
+      vestFront.position.set(0, 0.92, 0.03);
+      root.add(vestFront);
+
+      const cyanCollar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 16), cyanMat);
+      cyanCollar.rotation.x = Math.PI / 2;
+      cyanCollar.position.y = 1.11;
+      root.add(cyanCollar);
+
+      const arms = [];
+      [-0.28, 0.28].forEach(ax => {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.46, 10), whiteMat);
+        arm.position.set(ax, 0.86, 0);
+        arm.castShadow = true;
+        root.add(arm);
+        arms.push(arm);
+      });
+
+      // Head + High Flowing Silver-Cyan Ponytail
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 16), skinMat);
+      head.position.y = 1.32;
+      head.castShadow = true;
+      root.add(head);
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
+      [-0.075, 0.075].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), eyeMat);
+        eye.position.set(ex, 1.31, 0.21);
+        root.add(eye);
+      });
+
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.245, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), silverHairMat);
+      hairCap.position.y = 1.35;
+      root.add(hairCap);
+
+      // High Ponytail
+      const tie = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), cyanMat);
+      tie.position.set(0, 1.52, -0.22);
+      root.add(tie);
+
+      const ponytail = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.78, 10), silverHairMat);
+      ponytail.position.set(0, 1.18, -0.34);
+      ponytail.rotation.x = -0.32;
+      ponytail.castShadow = true;
+      root.add(ponytail);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.48, 0.64, 24),
+        new THREE.MeshBasicMaterial({ color: 0xf472b6, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.03;
+      root.add(ring);
+
+      return { root, legs, arms, ponytail };
+    }
+
+    const heroRig = createAnimeHeroRig();
+    heroRig.root.position.set(2.4, 0.05, 0.2);
+    scene.add(heroRig.root);
+
+    const heroineRig = createAnimeHeroineRig();
+    heroineRig.root.position.set(3.4, 0.05, 0.2);
+    heroineRig.root.visible = false;
+    scene.add(heroineRig.root);
+
+    let activeRig = heroRig;
+    let partnerRig = heroineRig;
+    let p2Target = new THREE.Vector3(3.4, 0.05, 0.2);
+
+    // Optional GLB Loader if user uploads ./assets/hero.glb or ./assets/heroine.glb
+    if (THREE.GLTFLoader) {
+      const gltfLoader = new THREE.GLTFLoader();
+      gltfLoader.load('./assets/hero.glb', (gltf) => {
+        while (heroRig.root.children.length) heroRig.root.remove(heroRig.root.children[0]);
+        gltf.scene.scale.setScalar(1.0);
+        heroRig.root.add(gltf.scene);
+      }, undefined, () => {});
+      gltfLoader.load('./assets/heroine.glb', (gltf) => {
+        while (heroineRig.root.children.length) heroineRig.root.remove(heroineRig.root.children[0]);
+        gltf.scene.scale.setScalar(1.0);
+        heroineRig.root.add(gltf.scene);
+      }, undefined, () => {});
+    }
+
+    // Wooden Crate Attached to Active Player
+    const backCrate = new THREE.Group();
+    backCrate.position.set(0, 0.85, -0.34);
+    backCrate.visible = false;
+    activeRig.root.add(backCrate);
+    backCrate.add(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.34), new THREE.MeshStandardMaterial({ color: 0x78350f })));
+
+    const stackedMeshes = [];
+    for (let i = 0; i < 24; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      m.position.set(((i % 3) - 1) * 0.13, 0.14 + Math.floor(i / 3) * 0.12, 0);
+      m.visible = false;
+      backCrate.add(m);
+      stackedMeshes.push(m);
+    }
+
+    function switchPlayableAvatar() {
+      const pos = activeRig.root.position.clone();
+      const rot = activeRig.root.rotation.y;
+
+      if (state.activeChar === 'hero') {
+        state.activeChar = 'heroine';
+        heroRig.root.visible = (state.mode === 'coop');
+        heroineRig.root.visible = true;
+        activeRig = heroineRig;
+        partnerRig = heroRig;
+        document.getElementById('portraitBtn').innerHTML = `🩵<div class="lv-badge" id="lvBadge">${state.level}</div>`;
+        document.getElementById('heroSwitchLabel').textContent = 'Hero';
+      } else {
+        state.activeChar = 'hero';
+        heroineRig.root.visible = (state.mode === 'coop');
+        heroRig.root.visible = true;
+        activeRig = heroRig;
+        partnerRig = heroineRig;
+        document.getElementById('portraitBtn').innerHTML = `🖤<div class="lv-badge" id="lvBadge">${state.level}</div>`;
+        document.getElementById('heroSwitchLabel').textContent = 'Heroine';
+      }
+
+      activeRig.root.position.copy(pos);
+      activeRig.root.rotation.y = rot;
+      activeRig.root.add(backCrate);
+      playTone([659, 880], 0.1);
+      saveGame();
+    }
 
     // ==========================================
-    // 7. Interactive Ground Unlock & Station Pads
+    // 8. Unlockable Animals & Stations in the Partitioned Ranch Stalls
     // ==========================================
+    const chickenEntities = [];
+    const cowEntities = [];
+    const sheepEntities = [];
+    const eggDrops = [], milkDrops = [], woolDrops = [], honeyDrops = [];
+
+    function spawnStallChickens() {
+      for (let i = 0; i < 4; i++) {
+        const hg = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        body.scale.set(0.9, 0.9, 1.2);
+        body.position.y = 0.28;
+        hg.add(body);
+        const comb = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+        comb.position.set(0, 0.5, 0.15);
+        hg.add(comb);
+        hg.position.set(5.4 + (i % 2) * 1.1, 0.4, -4.0 + Math.floor(i / 2) * 1.1);
+        scene.add(hg);
+        chickenEntities.push({ mesh: hg, hop: Math.random() * 5 });
+      }
+    }
+
+    function spawnStallCows() {
+      for (let i = 0; i < 2; i++) {
+        const cg = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.58, 1.1), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        body.position.y = 0.65;
+        cg.add(body);
+        const spot = new THREE.Mesh(new THREE.BoxGeometry(0.67, 0.3, 0.4), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+        spot.position.set(0, 0.72, 0.05);
+        cg.add(spot);
+        cg.position.set(8.4 + i * 0.9, 0.4, -3.5);
+        scene.add(cg);
+        cowEntities.push(cg);
+      }
+    }
+
+    function spawnStallSheep() {
+      for (let i = 0; i < 2; i++) {
+        const sg = new THREE.Group();
+        const wool = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+        wool.position.y = 0.52;
+        sg.add(wool);
+        sg.position.set(11.2 + i * 0.9, 0.4, -3.5);
+        scene.add(sg);
+        sheepEntities.push(sg);
+      }
+    }
+
+    function spawnStallDrop(list, colorHex, x, z) {
+      if (list.length >= 4) return;
+      const drop = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.32, 10), new THREE.MeshStandardMaterial({ color: colorHex }));
+      drop.position.set(x + (Math.random() - 0.5) * 1.2, 0.25, z + (Math.random() - 0.5) * 1.2);
+      drop.castShadow = true;
+      scene.add(drop);
+      list.push(drop);
+    }
+
+    // Interactive Pads
     function makePadLabel(title, sub, border = '#16a34a') {
       const c = document.createElement('canvas');
       c.width = 256;
@@ -1116,7 +1285,7 @@
     }
     function refreshPad(pad) {
       pad.group.remove(pad.label);
-      pad.label = makePadLabel(pad.getTitle(), pad.getSub(), pad.colorHex === 0xec4899 ? '#db2777' : '#16a34a');
+      pad.label = makePadLabel(pad.getTitle(), pad.getSub(), '#16a34a');
       pad.label.position.set(0, 1.28, 0);
       pad.group.add(pad.label);
     }
@@ -1124,58 +1293,45 @@
     const dropPad = addPad('drop', -2.8, -7.8, () => '🍅 Drop Tomatoes', () => `Hopper: ${state.ketchupHopperCount}`, 0x0284c7, () => {});
     const takePad = addPad('take', 0.2, -7.8, () => '🍾 Take Ketchup', () => `Ready: ${state.ketchupBottlesReady}`, 0x22c55e, () => {});
 
-    // 4 Animal Unlock Pads!
-    const chickenUnlockPad = addPad('unlockChickens', -5.8, -5.8, () => '🐓 Chicken Pen', () => '$250', 0x22c55e, () => {
+    const chickenPad = addPad('unlockChickens', 3.5, -4.5, () => '🐓 Chicken Stall', () => '$250', 0x22c55e, () => {
       if (state.chickensUnlocked || state.cash < 250) return;
       state.cash -= 250;
       state.chickensUnlocked = true;
-      chickenUnlockPad.group.visible = false;
-      spawnChickensAndEggs();
+      chickenPad.group.visible = false;
+      spawnStallChickens();
       advanceMission('unlockChickens', 1);
       addXP(50);
       playTone([523, 659, 784, 1046]);
-      spawnFloat(chickenPenGroup.position, '🐓 Chickens Unlocked! (+50 XP)');
+      spawnFloat(activeRig.root.position, '🐓 Chickens Unlocked! (+50 XP)');
     });
 
-    const cowUnlockPad = addPad('unlockCows', 3.6, -4.5, () => '🐄 Dairy Cows', () => '$650', 0x22c55e, () => {
+    const cowPad = addPad('unlockCows', 3.5, -1.2, () => '🐄 Dairy Cows', () => '$650', 0x22c55e, () => {
       if (state.cowsUnlocked || state.cash < 650) return;
       state.cash -= 650;
       state.cowsUnlocked = true;
-      cowUnlockPad.group.visible = false;
-      spawnDairyCows();
+      cowPad.group.visible = false;
+      spawnStallCows();
       advanceMission('unlockCows', 1);
       addXP(80);
       playTone([523, 659, 784, 1046]);
-      spawnFloat(cowUnlockPad.group.position, '🐄 Dairy Cows Unlocked! (+80 XP)');
+      spawnFloat(activeRig.root.position, '🐄 Dairy Cows Unlocked! (+80 XP)');
     });
 
-    const sheepUnlockPad = addPad('unlockSheep', 3.6, -0.5, () => '🐑 Merino Sheep', () => '$1,200', 0x22c55e, () => {
+    const sheepPad = addPad('unlockSheep', 3.5, 2.2, () => '🐑 Merino Sheep', () => '$1,200', 0x22c55e, () => {
       if (state.sheepUnlocked || state.cash < 1200) return;
       state.cash -= 1200;
       state.sheepUnlocked = true;
-      sheepUnlockPad.group.visible = false;
-      spawnMerinoSheep();
+      sheepPad.group.visible = false;
+      spawnStallSheep();
       addXP(100);
       playTone([523, 659, 784, 1046]);
-      spawnFloat(sheepUnlockPad.group.position, '🐑 Merino Sheep Unlocked! (+100 XP)');
-    });
-
-    const beeUnlockPad = addPad('unlockBees', 3.6, 3.2, () => '🐝 Bee Hives', () => '$2,200', 0xf59e0b, () => {
-      if (state.beesUnlocked || state.cash < 2200) return;
-      state.cash -= 2200;
-      state.beesUnlocked = true;
-      beeUnlockPad.group.visible = false;
-      beehiveGroup.visible = true;
-      addXP(120);
-      playTone([523, 659, 784, 1046]);
-      spawnFloat(beehiveGroup.position, '🐝 Bee Hives Unlocked! (+120 XP)', '#fde047');
+      spawnFloat(activeRig.root.position, '🐑 Merino Sheep Unlocked! (+100 XP)');
     });
 
     // ==========================================
-    // 8. Two-Lane Customer Queue (Orders Crops, Ketchup & Animal Products!)
+    // 9. Two-Lane Customer Queue at Striped Sell Rug
     // ==========================================
-    const leftQueue = [];
-    const rightQueue = [];
+    const leftQueue = [], rightQueue = [];
 
     function makeOrderBubble(emoji, count) {
       const c = document.createElement('canvas');
@@ -1205,130 +1361,32 @@
     function spawnLaneCustomer(lane) {
       const list = lane === 'special' ? leftQueue : rightQueue;
       if (list.length >= 3) return;
-
       const g = new THREE.Group();
       const isSpecial = lane === 'special';
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.88, 12), new THREE.MeshStandardMaterial({ color: isSpecial ? 0x0284c7 : 0xec4899 }));
       body.position.y = 0.44;
       body.castShadow = true;
       g.add(body);
-
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: isSpecial ? 0xfdba74 : 0x8d5524 }));
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfdba74 }));
       head.position.y = 1.08;
       g.add(head);
 
-      // Pick an item the player has unlocked!
-      let itemType = 'tomato';
-      let emoji = '🍅';
-      let qty = 3;
-
+      let itemType = 'tomato', emoji = '🍅', qty = 3;
       if (isSpecial) {
-        const unlockedOptions = [{ type: 'ketchup', emoji: '🍾', qty: 1 }];
-        if (state.chickensUnlocked) unlockedOptions.push({ type: 'egg', emoji: '🥚', qty: 2 });
-        if (state.cowsUnlocked) unlockedOptions.push({ type: 'milk', emoji: '🥛', qty: 2 });
-        if (state.sheepUnlocked) unlockedOptions.push({ type: 'wool', emoji: '🧶', qty: 1 });
-        if (state.beesUnlocked) unlockedOptions.push({ type: 'honey', emoji: '🍯', qty: 1 });
-        const pick = unlockedOptions[Math.floor(Math.random() * unlockedOptions.length)];
-        itemType = pick.type;
-        emoji = pick.emoji;
-        qty = pick.qty;
+        const opts = [{ type: 'ketchup', emoji: '🍾', qty: 1 }];
+        if (state.chickensUnlocked) opts.push({ type: 'egg', emoji: '🥚', qty: 2 });
+        if (state.cowsUnlocked) opts.push({ type: 'milk', emoji: '🥛', qty: 2 });
+        if (state.sheepUnlocked) opts.push({ type: 'wool', emoji: '🧶', qty: 1 });
+        const pick = opts[Math.floor(Math.random() * opts.length)];
+        itemType = pick.type; emoji = pick.emoji; qty = pick.qty;
       }
 
       const bubble = makeOrderBubble(emoji, qty);
       g.add(bubble);
-
       g.position.set(isSpecial ? -0.35 : 1.15, 0.05, 14.5);
       scene.add(g);
-
       list.push({ mesh: g, bubble, itemType, qty, leaving: false, walkPhase: 0 });
     }
-
-    // ==========================================
-    // 9. Farmer Character + Stacked Wooden Crate
-    // ==========================================
-    function createFarmer(isPartner = false) {
-      const root = new THREE.Group();
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd97706 });
-      const vestMat = new THREE.MeshStandardMaterial({ color: isPartner ? 0xec4899 : 0x1e293b });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8 });
-      const capMat = new THREE.MeshStandardMaterial({ color: isPartner ? 0xfacc15 : 0xffffff });
-
-      const legs = [];
-      [-0.15, 0.15].forEach(lx => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.45, 10), pantsMat);
-        leg.position.set(lx, 0.22, 0);
-        leg.castShadow = true;
-        root.add(leg);
-        legs.push(leg);
-      });
-
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.58, 12), vestMat);
-      torso.position.y = 0.72;
-      torso.castShadow = true;
-      root.add(torso);
-
-      const arms = [];
-      [-0.31, 0.31].forEach(ax => {
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.42, 10), shirtMat);
-        arm.position.set(ax, 0.76, 0);
-        arm.castShadow = true;
-        root.add(arm);
-        arms.push(arm);
-      });
-
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), skinMat);
-      head.position.y = 1.24;
-      head.castShadow = true;
-      root.add(head);
-
-      if (!isPartner) {
-        const beard = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 12), shirtMat);
-        beard.scale.set(1.05, 0.82, 0.9);
-        beard.position.set(0, 1.14, 0.11);
-        root.add(beard);
-      }
-
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.1, 14), capMat);
-      cap.position.set(0, 1.44, 0.04);
-      root.add(cap);
-
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.48, 0.64, 24),
-        new THREE.MeshBasicMaterial({ color: isPartner ? 0xf472b6 : 0x38bdf8, side: THREE.DoubleSide })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.03;
-      root.add(ring);
-
-      return { root, legs, arms };
-    }
-
-    const p1Rig = createFarmer(false);
-    p1Rig.root.position.set(-1.5, 0.05, -6.5);
-    scene.add(p1Rig.root);
-
-    const backCrate = new THREE.Group();
-    backCrate.position.set(0, 0.78, -0.34);
-    backCrate.visible = false;
-    p1Rig.root.add(backCrate);
-
-    backCrate.add(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.34), new THREE.MeshStandardMaterial({ color: 0x78350f })));
-
-    const stackedMeshes = [];
-    for (let i = 0; i < 24; i++) {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
-      m.position.set(((i % 3) - 1) * 0.13, 0.14 + Math.floor(i / 3) * 0.12, 0);
-      m.visible = false;
-      backCrate.add(m);
-      stackedMeshes.push(m);
-    }
-
-    const p2Rig = createFarmer(true);
-    p2Rig.root.position.set(1.8, 0.05, 5.4);
-    p2Rig.root.visible = false;
-    scene.add(p2Rig.root);
-    let p2Target = new THREE.Vector3(1.8, 0.05, 5.4);
 
     // ==========================================
     // 10. Controls, Boost Popup, AdSense H5 & Online Couples Co-op
@@ -1405,7 +1463,7 @@
         const code = Math.random().toString(36).substring(2, 8).toUpperCase();
         box.innerHTML = `
           <h3 style="margin-top:0;">💑 Online Couples Co-op</h3>
-          <p style="font-size:13px;">Create a room or enter your partner's 6-letter code to farm together online!</p>
+          <p style="font-size:13px;">Play together as the <b>Dark-Coat Hero</b> &amp; <b>Silver-Cyan Heroine</b> using a 6-letter Room Code!</p>
           <button class="modal-btn" style="background:#db2777;color:#fff;" onclick="joinRoom('${code}')">✨ Create Room (${code})</button>
           <input class="modal-input" id="roomIn" maxlength="6" placeholder="PARTNER CODE" />
           <button class="modal-btn" style="background:#2563eb;color:#fff;" onclick="joinRoom(document.getElementById('roomIn').value)">🔗 Join Partner</button>
@@ -1416,10 +1474,9 @@
           <h3 style="margin-top:0;">⭐ Village Level ${state.level} / 199</h3>
           <p style="font-size:12.5px;line-height:1.55;">
             XP: <b>${state.xp} / 100</b> • Rate: <b>+${getPassivePerMin()}/min</b><br>
-            🐓 Chickens: <b>${state.chickensUnlocked ? 'Unlocked ✓' : '$250'}</b><br>
+            🐓 Chicken Stall: <b>${state.chickensUnlocked ? 'Unlocked ✓' : '$250'}</b><br>
             🐄 Dairy Cows: <b>${state.cowsUnlocked ? 'Unlocked ✓' : '$650'}</b><br>
-            🐑 Merino Sheep: <b>${state.sheepUnlocked ? 'Unlocked ✓' : '$1,200'}</b><br>
-            🐝 Bee Hives: <b>${state.beesUnlocked ? 'Unlocked ✓' : '$2,200'}</b>
+            🐑 Merino Sheep: <b>${state.sheepUnlocked ? 'Unlocked ✓' : '$1,200'}</b>
           </p>
           <a href="./privacy.html" style="color:#6b4226;font-size:12px;">Privacy Policy &amp; Game Rules</a>
           <button class="modal-btn" style="background:#f59e0b;color:#451a03;" onclick="closeModal()">Back to Farm</button>
@@ -1434,10 +1491,10 @@
       if (clean.length < 4) return;
       state.mode = 'coop';
       state.roomCode = clean;
-      p2Rig.root.visible = true;
+      partnerRig.root.visible = true;
       closeModal();
       playTone([523, 659, 784, 1046]);
-      spawnFloat(p1Rig.root.position, `💑 Joined Room ${clean}!`, '#f472b6');
+      spawnFloat(activeRig.root.position, `💑 Joined Room ${clean}!`, '#f472b6');
 
       if (supabaseClient) {
         if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
@@ -1451,7 +1508,7 @@
     }
 
     // ==========================================
-    // 11. Main 60 FPS Animation & Animal Production Loop
+    // 11. Main 60 FPS Animation Loop
     // ==========================================
     const clock = new THREE.Clock();
     let walkPhase = 0;
@@ -1466,6 +1523,9 @@
 
       bagPickup.rotation.y += dt * 1.8;
       speedPickup.rotation.y += dt * 1.8;
+      if (heroineRig.ponytail) {
+        heroineRig.ponytail.rotation.z = Math.sin(clock.elapsedTime * 5) * 0.12;
+      }
 
       let mx = input.x;
       let mz = input.z;
@@ -1480,21 +1540,21 @@
       if (len > 0.05 && !isAdPlaying) {
         const nx = mx / Math.max(1, len);
         const nz = mz / Math.max(1, len);
-        p1Rig.root.position.x = THREE.MathUtils.clamp(p1Rig.root.position.x + nx * spd * dt, -8.2, 4.4);
-        p1Rig.root.position.z = THREE.MathUtils.clamp(p1Rig.root.position.z + nz * spd * dt, -9.2, 8.8);
-        p1Rig.root.rotation.y = Math.atan2(nx, nz);
+        activeRig.root.position.x = THREE.MathUtils.clamp(activeRig.root.position.x + nx * spd * dt, -7.8, 4.1);
+        activeRig.root.position.z = THREE.MathUtils.clamp(activeRig.root.position.z + nz * spd * dt, -8.8, 8.8);
+        activeRig.root.rotation.y = Math.atan2(nx, nz);
 
         walkPhase += dt * 14;
         const swing = Math.sin(walkPhase) * 0.6;
-        p1Rig.legs[0].rotation.x = swing;
-        p1Rig.legs[1].rotation.x = -swing;
-        p1Rig.arms[0].rotation.x = -swing * 0.8;
-        p1Rig.arms[1].rotation.x = swing * 0.8;
+        activeRig.legs[0].rotation.x = swing;
+        activeRig.legs[1].rotation.x = -swing;
+        activeRig.arms[0].rotation.x = -swing * 0.8;
+        activeRig.arms[1].rotation.x = swing * 0.8;
       } else {
-        p1Rig.legs[0].rotation.x *= 0.82;
-        p1Rig.legs[1].rotation.x *= 0.82;
-        p1Rig.arms[0].rotation.x *= 0.82;
-        p1Rig.arms[1].rotation.x *= 0.82;
+        activeRig.legs[0].rotation.x *= 0.82;
+        activeRig.legs[1].rotation.x *= 0.82;
+        activeRig.arms[0].rotation.x *= 0.82;
+        activeRig.arms[1].rotation.x *= 0.82;
       }
 
       if (state.mode === 'coop' && realtimeChannel && performance.now() - lastBroadcast > 100) {
@@ -1502,21 +1562,21 @@
         realtimeChannel.send({
           type: 'broadcast',
           event: 'pos',
-          payload: { id: myId, x: p1Rig.root.position.x, z: p1Rig.root.position.z }
+          payload: { id: myId, x: activeRig.root.position.x, z: activeRig.root.position.z }
         });
       }
-      if (p2Rig.root.visible) p2Rig.root.position.lerp(p2Target, 0.2);
+      if (partnerRig.root.visible) partnerRig.root.position.lerp(p2Target, 0.2);
 
       camera.position.lerp(
-        new THREE.Vector3(p1Rig.root.position.x, 12.2, p1Rig.root.position.z + 12.5),
+        new THREE.Vector3(activeRig.root.position.x, 12.2, activeRig.root.position.z + 12.5),
         0.1
       );
-      camera.lookAt(p1Rig.root.position.x, 0.5, p1Rig.root.position.z - 0.8);
+      camera.lookAt(activeRig.root.position.x, 0.5, activeRig.root.position.z - 0.8);
 
       // Proximity Boost Card
       const boostPopup = document.getElementById('boostPopup');
-      const nearBag = Math.hypot(p1Rig.root.position.x - bagPickup.position.x, p1Rig.root.position.z - bagPickup.position.z) < 1.3;
-      const nearSpeed = Math.hypot(p1Rig.root.position.x - speedPickup.position.x, p1Rig.root.position.z - speedPickup.position.z) < 1.3;
+      const nearBag = Math.hypot(activeRig.root.position.x - bagPickup.position.x, activeRig.root.position.z - bagPickup.position.z) < 1.3;
+      const nearSpeed = Math.hypot(activeRig.root.position.x - speedPickup.position.x, activeRig.root.position.z - speedPickup.position.z) < 1.3;
       if (nearBag || nearSpeed) {
         boostPopup.style.display = 'flex';
         if (nearBag) {
@@ -1546,46 +1606,32 @@
           c.growth += 0.28 * dt;
           c.tomato.scale.setScalar(Math.min(1, c.growth));
           if (c.growth >= 1) c.ripe = true;
-        } else if (getTotalCarried() < getMaxBag() && Math.hypot(p1Rig.root.position.x - wx, p1Rig.root.position.z - wz) < 0.95) {
+        } else if (getTotalCarried() < getMaxBag() && Math.hypot(activeRig.root.position.x - wx, activeRig.root.position.z - wz) < 0.95) {
           c.ripe = false;
           c.growth = 0.1;
           c.tomato.scale.setScalar(0.1);
           state.tomatoesCarried++;
-          advanceMission('harvest', 1);
           playTone([660, 880], 0.06);
         }
       });
 
-      // Produce Eggs, Milk, Wool & Honey from Unlocked Animals
+      // Spawn Animal Products along the Ranch Fence Line
       animalProdTimer += dt;
       if (animalProdTimer >= 2.2) {
         animalProdTimer = 0;
-        spawnFreshEgg();
-        if (state.cowsUnlocked) spawnPastureDrop(milkDrops, 0xf8fafc, 4.4, -4.5);
-        if (state.sheepUnlocked) spawnPastureDrop(woolDrops, 0xe2e8f0, 4.4, -0.5);
-        if (state.beesUnlocked) spawnPastureDrop(honeyDrops, 0xf59e0b, 4.4, 3.2);
+        if (state.chickensUnlocked) spawnStallDrop(eggDrops, 0xfffbeb, 4.1, -4.5);
+        if (state.cowsUnlocked) spawnStallDrop(milkDrops, 0xf8fafc, 4.1, -1.2);
+        if (state.sheepUnlocked) spawnStallDrop(woolDrops, 0xe2e8f0, 4.1, 2.2);
       }
 
-      // Collect Eggs from Chicken Pen
-      for (let i = eggDrops.length - 1; i >= 0; i--) {
-        const egg = eggDrops[i];
-        if (getTotalCarried() < getMaxBag() && Math.hypot(p1Rig.root.position.x - egg.position.x, p1Rig.root.position.z - egg.position.z) < 1.1) {
-          scene.remove(egg);
-          eggDrops.splice(i, 1);
-          state.eggsCarried++;
-          playTone([784, 987], 0.06);
-        }
-      }
-
-      // Collect Milk, Wool & Honey along Ranch Fence
       [
+        { list: eggDrops, key: 'eggsCarried' },
         { list: milkDrops, key: 'milkCarried' },
-        { list: woolDrops, key: 'woolCarried' },
-        { list: honeyDrops, key: 'honeyCarried' }
+        { list: woolDrops, key: 'woolCarried' }
       ].forEach(({ list, key }) => {
         for (let i = list.length - 1; i >= 0; i--) {
           const item = list[i];
-          if (getTotalCarried() < getMaxBag() && Math.hypot(p1Rig.root.position.x - item.position.x, p1Rig.root.position.z - item.position.z) < 1.2) {
+          if (getTotalCarried() < getMaxBag() && Math.hypot(activeRig.root.position.x - item.position.x, activeRig.root.position.z - item.position.z) < 1.2) {
             scene.remove(item);
             list.splice(i, 1);
             state[key]++;
@@ -1594,21 +1640,9 @@
         }
       });
 
-      // Animate Roaming Hens, Cows & Sheep
-      henEntities.forEach(h => {
-        const dx = h.tx - h.mesh.position.x;
-        const dz = h.tz - h.mesh.position.z;
-        const d = Math.hypot(dx, dz);
-        if (d < 0.25) {
-          h.tx = -7.6 + Math.random() * 3.0;
-          h.tz = -9.4 + Math.random() * 2.2;
-        } else {
-          h.mesh.position.x += (dx / d) * 0.7 * dt;
-          h.mesh.position.z += (dz / d) * 0.7 * dt;
-          h.mesh.rotation.y = Math.atan2(dx, dz);
-          h.hop += dt * 10;
-          h.mesh.position.y = 0.05 + Math.abs(Math.sin(h.hop)) * 0.08;
-        }
+      chickenEntities.forEach(h => {
+        h.hop += dt * 9;
+        h.mesh.position.y = 0.4 + Math.abs(Math.sin(h.hop)) * 0.08;
       });
 
       // Update Stacked Items on Back Crate & Right Badge
@@ -1623,7 +1657,6 @@
       if (totalBag > 0) {
         carriedBadge.style.display = 'flex';
         document.getElementById('carriedIcon').textContent =
-          state.honeyCarried > 0 ? '🍯' :
           state.woolCarried > 0 ? '🧶' :
           state.milkCarried > 0 ? '🥛' :
           state.eggsCarried > 0 ? '🥚' :
@@ -1634,7 +1667,7 @@
       }
 
       // Drop Tomatoes into Ketchup Machine Hopper
-      if (state.tomatoesCarried > 0 && Math.hypot(p1Rig.root.position.x - dropPad.group.position.x, p1Rig.root.position.z - dropPad.group.position.z) < 1.3) {
+      if (state.tomatoesCarried > 0 && Math.hypot(activeRig.root.position.x - dropPad.group.position.x, activeRig.root.position.z - dropPad.group.position.z) < 1.3) {
         const dropped = state.tomatoesCarried;
         state.tomatoesCarried = 0;
         state.ketchupHopperCount += dropped;
@@ -1655,7 +1688,7 @@
         }
       }
 
-      if (state.ketchupBottlesReady > 0 && getTotalCarried() < getMaxBag() && Math.hypot(p1Rig.root.position.x - takePad.group.position.x, p1Rig.root.position.z - takePad.group.position.z) < 1.3) {
+      if (state.ketchupBottlesReady > 0 && getTotalCarried() < getMaxBag() && Math.hypot(activeRig.root.position.x - takePad.group.position.x, activeRig.root.position.z - takePad.group.position.z) < 1.3) {
         const take = Math.min(state.ketchupBottlesReady, getMaxBag() - getTotalCarried());
         state.ketchupBottlesReady -= take;
         state.ketchupCarried += take;
@@ -1697,7 +1730,7 @@
 
       // Serve Front Customers at Striped Sell Rug
       serveCooldown = Math.max(0, serveCooldown - dt);
-      if (serveCooldown <= 0 && Math.hypot(p1Rig.root.position.x - sellZoneGroup.position.x, p1Rig.root.position.z - sellZoneGroup.position.z) < 1.45) {
+      if (serveCooldown <= 0 && Math.hypot(activeRig.root.position.x - sellZoneGroup.position.x, activeRig.root.position.z - sellZoneGroup.position.z) < 1.45) {
         const frontRight = rightQueue.find(c => !c.leaving && c.mesh.position.z <= 7.6);
         const frontLeft = leftQueue.find(c => !c.leaving && c.mesh.position.z <= 7.6);
 
@@ -1708,8 +1741,7 @@
             ketchup: { key: 'ketchupCarried', price: 55, xp: 25 },
             egg: { key: 'eggsCarried', price: 30, xp: 15 },
             milk: { key: 'milkCarried', price: 65, xp: 30 },
-            wool: { key: 'woolCarried', price: 110, xp: 40 },
-            honey: { key: 'honeyCarried', price: 180, xp: 55 }
+            wool: { key: 'woolCarried', price: 110, xp: 40 }
           };
           const info = map[cust.itemType];
           if (info && state[info.key] >= cust.qty) {
@@ -1735,7 +1767,7 @@
       // Animal Unlock Pads
       pads.forEach(pad => {
         if (!pad.group.visible || ['drop', 'take'].includes(pad.id)) return;
-        const dist = Math.hypot(p1Rig.root.position.x - pad.group.position.x, p1Rig.root.position.z - pad.group.position.z);
+        const dist = Math.hypot(activeRig.root.position.x - pad.group.position.x, activeRig.root.position.z - pad.group.position.z);
         if (dist < 1.3 && !isAdPlaying) {
           pad.prog += dt * 1.4;
           pad.fill.scale.set(Math.min(1, pad.prog), 1, Math.min(1, pad.prog));
@@ -1769,10 +1801,9 @@
     });
 
     loadGame();
-    if (state.chickensUnlocked) { chickenUnlockPad.group.visible = false; spawnChickensAndEggs(); }
-    if (state.cowsUnlocked) { cowUnlockPad.group.visible = false; spawnDairyCows(); }
-    if (state.sheepUnlocked) { sheepUnlockPad.group.visible = false; spawnMerinoSheep(); }
-    if (state.beesUnlocked) { beeUnlockPad.group.visible = false; beehiveGroup.visible = true; }
+    if (state.chickensUnlocked) { chickenPad.group.visible = false; spawnStallChickens(); }
+    if (state.cowsUnlocked) { cowPad.group.visible = false; spawnStallCows(); }
+    if (state.sheepUnlocked) { sheepPad.group.visible = false; spawnStallSheep(); }
     updateMissionHUD();
     pads.forEach(refreshPad);
     animate();
