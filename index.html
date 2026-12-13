@@ -125,7 +125,7 @@
       border: 1.5px solid #fff;
     }
 
-    /* Couple Emote & Gift Bar (Bottom-Right) */
+    /* Couple Emote & Gift Bar */
     .emote-bar {
       position: fixed;
       bottom: 62px;
@@ -285,7 +285,7 @@
   <div class="top-hud">
     <div class="cash-pill">
       <span>🪙 <span id="cashText">50</span></span>
-      <span class="rate-tag" id="rateText">+0/s</span>
+      <span class="rate-tag" id="rateText">+1/min</span>
     </div>
     <div class="xp-pill">
       <span id="levelBadge" style="color:#fde047;">⭐ Lv.1 / 199</span>
@@ -413,19 +413,19 @@
     }
 
     // ==========================================
-    // 3. Game State: 199 Levels (100 XP Each) & Milestones
+    // 3. Game State: 199 Levels (100 XP Each) & Slow 1 Coin/Min Economy
     // ==========================================
     const MAX_LEVEL = 199;
     const XP_PER_LEVEL = 100;
 
     const LEVEL_MILESTONES = [
-      { lv: 10, icon: '⛲', name: 'Village Wishing Fountain', bonus: '+$25/sec Passive', passive: 25 },
-      { lv: 20, icon: '🥐', name: 'Couples Artisan Bakery', bonus: '+$65/sec Passive', passive: 65 },
-      { lv: 30, icon: '🌿', name: 'Crystal Glass Greenhouse', bonus: '+$140/sec Passive', passive: 140 },
-      { lv: 50, icon: '🏛️', name: 'Golden Orchard Gazebo', bonus: '+$320/sec Passive', passive: 320 },
-      { lv: 100, icon: '🏰', name: 'Royal Couple Farm Castle', bonus: '+$850/sec Passive', passive: 850 },
-      { lv: 150, icon: '👑', name: 'Grand Crown Monument', bonus: '+$2,000/sec Passive', passive: 2000 },
-      { lv: 199, icon: '🌟', name: 'Legendary Eternal Estate', bonus: '+$5,000/sec Passive', passive: 5000 }
+      { lv: 10, icon: '⛲', name: 'Village Wishing Fountain', bonus: '+10 coins/min Passive', passivePerMin: 10 },
+      { lv: 20, icon: '🥐', name: 'Couples Artisan Bakery', bonus: '+25 coins/min Passive', passivePerMin: 25 },
+      { lv: 30, icon: '🌿', name: 'Crystal Glass Greenhouse', bonus: '+50 coins/min Passive', passivePerMin: 50 },
+      { lv: 50, icon: '🏛️', name: 'Golden Orchard Gazebo', bonus: '+100 coins/min Passive', passivePerMin: 100 },
+      { lv: 100, icon: '🏰', name: 'Royal Couple Farm Castle', bonus: '+250 coins/min Passive', passivePerMin: 250 },
+      { lv: 150, icon: '👑', name: 'Grand Crown Monument', bonus: '+500 coins/min Passive', passivePerMin: 500 },
+      { lv: 199, icon: '🌟', name: 'Legendary Eternal Estate', bonus: '+1,000 coins/min Passive', passivePerMin: 1000 }
     ];
 
     let state = {
@@ -494,35 +494,36 @@
       document.getElementById('xpText').textContent = state.villageLevel >= MAX_LEVEL ? 'MAX' : `${state.xp}/100 XP`;
     }
 
-    function getMilestonePassive() {
-      return LEVEL_MILESTONES.reduce((sum, m) => (state.villageLevel >= m.lv ? sum + m.passive : sum), 0);
+    function getMilestonePassivePerMin() {
+      return LEVEL_MILESTONES.reduce((sum, m) => (state.villageLevel >= m.lv ? sum + m.passivePerMin : sum), 0);
     }
 
     function getMultiplier() {
-      const levelBonus = 1 + (state.villageLevel - 1) * 0.05;
-      const buildingBonus = 1 + (state.houseLv + state.barnLv + state.windmillLv) * 0.15;
+      const levelBonus = 1 + (state.villageLevel - 1) * 0.02; // Gentle +2% per level
+      const buildingBonus = 1 + (state.houseLv + state.barnLv + state.windmillLv) * 0.10;
       const coopBonus = state.mode === 'coop' ? 1.25 : 1.0;
       const adMult = Date.now() < state.boostEndsAt ? 2 : 1;
       return +(levelBonus * buildingBonus * coopBonus * adMult).toFixed(2);
     }
 
-    function getPassivePerSec() {
-      const base =
-        state.tomatoes * 2 +
-        state.pumpkins * 8 +
-        state.hens * 18 +
-        state.cows * 55 +
-        state.windmillLv * 40 +
-        getMilestonePassive();
-      return base * getMultiplier();
+    // Slow, balanced coin speed: starts at exactly 1 coin per minute (1/min)
+    function getPassivePerMin() {
+      const basePerMin =
+        state.tomatoes * 1 +
+        state.pumpkins * 3 +
+        state.hens * 7 +
+        state.cows * 20 +
+        state.windmillLv * 15 +
+        getMilestonePassivePerMin();
+      return +(basePerMin * getMultiplier()).toFixed(1);
     }
 
     function saveLocal() {
-      localStorage.setItem('littleFarmWorld199_v2', JSON.stringify(state));
+      localStorage.setItem('littleFarmWorld199_v3', JSON.stringify(state));
     }
 
     function loadLocal() {
-      const s = JSON.parse(localStorage.getItem('littleFarmWorld199_v2') || 'null');
+      const s = JSON.parse(localStorage.getItem('littleFarmWorld199_v3') || 'null');
       if (s && s.mode === 'solo') {
         Object.assign(state, s);
       }
@@ -679,17 +680,17 @@
       } else if (emoteType === 'gift') {
         playBeep([523, 659, 784, 1046], 0.18);
         spawn3DHeartBurst(pos);
-        spawnPopup3D(pos, fromPartner ? '🎁 Partner gifted +$25 & +10 XP!' : '🎁 Gifted +$25 & +10 XP!', '#fde047');
+        spawnPopup3D(pos, fromPartner ? '🎁 Partner gifted +$10 & +10 XP!' : '🎁 Gifted +$10 & +10 XP!', '#fde047');
       }
     }
 
     function sendCoupleEmote(emoteType) {
       if (emoteType === 'gift') {
-        if (state.cash < 25) {
-          spawnPopup3D(p1Rig.root.position, 'Need $25 to send Gift', '#f87171');
+        if (state.cash < 10) {
+          spawnPopup3D(p1Rig.root.position, 'Need $10 to send Gift', '#f87171');
           return;
         }
-        state.cash += 25; // Bonus match gift for the shared couple pool!
+        state.cash += 10;
         addXP(10);
         syncCoopVillageToCloud();
         saveLocal();
@@ -886,14 +887,13 @@
       }
     }
 
-    // 199-Level Milestone 3D Landmarks Group (Fountain Lv.10, Bakery Lv.20, Greenhouse Lv.30, Gazebo Lv.50, Royal Castle Lv.100+)
+    // 199-Level Milestone 3D Landmarks Group
     const landmarksGroup = new THREE.Group();
     scene.add(landmarksGroup);
 
     function rebuildMilestoneLandmarks() {
       while (landmarksGroup.children.length) landmarksGroup.remove(landmarksGroup.children[0]);
 
-      // Lv.10: Village Wishing Fountain (Center Courtyard)
       if (state.villageLevel >= 10) {
         const f = new THREE.Group();
         f.position.set(-0.2, 0.16, 3.8);
@@ -909,7 +909,6 @@
         landmarksGroup.add(f);
       }
 
-      // Lv.20: Couples Artisan Bakery (Front-Left near Road)
       if (state.villageLevel >= 20) {
         const bak = new THREE.Group();
         bak.position.set(-6.8, 0.16, 4.4);
@@ -924,7 +923,6 @@
         landmarksGroup.add(bak);
       }
 
-      // Lv.30: Crystal Glass Greenhouse (Left Side)
       if (state.villageLevel >= 30) {
         const gh = new THREE.Group();
         gh.position.set(-7.6, 0.16, 0.2);
@@ -937,7 +935,6 @@
         landmarksGroup.add(gh);
       }
 
-      // Lv.50: Golden Orchard Gazebo (Right Side)
       if (state.villageLevel >= 50) {
         const gaz = new THREE.Group();
         gaz.position.set(7.6, 0.16, 0.2);
@@ -953,7 +950,6 @@
         landmarksGroup.add(gaz);
       }
 
-      // Lv.100+: Royal Couple Farm Castle Tower (Back-Far-Right)
       if (state.villageLevel >= 100) {
         const castle = new THREE.Group();
         castle.position.set(8.2, 0.16, -6.2);
@@ -1324,7 +1320,7 @@
             state.boostEndsAt = Math.max(Date.now(), state.boostEndsAt) + 60000;
             spawnPopup3D(p1Rig.root.position, '2x VILLAGE RUSH (60s)! 🔥', '#fde047');
           } else {
-            const bonus = Math.max(100, Math.floor(getPassivePerSec() * 35));
+            const bonus = Math.max(25, Math.floor(getPassivePerMin() * 5));
             state.cash += bonus;
             spawnPopup3D(p1Rig.root.position, `+$${formatNum(bonus)}! 💰`, '#4ade80');
           }
@@ -1369,7 +1365,7 @@
         box.innerHTML = `
           <h3 style="margin-top:0;color:#fde047;">🏆 199-Level Village Milestones</h3>
           <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">
-            Current: <b>Lv.${state.villageLevel} / 199</b> (${state.xp}/100 XP) • Multiplier: <b>${getMultiplier()}x</b>
+            Current: <b>Lv.${state.villageLevel} / 199</b> (${state.xp}/100 XP) • Rate: <b>+${getPassivePerMin()}/min</b>
           </div>
           ${rows}
           <div style="margin-top:10px;">
@@ -1446,7 +1442,7 @@
         p1Rig.root.position.y = 0.16;
       }
 
-      // Wave arm animation when Couple Wave Emote is triggered
+      // Wave arm animation
       if (p1Rig.waveTimer > 0) {
         p1Rig.waveTimer -= dt;
         p1Rig.rightArm.rotation.z = Math.PI * 0.75 + Math.sin(p1Rig.waveTimer * 22) * 0.35;
@@ -1553,7 +1549,7 @@
 
       // Harvest Crates
       crateTimer += dt;
-      if (crateTimer > 1.8) {
+      if (crateTimer > 2.4) {
         crateTimer = 0;
         spawnHarvestCrate();
       }
@@ -1572,7 +1568,7 @@
 
       // Sell Harvest at Market Stall
       if (state.basketItems > 0 && Math.hypot(p1Rig.root.position.x - 4.8, p1Rig.root.position.z - 4.2) < 1.7) {
-        const perItem = Math.max(12, Math.floor((12 + getPassivePerSec() * 0.45) * getMultiplier()));
+        const perItem = Math.max(5, Math.floor((5 + getPassivePerMin() * 0.5) * getMultiplier()));
         const payout = state.basketItems * perItem;
         const xpEarned = state.basketItems * 15;
         state.cash += payout;
@@ -1603,7 +1599,7 @@
 
       // Update HUD
       document.getElementById('cashText').textContent = formatNum(state.cash);
-      document.getElementById('rateText').textContent = `+${formatNum(getPassivePerSec())}/s`;
+      document.getElementById('rateText').textContent = `+${getPassivePerMin()}/min`;
       document.getElementById('carryHud').textContent =
         state.basketItems > 0
           ? `🧺 Basket: ${state.basketItems}/${state.maxBasket} → Walk to Market Stall!`
@@ -1634,10 +1630,13 @@
     pads.forEach(refreshPadLabel);
     animate();
 
+    // Slow Passive Coin Tick: 100ms interval = 600 ticks per minute (1 coin/min at start)
     setInterval(() => {
       if (isAdPlaying) return;
-      const cps = getPassivePerSec();
-      if (cps > 0) state.cash += cps / 10;
+      const cpm = getPassivePerMin();
+      if (cpm > 0) {
+        state.cash += cpm / 600;
+      }
     }, 100);
 
     setInterval(() => {
