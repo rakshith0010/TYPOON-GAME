@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Little Farm World — 3D Village & Farm Tycoon</title>
+  <title>Little Farm World — 3D Couples & Solo Village</title>
 
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#f7d08a" />
+  <meta name="theme-color" content="#f5c686" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
@@ -31,95 +31,106 @@
 
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f6cca0; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f5c686; }
     #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-    /* Top-Left Farmer Portrait & Level Badge */
+    /* Top-Left Portrait & Settings Gear (Exact Little Farm World Layout) */
     .top-left-hud {
       position: fixed;
-      top: 14px;
-      left: 14px;
+      top: 12px;
+      left: 12px;
       z-index: 10;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 10px;
     }
-    .farmer-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .portrait-circle {
-      width: 54px;
-      height: 54px;
+    .portrait-wrap {
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: radial-gradient(circle, #7dd3fc, #0284c7);
-      border: 3px solid #4a2c18;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      background: radial-gradient(circle at 35% 30%, #bae6fd, #0284c7);
+      border: 3.5px solid #5c3a21;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
+      font-size: 29px;
       position: relative;
     }
-    .level-bubble {
+    .lv-badge {
       position: absolute;
-      top: -3px;
-      left: -3px;
+      top: -4px;
+      left: -4px;
       background: #fef3c7;
-      color: #5c3a21;
-      border: 2.5px solid #4a2c18;
+      color: #4a2c18;
+      border: 2.5px solid #5c3a21;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 900;
-      padding: 2px 6px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      padding: 1px 6px;
     }
-    .hud-circle-btn {
-      width: 48px;
-      height: 48px;
+    .gear-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+    .gear-circle {
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: linear-gradient(180deg, #94a3b8, #475569);
-      border: 3px solid #1e293b;
-      box-shadow: 0 3px 0 #1e293b, 0 4px 8px rgba(0,0,0,0.3);
+      background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+      border: 2.5px solid #334155;
+      box-shadow: 0 3px 0 #334155;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      cursor: pointer;
+      font-size: 22px;
+    }
+    .blue-ribbon {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border: 1.5px solid #0c4a6e;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-top: -6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
     }
 
-    /* Top Center Mission Signboard */
-    .mission-signboard {
+    /* Top-Center Wooden Mission Signboard with Palm Leaf */
+    .mission-board {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
-      background: #fdf6e2;
+      background: linear-gradient(180deg, #fffbeb, #f6e8ce);
       border: 4px solid #6b4226;
-      border-radius: 20px;
-      padding: 8px 18px;
+      border-radius: 18px;
+      padding: 7px 16px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      box-shadow: 0 5px 0 #4a2c18, 0 8px 16px rgba(0,0,0,0.25);
-      min-width: 250px;
+      gap: 12px;
+      box-shadow: 0 5px 0 #4a2c18, 0 10px 20px rgba(0,0,0,0.25);
+      min-width: 245px;
       pointer-events: none;
     }
-    .mission-signboard::after {
+    .mission-board::after {
       content: '🌿';
       position: absolute;
-      top: -10px;
+      top: -11px;
       right: -8px;
       font-size: 22px;
-      transform: rotate(18deg);
+      transform: rotate(22deg);
     }
-    .mission-icon-box {
-      width: 46px;
-      height: 46px;
+    .m-icon-box {
+      width: 44px;
+      height: 44px;
       background: #fffbeb;
-      border: 2.5px solid #b45309;
+      border: 2px solid #b08968;
       border-radius: 12px;
       display: flex;
       flex-direction: column;
@@ -127,82 +138,64 @@
       justify-content: center;
       position: relative;
     }
-    .mission-icon-box span { font-size: 24px; }
-    .mission-xp-tag {
+    .m-icon-box span { font-size: 23px; }
+    .m-xp-pill {
       position: absolute;
       bottom: -6px;
       background: #fef08a;
       border: 1.5px solid #78350f;
       border-radius: 6px;
-      font-size: 8px;
+      font-size: 8.5px;
       font-weight: 900;
-      padding: 1px 4px;
-      color: #78350f;
+      padding: 0 4px;
+      color: #5c3a21;
     }
-    .mission-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-    .mission-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #4a2c18;
-      margin-bottom: 3px;
-    }
-    .mission-progress-track {
+    .m-text-col { flex: 1; text-align: center; }
+    .m-title { font-size: 13px; font-weight: 900; color: #4a2c18; margin-bottom: 3px; }
+    .m-track {
       width: 100%;
-      height: 12px;
+      height: 11px;
       background: #4a2c18;
       border-radius: 999px;
       overflow: hidden;
       position: relative;
     }
-    .mission-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #fcd34d);
-      transition: width 0.25s;
-    }
-    .mission-progress-text {
+    .m-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fcd34d); transition: width 0.2s; }
+    .m-prog {
       position: absolute;
       inset: 0;
       font-size: 8.5px;
       font-weight: 900;
       color: #fff;
-      text-align: center;
-      line-height: 12px;
+      line-height: 11px;
     }
 
-    /* Top-Right Currencies - Gems & Cash */
+    /* Top-Right Gems, Cash, Missions & Co-op */
     .top-right-hud {
       position: fixed;
-      top: 14px;
-      right: 14px;
+      top: 12px;
+      right: 12px;
       z-index: 10;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 10px;
+      gap: 9px;
     }
-    .currency-bar {
-      display: flex;
-      gap: 8px;
-    }
-    .currency-pill {
-      background: rgba(30, 20, 15, 0.85);
+    .curr-bar { display: flex; gap: 7px; }
+    .curr-pill {
+      background: rgba(55, 35, 25, 0.85);
       border: 2px solid #8d6e63;
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       color: #fff;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+      gap: 5px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.22);
     }
-    .plus-btn {
+    .plus-dot {
       background: #38bdf8;
       color: #0f172a;
       border-radius: 50%;
@@ -212,54 +205,94 @@
       align-items: center;
       justify-content: center;
       font-size: 11px;
+      font-weight: 900;
       cursor: pointer;
     }
-    .icon-square-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #fef08a, #f59e0b);
-      border: 2.5px solid #5c3a21;
-      box-shadow: 0 3px 0 #5c3a21, 0 4px 8px rgba(0,0,0,0.25);
-      display: flex;
-      flex-direction: column;
+    .right-icon-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+    /* Floating Carried Badge on Right Edge (Matches Tomato '4' Circle in Screenshot) */
+    .carried-circle-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #78350f;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      display: none;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      color: #451a03;
-      cursor: pointer;
+      font-size: 22px;
+      position: relative;
+      margin-top: 4px;
     }
-    .icon-square-btn span {
-      font-size: 8px;
+    .carried-count {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      background: #ef4444;
+      color: #fff;
+      border: 1.5px solid #fff;
+      border-radius: 999px;
+      font-size: 10px;
       font-weight: 900;
-      background: #0284c7;
-      color: #fff;
-      padding: 1px 4px;
-      border-radius: 4px;
-      margin-top: -1px;
+      padding: 0 5px;
     }
-    .coop-btn {
-      background: linear-gradient(180deg, #f472b6, #db2777);
-      border-color: #831843;
-      box-shadow: 0 3px 0 #831843, 0 4px 8px rgba(0,0,0,0.25);
-      color: #fff;
-    }
-    .coop-btn span { background: #9d174d; }
 
-    /* Floating Popups */
-    .float-pop {
+    /* Proximity Power-Up Card (Matches Screenshot Backpack/Shoes Gem + Free Ad Card) */
+    .boost-popup {
       position: fixed;
-      pointer-events: none;
-      font-weight: 900;
-      font-size: 18px;
-      text-shadow: 0 2px 5px rgba(0,0,0,0.9);
-      z-index: 50;
-      transform: translate(-50%, -50%);
-      animation: popUp 0.8s ease-out forwards;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: linear-gradient(180deg, #fffbeb, #f5e6c8);
+      border: 4px solid #6b4226;
+      border-radius: 18px;
+      padding: 9px 15px;
+      box-shadow: 0 5px 0 #4a2c18, 0 12px 24px rgba(0,0,0,0.3);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      min-width: 225px;
+      touch-action: auto;
     }
-    @keyframes popUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
-      100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
+    .bp-top { display: flex; align-items: center; gap: 10px; font-weight: 900; color: #4a2c18; font-size: 13.5px; }
+    .bp-btns { display: flex; gap: 8px; width: 100%; }
+    .bp-btn {
+      flex: 1;
+      border: 2px solid #4a2c18;
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-weight: 900;
+      font-size: 12px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #4a2c18;
+      touch-action: auto;
+    }
+    .bp-gem { background: linear-gradient(180deg, #4ade80, #16a34a); }
+    .bp-free { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+
+    /* Bottom Subtle Status Bar */
+    .bottom-hud {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(55, 35, 25, 0.9);
+      border: 2px solid #d97706;
+      border-radius: 999px;
+      padding: 5px 16px;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
     /* Virtual Joystick */
@@ -286,26 +319,20 @@
       transform: translate(-50%, -50%);
     }
 
-    /* Bottom HUD status */
-    .bottom-hud {
+    /* Floating Popups */
+    .float-pop {
       position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      background: rgba(45, 25, 15, 0.9);
-      border: 2px solid #d97706;
-      border-radius: 999px;
-      padding: 6px 18px;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      white-space: nowrap;
       pointer-events: none;
+      font-weight: 900;
+      font-size: 18px;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+      z-index: 50;
+      transform: translate(-50%, -50%);
+      animation: popUp 0.85s ease-out forwards;
+    }
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
     }
 
     /* Modal */
@@ -361,48 +388,79 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Top-Left Farmer Portrait & Level Badge -->
+  <!-- Top-Left Farmer Portrait & Settings Gear -->
   <div class="top-left-hud">
-    <div class="farmer-badge">
-      <div class="portrait-circle">
-        🧔🏽
-        <div class="level-bubble" id="lvBadge">1</div>
-      </div>
+    <div class="portrait-wrap">
+      🧔🏽
+      <div class="lv-badge" id="lvBadge">1</div>
     </div>
-    <button class="hud-circle-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
-    <button class="hud-circle-btn" id="installBtn" style="display:none;" onclick="installPWA()">📲</button>
+    <div class="gear-tile" onclick="toggleSound()">
+      <div class="gear-circle" id="soundIcon">⚙️</div>
+      <div class="blue-ribbon" id="soundLabel">Sound On</div>
+    </div>
+    <div class="gear-tile" id="installTile" style="display:none;" onclick="installPWA()">
+      <div class="gear-circle">📲</div>
+      <div class="blue-ribbon">Install</div>
+    </div>
   </div>
 
-  <!-- Top Center Mission Banner -->
-  <div class="mission-signboard">
-    <div class="mission-icon-box">
+  <!-- Top-Center Wooden Mission Signboard -->
+  <div class="mission-board">
+    <div class="m-icon-box">
       <span id="missionEmoji">🍅</span>
-      <div class="mission-xp-tag" id="missionXpTag">⭐ 100</div>
+      <div class="m-xp-pill" id="missionXpTag">⭐ 100</div>
     </div>
-    <div class="mission-content">
-      <div class="mission-title" id="missionTitle">Harvest 30 Tomatoes</div>
-      <div class="mission-progress-track">
-        <div class="mission-progress-fill" id="missionFill"></div>
-        <div class="mission-progress-text" id="missionProg">0/30</div>
+    <div class="m-text-col">
+      <div class="m-title" id="missionTitle">Drop Tomatoes Into Machine</div>
+      <div class="m-track">
+        <div class="m-fill" id="missionFill"></div>
+        <div class="m-prog" id="missionProg">0/30</div>
       </div>
     </div>
   </div>
 
-  <!-- Top-Right Gem & Cash HUD -->
-  <div class="top-right-hud">
-    <div class="currency-bar">
-      <div class="currency-pill">💎 <span id="gemText">5</span> <span class="plus-btn" onclick="triggerRewardedAd('gems')">+</span></div>
-      <div class="currency-pill">💵 <span id="cashText">364</span> <span class="plus-btn" onclick="triggerRewardedAd('cash')">+</span></div>
+  <!-- Proximity Boost Popup Card -->
+  <div class="boost-popup" id="boostPopup">
+    <div class="bp-top">
+      <span id="bpIcon" style="font-size:26px;">🎒</span>
+      <div>
+        <div id="bpTitle">Stack upto 52 Items</div>
+        <div id="bpTime" style="font-size:11.5px;color:#78350f;">03:00</div>
+      </div>
     </div>
-    <button class="icon-square-btn coop-btn" onclick="openModal('coop')">💑<span>CO-OP</span></button>
-    <button class="icon-square-btn" onclick="openModal('missions')">📋<span>199 LV</span></button>
+    <div class="bp-btns">
+      <button class="bp-btn bp-gem" id="bpGemBtn">💎 5</button>
+      <button class="bp-btn bp-free" id="bpFreeBtn">📺 Free</button>
+    </div>
   </div>
 
-  <!-- Bottom HUD -->
+  <!-- Top-Right Gems, Cash, Missions & Co-op -->
+  <div class="top-right-hud">
+    <div class="curr-bar">
+      <div class="curr-pill">💎 <span id="gemText">5</span> <span class="plus-dot" onclick="triggerRewardedAd('gems')">+</span></div>
+      <div class="curr-pill">💵 <span id="cashText">364</span> <span class="plus-dot" onclick="triggerRewardedAd('cash')">+</span></div>
+    </div>
+    <div class="right-icon-group">
+      <div class="gear-tile" onclick="openModal('missions')">
+        <div class="gear-circle" style="border-radius:14px;background:linear-gradient(180deg,#fef08a,#f59e0b);">📋</div>
+        <div class="blue-ribbon">Missions</div>
+      </div>
+      <div class="gear-tile" onclick="openModal('coop')">
+        <div class="gear-circle" style="border-radius:14px;background:linear-gradient(180deg,#f472b6,#db2777);color:#fff;">💑</div>
+        <div class="blue-ribbon" style="background:#be185d;">Co-op</div>
+      </div>
+      <div class="carried-circle-badge" id="carriedBadge">
+        <span id="carriedIcon">🍅</span>
+        <div class="carried-count" id="carriedNum">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Compact Status -->
   <div class="bottom-hud">
-    <span id="bagHud">🎒 Bag: 0/30</span>
+    <span id="bagHud">🧺 Crate: 0/30</span>
     <span style="color:#4ade80;" id="rateHud">+1/min</span>
-    <span style="color:#fde047;" id="xpHud">XP: 0/100</span>
+    <span style="color:#fde047;" id="xpHud">Lv.1 (0/100 XP)</span>
   </div>
 
   <!-- Touch Joystick -->
@@ -415,7 +473,30 @@
 
   <script>
     // ==========================================
-    // 1. PWA & Supabase Config (Couples Co-op)
+    // 1. Procedural Stylized Canvas Textures
+    // ==========================================
+    function makeGroundTex(baseHex, speckHex, repeat = 24) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = speckHex;
+      for (let i = 0; i < 500; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeat, repeat);
+      return tex;
+    }
+    const sandTex = makeGroundTex('#f5c686', '#e6b16a', 26);
+
+    // ==========================================
+    // 2. PWA & Supabase Config (Couples Co-op)
     // ==========================================
     let deferredPrompt = null;
     if ('serviceWorker' in navigator) {
@@ -424,14 +505,14 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      document.getElementById('installBtn').style.display = 'flex';
+      document.getElementById('installTile').style.display = 'flex';
     });
     async function installPWA() {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       deferredPrompt = null;
-      document.getElementById('installBtn').style.display = 'none';
+      document.getElementById('installTile').style.display = 'none';
     }
 
     const SUPABASE_URL = 'YOUR_SUPABASE_URL';
@@ -446,13 +527,14 @@
     const myId = 'u_' + Math.random().toString(36).substring(2, 8);
 
     // ==========================================
-    // 2. Web Audio Synthesizer
+    // 3. Sound Effects & Floating Popups
     // ==========================================
     let audioCtx = null;
     let soundOn = true;
     function toggleSound() {
       soundOn = !soundOn;
-      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+      document.getElementById('soundIcon').textContent = soundOn ? '⚙️' : '🔇';
+      document.getElementById('soundLabel').textContent = soundOn ? 'Sound On' : 'Muted';
     }
     function playTone(freqs, dur = 0.1) {
       if (!soundOn) return;
@@ -488,7 +570,7 @@
     }
 
     // ==========================================
-    // 3. Game State (199 Levels, 100 XP/Level, 1 Coin/Min Base Speed)
+    // 4. Game State (199 Levels, 100 XP/Level, 1 Coin/Min Base Rate)
     // ==========================================
     const MAX_LEVEL = 199;
     const XP_PER_LEVEL = 100;
@@ -504,28 +586,29 @@
       ketchupCarried: 0,
       ketchupHopperCount: 0,
       ketchupBottlesReady: 0,
-      landExpanded: false,
       houseLv: 0,
-      maxBag: 30,
+      coopUnlocked: false,
+      landExpanded: false,
+      speedBoostEnds: 0,
+      bagBoostEnds: 0,
       missionStep: 0,
       missionCount: 0
     };
     let isAdPlaying = false;
 
     const MISSIONS = [
+      { id: 'dropTomatoes', emoji: '🍅', title: 'Drop Tomatoes Into Machine', target: 30, xp: 100 },
+      { id: 'serveCustomers', emoji: '💵', title: 'Serve 6 Village Customers', target: 6, xp: 100 },
       { id: 'harvest', emoji: '🍅', title: 'Harvest 30 Tomatoes', target: 30, xp: 100 },
-      { id: 'dropTomatoes', emoji: '🍾', title: 'Drop Tomatoes Into Machine', target: 20, xp: 100 },
-      { id: 'sell', emoji: '💵', title: 'Sell Goods at Market', target: 25, xp: 100 },
-      { id: 'expand', emoji: '🌾', title: 'Expand Ranch Land', target: 1, xp: 100 }
+      { id: 'developFarm', emoji: '🏡', title: 'Upgrade Farmhouse or Ranch', target: 1, xp: 100 }
     ];
 
-    function getTotalCarried() {
-      return state.tomatoesCarried + state.ketchupCarried;
-    }
+    function getMaxBag() { return Date.now() < state.bagBoostEnds ? 52 : 24; }
+    function getTotalCarried() { return state.tomatoesCarried + state.ketchupCarried; }
+    function getMoveSpeed() { return Date.now() < state.speedBoostEnds ? 9.8 : 6.6; }
 
-    // Slow passive rate starting at exactly 1 coin per minute (1/min)
     function getPassivePerMin() {
-      const base = 1 + state.houseLv * 2 + (state.landExpanded ? 3 : 0);
+      const base = 1 + state.houseLv * 2 + (state.coopUnlocked ? 3 : 0) + (state.landExpanded ? 4 : 0);
       const mult = 1 + (state.level - 1) * 0.02 + (state.mode === 'coop' ? 0.25 : 0);
       return +(base * mult).toFixed(1);
     }
@@ -574,16 +657,14 @@
       document.getElementById('lvBadge').textContent = state.level;
     }
 
-    function saveGame() {
-      localStorage.setItem('lfw_full_v1', JSON.stringify(state));
-    }
+    function saveGame() { localStorage.setItem('lfw_exact_v2', JSON.stringify(state)); }
     function loadGame() {
-      const s = JSON.parse(localStorage.getItem('lfw_full_v1') || 'null');
+      const s = JSON.parse(localStorage.getItem('lfw_exact_v2') || 'null');
       if (s && s.mode === 'solo') Object.assign(state, s);
     }
 
     // ==========================================
-    // 4. Three.js Scene Setup (Warm Peach-Sand Isometric World)
+    // 5. Three.js Exact Little Farm World Environment
     // ==========================================
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -593,60 +674,144 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf6cca0);
+    scene.background = new THREE.Color(0xf5c686);
 
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 140);
 
-    // Warm Golden-Peach Sunlight
-    scene.add(new THREE.HemisphereLight(0xfff5e6, 0x9a6b43, 0.84));
-    const dirLight = new THREE.DirectionalLight(0xfff7e6, 0.92);
-    dirLight.position.set(15, 30, 15);
+    scene.add(new THREE.HemisphereLight(0xfffbeb, 0xc2854c, 0.86));
+    const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.9);
+    dirLight.position.set(16, 30, 16);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 1024;
     dirLight.shadow.mapSize.height = 1024;
     scene.add(dirLight);
 
-    // Vast Sand Meadow Plane
+    // Textured Warm Peach-Sand Ground
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(140, 140),
-      new THREE.MeshStandardMaterial({ color: 0xf6cca0, roughness: 0.9 })
+      new THREE.PlaneGeometry(150, 150),
+      new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.92 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Cream Sand Cobblestone Pavers
-    const pathMat = new THREE.MeshStandardMaterial({ color: 0xfde8c0, roughness: 0.8 });
-    function addPathSegment(x, z, w, d) {
-      const seg = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), pathMat);
-      seg.position.set(x, 0.025, z);
-      seg.receiveShadow = true;
-      scene.add(seg);
-    }
-    addPathSegment(1.2, 0, 1.8, 13);
-    addPathSegment(-1.8, 5.5, 9.0, 1.8);
-    addPathSegment(-1.8, -5.5, 9.0, 1.8);
-    addPathSegment(2.6, 5.5, 1.8, 7.0);
+    // Raised Sand Embankment on Right (Under Angled Ranch Fence — Exact Screenshot Match)
+    const rightDune = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.5, 9.5, 0.45, 24),
+      new THREE.MeshStandardMaterial({ map: sandTex, color: 0xeab676, roughness: 0.92 })
+    );
+    rightDune.scale.set(0.85, 1, 1.45);
+    rightDune.position.set(9.4, 0.2, -2.0);
+    rightDune.receiveShadow = true;
+    scene.add(rightDune);
 
-    // Furrowed Reddish-Peach Soil Plot
+    // Scattered Sand Pebbles & Tropical Leaf Clusters
+    const pebbleMat = new THREE.MeshStandardMaterial({ color: 0xe0a960, roughness: 0.9 });
+    [[3.6, -2.2, 0.45], [4.2, -1.2, 0.3], [3.5, 3.6, 0.4], [-1.2, 5.2, 0.38], [3.2, 9.8, 0.45]].forEach(([px, pz, pr]) => {
+      const peb = new THREE.Mesh(new THREE.CylinderGeometry(pr, pr * 1.1, 0.04, 14), pebbleMat);
+      peb.position.set(px, 0.02, pz);
+      scene.add(peb);
+    });
+
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x65a30d });
+    function addLeafCluster(bx, bz) {
+      const bg = new THREE.Group();
+      for (let i = 0; i < 5; i++) {
+        const blade = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), leafMat);
+        blade.scale.set(0.45, 0.16, 1.55);
+        blade.rotation.y = (i * Math.PI * 2) / 5;
+        blade.rotation.x = 0.25;
+        blade.position.y = 0.16;
+        bg.add(blade);
+      }
+      bg.position.set(bx, 0, bz);
+      scene.add(bg);
+    }
+    [[-6.8, -5.2], [4.4, -4.6], [2.4, 7.6], [4.6, 3.2], [-6.6, 5.2]].forEach(([x, z]) => addLeafCluster(x, z));
+
+    // Staggered Irregular Cream Cobblestone Pavers (Matching Screenshots)
+    const paverMat = new THREE.MeshStandardMaterial({ color: 0xfdebc8, roughness: 0.82 });
+    function addPaverRow(x1, z1, x2, z2) {
+      const steps = Math.max(Math.abs(x2 - x1), Math.abs(z2 - z1)) / 0.95;
+      for (let i = 0; i <= steps; i++) {
+        const t = steps === 0 ? 0 : i / steps;
+        const cx = THREE.MathUtils.lerp(x1, x2, t);
+        const cz = THREE.MathUtils.lerp(z1, z2, t);
+        [-0.52, 0.52].forEach((offset, idx) => {
+          const tile = new THREE.Mesh(
+            new THREE.BoxGeometry(0.86 + (idx % 2) * 0.15, 0.07, 0.86),
+            paverMat
+          );
+          const isHoriz = Math.abs(x2 - x1) > Math.abs(z2 - z1);
+          tile.position.set(
+            isHoriz ? cx + idx * 0.35 : cx + offset,
+            0.035,
+            isHoriz ? cz + offset : cz + idx * 0.35
+          );
+          tile.receiveShadow = true;
+          scene.add(tile);
+        });
+      }
+    }
+    addPaverRow(1.8, -6.2, 1.8, 3.8);   // Vertical stone path right of tomato field
+    addPaverRow(-7.2, 3.8, 2.2, 3.8);   // Horizontal path below tomato field to bridge
+    addPaverRow(-7.2, -5.8, 2.2, -5.8); // Upper horizontal path to Ketchup Machine
+    addPaverRow(0.4, 6.2, 0.4, 13.5);   // Customer walkway below Sell Rug
+
+    // Left Sunken Water Canal & Wooden Bridge (Screenshot 1 Left Edge)
+    const canalBank = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.34, 8.6), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+    canalBank.position.set(-8.6, 0.15, -1.2);
+    scene.add(canalBank);
+
+    const canalWater = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.36, 7.8), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.2 }));
+    canalWater.position.set(-8.6, 0.16, -1.2);
+    scene.add(canalWater);
+
+    const woodenBridge = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.36, 2.2), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+    woodenBridge.position.set(-8.6, 0.18, 3.8);
+    woodenBridge.castShadow = true;
+    scene.add(woodenBridge);
+
+    // Teal-Green Harvester Tractor on Left
+    const tractor = new THREE.Group();
+    tractor.position.set(-6.4, 0.08, 2.4);
+    tractor.rotation.y = 0.4;
+    const tBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 1.3), new THREE.MeshStandardMaterial({ color: 0x0d9488 }));
+    tBody.position.y = 0.5;
+    tBody.castShadow = true;
+    tractor.add(tBody);
+
+    const bucket = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.2, 0.5), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+    bucket.position.set(0, 0.22, 0.8);
+    tractor.add(bucket);
+
+    [[-0.5, 0.4], [0.5, 0.4], [-0.5, -0.4], [0.5, -0.4]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      w.rotation.z = Math.PI / 2;
+      w.position.set(wx, 0.3, wz);
+      tractor.add(w);
+    });
+    scene.add(tractor);
+
+    // Furrowed Reddish-Peach 7-Ridge Tomato Soil Plot
     const furrowGroup = new THREE.Group();
-    furrowGroup.position.set(-2.2, 0.06, 0);
+    furrowGroup.position.set(-2.4, 0.06, -1.0);
     scene.add(furrowGroup);
 
     const plotBase = new THREE.Mesh(
-      new THREE.BoxGeometry(5.2, 0.14, 8.5),
-      new THREE.MeshStandardMaterial({ color: 0xe89980, roughness: 0.95 })
+      new THREE.BoxGeometry(5.6, 0.16, 6.4),
+      new THREE.MeshStandardMaterial({ color: 0xe3967d, roughness: 0.95 })
     );
     plotBase.receiveShadow = true;
     furrowGroup.add(plotBase);
 
     for (let f = -3; f <= 3; f++) {
       const ridge = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.28, 8.2, 10),
-        new THREE.MeshStandardMaterial({ color: 0xd8836b, roughness: 0.95 })
+        new THREE.CylinderGeometry(0.28, 0.33, 6.2, 10),
+        new THREE.MeshStandardMaterial({ color: 0xd48068, roughness: 0.95 })
       );
       ridge.rotation.x = Math.PI / 2;
-      ridge.position.set(f * 0.72, 0.1, 0);
+      ridge.position.set(f * 0.76, 0.11, 0);
       ridge.receiveShadow = true;
       furrowGroup.add(ridge);
     }
@@ -656,17 +821,17 @@
     const sproutMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
     const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
 
-    for (let r = 0; r < 6; r++) {
-      for (let c = 0; c < 5; c++) {
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 6; c++) {
         const plant = new THREE.Group();
-        plant.position.set(-1.4 + c * 0.7, 0.15, -3.2 + r * 1.3);
+        plant.position.set(-1.9 + c * 0.76, 0.18, -2.2 + r * 1.1);
 
-        const stem = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.36, 6), sproutMat);
+        const stem = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.36, 6), sproutMat);
         stem.position.y = 0.16;
         plant.add(stem);
 
         const tomato = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), redMat);
-        tomato.position.set(0.06, 0.26, 0.06);
+        tomato.position.set(0.06, 0.25, 0.06);
         plant.add(tomato);
 
         furrowGroup.add(plant);
@@ -674,29 +839,92 @@
       }
     }
 
-    // Harvester Tractor on Left
-    const tractor = new THREE.Group();
-    tractor.position.set(-6.5, 0.08, 2.5);
-    const tBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 1.4), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
-    tBody.position.y = 0.5;
-    tBody.castShadow = true;
-    tractor.add(tBody);
+    // Blue Tomato Signpost at Bottom-Right Corner of Soil Plot
+    function makeTomatoSign(x, z, emoji) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.1, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      post.position.y = 0.55;
+      g.add(post);
 
-    const bucket = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.5), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-    bucket.position.set(0, 0.25, -0.85);
-    tractor.add(bucket);
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 108, 108);
+      ctx.font = '68px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(emoji, 64, 68);
 
-    [[-0.6, 0.45], [0.6, 0.45], [-0.6, -0.45], [0.6, -0.45]].forEach(([wx, wz]) => {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.18, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      w.rotation.z = Math.PI / 2;
-      w.position.set(wx, 0.28, wz);
-      tractor.add(w);
-    });
-    scene.add(tractor);
+      const board = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.12), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
+      board.position.y = 1.15;
+      board.rotation.x = -0.25;
+      g.add(board);
+      scene.add(g);
+    }
+    makeTomatoSign(0.6, 2.4, '🍅');
 
-    // Ketchup Machine (Drop Zone at Top)
+    // Stepped Cream Adobe Courtyard Walls Framing the Sell Zone (Screenshot 2)
+    const adobeMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 });
+    const adobeCapMat = new THREE.MeshStandardMaterial({ color: 0xfde68a });
+    function addCourtyardWall(x, z, w, d) {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 1.1, d), adobeMat);
+      wall.position.set(x, 0.55, z);
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      scene.add(wall);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.15, d + 0.12), adobeCapMat);
+      cap.position.set(x, 1.15, z);
+      scene.add(cap);
+    }
+    addCourtyardWall(-4.2, 5.2, 5.8, 0.65);
+    addCourtyardWall(3.2, 5.2, 2.2, 0.65);
+    addCourtyardWall(4.2, 8.2, 0.65, 6.2);
+
+    // Blue-and-White Striped SELL Rug + 3D "Sell" Sign + Cash Tray (Exact Screenshot 2!)
+    const sellZoneGroup = new THREE.Group();
+    sellZoneGroup.position.set(0.4, 0.05, 6.2);
+    scene.add(sellZoneGroup);
+
+    for (let s = -2; s <= 2; s++) {
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(0.44, 0.04, 1.6),
+        new THREE.MeshBasicMaterial({ color: s % 2 === 0 ? 0x2563eb : 0xffffff })
+      );
+      stripe.position.set(s * 0.44, 0.02, 0);
+      sellZoneGroup.add(stripe);
+    }
+
+    // "Sell" Label Floating Just Behind the Striped Rug
+    const sellCanvas = document.createElement('canvas');
+    sellCanvas.width = 256;
+    sellCanvas.height = 96;
+    const sCtx = sellCanvas.getContext('2d');
+    sCtx.font = '900 68px system-ui';
+    sCtx.textAlign = 'center';
+    sCtx.lineWidth = 10;
+    sCtx.strokeStyle = '#1e293b';
+    sCtx.strokeText('Sell', 128, 70);
+    sCtx.fillStyle = '#ffffff';
+    sCtx.fillText('Sell', 128, 70);
+    const sellSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(sellCanvas), transparent: true }));
+    sellSprite.scale.set(1.8, 0.68, 1);
+    sellSprite.position.set(0, 0.95, -0.75);
+    sellZoneGroup.add(sellSprite);
+
+    // Wooden Cash-Collection Box Right of Sell Rug (Screenshot 2)
+    const cashTray = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.75), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+    cashTray.position.set(2.3, 0.12, 6.0);
+    scene.add(cashTray);
+
+    // Ketchup Machine (Top)
     const machine = new THREE.Group();
-    machine.position.set(-1.8, 0.06, -7.5);
+    machine.position.set(-1.8, 0.06, -7.8);
     const mBase = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 1.2), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
     mBase.position.y = 0.65;
     mBase.castShadow = true;
@@ -705,50 +933,225 @@
     const hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.35, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
     hopper.position.set(-0.4, 1.5, 0);
     machine.add(hopper);
-
-    const outCrate = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
-    outCrate.position.set(1.4, 0.3, 0);
-    machine.add(outCrate);
     scene.add(machine);
 
-    // Interactive Ground Zones (Drop Tomatoes, Take Ketchup, Sell Market, Expand Fence)
-    function makeZonePad(x, z, colorHex) {
-      const pad = new THREE.Mesh(
-        new THREE.BoxGeometry(1.6, 0.06, 1.6),
-        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.78 })
-      );
-      pad.position.set(x, 0.04, z);
-      scene.add(pad);
-      return pad;
-    }
-    const dropPad = makeZonePad(-2.4, -5.8, 0x0284c7);
-    const takePad = makeZonePad(-0.4, -5.8, 0x22c55e);
-    const sellPad = makeZonePad(2.6, 7.6, 0x2563eb);
-    const expandPad = makeZonePad(4.4, 1.5, 0xf59e0b);
+    // Floating 3D Power-Up Pickups (Red Shoes & Brown Backpack — Screenshot 1)
+    const speedPickup = new THREE.Group();
+    speedPickup.position.set(0.2, 0.75, -7.2);
+    [-0.18, 0.18].forEach(sx => {
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.2, 0.48), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+      shoe.position.set(sx, 0, 0);
+      speedPickup.add(shoe);
+    });
+    scene.add(speedPickup);
 
-    // Rustic Post-and-Rail Ranch Fence on Right
+    const bagPickup = new THREE.Group();
+    bagPickup.position.set(2.2, 0.75, -4.6);
+    const bagMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.42), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+    bagPickup.add(bagMesh);
+    const bagRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.76, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+    bagRing.rotation.x = -Math.PI / 2;
+    bagRing.position.y = -0.66;
+    bagPickup.add(bagRing);
+    scene.add(bagPickup);
+
+    // Evolving 3D Farmhouse & Chicken Coop (Develop Your Farm!)
+    const farmhouseGroup = new THREE.Group();
+    farmhouseGroup.position.set(-6.8, 0.06, -5.8);
+    scene.add(farmhouseGroup);
+
+    function rebuildFarmhouse() {
+      while (farmhouseGroup.children.length) farmhouseGroup.remove(farmhouseGroup.children[0]);
+      const lv = state.houseLv;
+      const w = 2.3 + lv * 0.35;
+      const h = 1.5 + lv * 0.45;
+      const d = 2.0 + lv * 0.3;
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: lv === 0 ? 0xb45309 : 0xfef3c7 }));
+      walls.position.y = h / 2;
+      walls.castShadow = true;
+      farmhouseGroup.add(walls);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.8, 1.2, 4), new THREE.MeshStandardMaterial({ color: lv === 0 ? 0x57534e : 0xdc2626 }));
+      roof.position.y = h + 0.55;
+      roof.rotation.y = Math.PI / 4;
+      farmhouseGroup.add(roof);
+    }
+
+    // Angled Rustic Post-and-Rail Ranch Fence on Right
     const fence = new THREE.Group();
-    fence.position.set(5.2, 0, -3.5);
+    fence.position.set(5.0, 0, -2.5);
+    fence.rotation.y = 0.22;
     scene.add(fence);
 
     function rebuildFence() {
       while (fence.children.length) fence.remove(fence.children[0]);
-      fence.position.x = state.landExpanded ? 9.5 : 5.2;
-      for (let z = -5; z <= 10; z += 2.5) {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.3, 8), new THREE.MeshStandardMaterial({ color: 0x854d0e }));
-        post.position.set(0, 0.65, z);
+      fence.position.x = state.landExpanded ? 8.8 : 5.0;
+      for (let z = -6; z <= 11; z += 2.2) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 1.35, 8), new THREE.MeshStandardMaterial({ color: 0x854d0e }));
+        post.position.set(0, 0.68, z);
         post.castShadow = true;
         fence.add(post);
       }
-      [0.45, 0.95].forEach(ry => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 15.5), new THREE.MeshStandardMaterial({ color: 0x713f12 }));
+      [0.48, 0.98].forEach(ry => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 17.5), new THREE.MeshStandardMaterial({ color: 0x713f12 }));
         rail.position.set(0, ry, 2.5);
         fence.add(rail);
       });
     }
 
+    // Interactive Upgrade Pads
+    function makePadLabel(title, sub, border = '#16a34a') {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 112;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fdf6e2';
+      ctx.beginPath();
+      ctx.roundRect(10, 10, 236, 92, 18);
+      ctx.fill();
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = border;
+      ctx.stroke();
+
+      ctx.fillStyle = '#4a2c18';
+      ctx.font = 'bold 23px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 128, 48);
+
+      ctx.fillStyle = '#15803d';
+      ctx.font = 'bold 24px system-ui';
+      ctx.fillText(sub, 128, 84);
+
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(2.05, 0.9, 1);
+      return sp;
+    }
+
+    const pads = [];
+    function addPad(id, x, z, getTitle, getSub, colorHex, onComplete) {
+      const g = new THREE.Group();
+      g.position.set(x, 0.05, z);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 1.6), new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.78 }));
+      g.add(base);
+      const fill = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.09, 1.4), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      fill.scale.set(0.01, 1, 0.01);
+      g.add(fill);
+      const label = makePadLabel(getTitle(), getSub());
+      label.position.set(0, 1.28, 0);
+      g.add(label);
+      scene.add(g);
+      const pad = { id, group: g, fill, label, getTitle, getSub, onComplete, prog: 0, colorHex };
+      pads.push(pad);
+      return pad;
+    }
+    function refreshPad(pad) {
+      pad.group.remove(pad.label);
+      pad.label = makePadLabel(pad.getTitle(), pad.getSub(), pad.colorHex === 0xec4899 ? '#db2777' : '#16a34a');
+      pad.label.position.set(0, 1.28, 0);
+      pad.group.add(pad.label);
+    }
+
+    const dropPad = addPad('drop', -2.4, -6.2, () => '🍅 Drop Tomatoes', () => `Hopper: ${state.ketchupHopperCount}`, 0x0284c7, () => {});
+    const takePad = addPad('take', -0.4, -6.2, () => '🍾 Take Ketchup', () => `Ready: ${state.ketchupBottlesReady}`, 0x22c55e, () => {});
+
+    addPad('house', -6.8, -3.4, () => `🏡 House Lv.${state.houseLv}`, () => `$${200 * (state.houseLv + 1)}`, 0xec4899, () => {
+      const cost = 200 * (state.houseLv + 1);
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      state.houseLv++;
+      rebuildFarmhouse();
+      advanceMission('developFarm', 1);
+      addXP(40);
+      playTone([440, 554, 659, 880]);
+      spawnFloat(farmhouseGroup.position, `🏡 House Lv.${state.houseLv}!`, '#f472b6');
+    });
+
+    const expandPad = addPad('expand', 4.0, 0.5, () => '🌾 Expand Ranch', () => '$300', 0xf59e0b, () => {
+      if (state.landExpanded || state.cash < 300) return;
+      state.cash -= 300;
+      state.landExpanded = true;
+      expandPad.group.visible = false;
+      rebuildFence();
+      advanceMission('developFarm', 1);
+      addXP(50);
+      playTone([440, 554, 659, 880]);
+      spawnFloat(p1Rig.root.position, '🌾 Ranch Land Expanded!', '#fde047');
+    });
+
     // ==========================================
-    // 5. Stylized Farmer Character + Stacked Back Crate
+    // 6. Two-Lane Customer Queue at Striped Sell Rug (Exact Screenshot 2!)
+    //    Left Lane = Ketchup Orders (🍾 3) | Right Lane = Tomato Orders (🍅 4)
+    // ==========================================
+    const leftQueue = [];  // Orders Ketchup Bottles
+    const rightQueue = []; // Orders Fresh Tomatoes
+
+    function makeOrderBubble(emoji, count) {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 84;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fdf6e2';
+      ctx.beginPath();
+      ctx.roundRect(8, 8, 144, 68, 18);
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#6b4226';
+      ctx.stroke();
+
+      ctx.fillStyle = '#4a2c18';
+      ctx.font = '900 32px system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${emoji} ${count}`, 80, 44);
+
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(1.3, 0.68, 1);
+      sp.position.set(0, 1.85, 0);
+      return sp;
+    }
+
+    function spawnLaneCustomer(lane) {
+      const list = lane === 'ketchup' ? leftQueue : rightQueue;
+      if (list.length >= 3) return;
+
+      const g = new THREE.Group();
+      const isKetchup = lane === 'ketchup';
+      const shirtColor = isKetchup ? 0x0284c7 : 0xec4899;
+      const hairColor = isKetchup ? 0xea580c : 0x1c1917;
+
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.88, 12), new THREE.MeshStandardMaterial({ color: shirtColor }));
+      body.position.y = 0.44;
+      body.castShadow = true;
+      g.add(body);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: isKetchup ? 0xfdba74 : 0x8d5524 }));
+      head.position.y = 1.08;
+      head.castShadow = true;
+      g.add(head);
+
+      if (!isKetchup && list.length === 0) {
+        // Wide-brim straw sunhat customer from Screenshot 2!
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.07, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        hat.position.y = 1.28;
+        g.add(hat);
+      } else {
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: hairColor }));
+        hair.position.y = 1.12;
+        g.add(hair);
+      }
+
+      const qty = isKetchup ? 2 : 4;
+      const bubble = makeOrderBubble(isKetchup ? '🍾' : '🍅', qty);
+      g.add(bubble);
+
+      const laneX = isKetchup ? -0.35 : 1.15;
+      g.position.set(laneX, 0.05, 14.5);
+      scene.add(g);
+
+      list.push({ mesh: g, bubble, lane, qty, leaving: false, walkPhase: 0 });
+    }
+
+    // ==========================================
+    // 7. White-Capped, White-Bearded Farmer + Stacked Wooden Crate
     // ==========================================
     function createFarmer(isPartner = false) {
       const root = new THREE.Group();
@@ -786,6 +1189,13 @@
       head.castShadow = true;
       root.add(head);
 
+      if (!isPartner) {
+        const beard = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 12), shirtMat);
+        beard.scale.set(1.05, 0.82, 0.9);
+        beard.position.set(0, 1.14, 0.11);
+        root.add(beard);
+      }
+
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.1, 14), capMat);
       cap.position.set(0, 1.44, 0.04);
       root.add(cap);
@@ -802,27 +1212,20 @@
     }
 
     const p1Rig = createFarmer(false);
-    p1Rig.root.position.set(1.2, 0.05, 1.5);
+    p1Rig.root.position.set(0.4, 0.05, 5.4);
     scene.add(p1Rig.root);
 
-    // Wooden Crate + Individual Stacked Items on Farmer's Back
     const backCrate = new THREE.Group();
     backCrate.position.set(0, 0.78, -0.34);
     backCrate.visible = false;
     p1Rig.root.add(backCrate);
 
-    const crateBox = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.24, 0.34),
-      new THREE.MeshStandardMaterial({ color: 0x78350f })
-    );
+    const crateBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.34), new THREE.MeshStandardMaterial({ color: 0x78350f }));
     backCrate.add(crateBox);
 
     const stackedMeshes = [];
     for (let i = 0; i < 24; i++) {
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(0.08, 8, 8),
-        new THREE.MeshStandardMaterial({ color: 0xef4444 })
-      );
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
       m.position.set(((i % 3) - 1) * 0.13, 0.14 + Math.floor(i / 3) * 0.12, 0);
       m.visible = false;
       backCrate.add(m);
@@ -830,13 +1233,13 @@
     }
 
     const p2Rig = createFarmer(true);
-    p2Rig.root.position.set(2.2, 0.05, 1.5);
+    p2Rig.root.position.set(1.8, 0.05, 5.4);
     p2Rig.root.visible = false;
     scene.add(p2Rig.root);
-    let p2Target = new THREE.Vector3(2.2, 0.05, 1.5);
+    let p2Target = new THREE.Vector3(1.8, 0.05, 5.4);
 
     // ==========================================
-    // 6. Controls, AdSense H5 & Online Couples Co-op
+    // 8. Controls, Boost Popup, AdSense H5 & Online Couples Co-op
     // ==========================================
     const input = { x: 0, z: 0 };
     const keys = {};
@@ -874,6 +1277,15 @@
       input.z = 0;
     });
 
+    function buyBoostGems(type, cost) {
+      if (state.gems < cost) return;
+      state.gems -= cost;
+      if (type === 'speed') state.speedBoostEnds = Date.now() + 120000;
+      else state.bagBoostEnds = Date.now() + 180000;
+      playTone([523, 659, 784, 1046]);
+      saveGame();
+    }
+
     function triggerRewardedAd(type) {
       if (isAdPlaying || typeof adBreak !== 'function') return;
       adBreak({
@@ -886,13 +1298,10 @@
         adViewed: () => {
           isAdPlaying = false;
           playTone([523, 659, 784, 1046]);
-          if (type === 'gems') {
-            state.gems += 5;
-            spawnFloat(p1Rig.root.position, '+5 Gems 💎!', '#38bdf8');
-          } else {
-            state.cash += 250;
-            spawnFloat(p1Rig.root.position, '+$250 Cash 💵!', '#4ade80');
-          }
+          if (type === 'speed') state.speedBoostEnds = Date.now() + 120000;
+          else if (type === 'bag') state.bagBoostEnds = Date.now() + 180000;
+          else if (type === 'gems') state.gems += 5;
+          else state.cash += 250;
           saveGame();
         }
       });
@@ -916,7 +1325,7 @@
           <p style="font-size:13px;line-height:1.6;">
             Progress: <b>${state.xp} / 100 XP</b> per level<br>
             Passive Income: <b>+${getPassivePerMin()} coins/min</b><br>
-            Hopper Tomatoes: <b>${state.ketchupHopperCount}</b> • Ketchup Ready: <b>${state.ketchupBottlesReady}</b>
+            Farmhouse: <b>Lv.${state.houseLv}</b>
           </p>
           <a href="./privacy.html" style="color:#6b4226;font-size:12px;">Privacy Policy &amp; Game Rules</a>
           <button class="modal-btn" style="background:#f59e0b;color:#451a03;" onclick="closeModal()">Back to Farm</button>
@@ -948,15 +1357,20 @@
     }
 
     // ==========================================
-    // 7. Main 60 FPS Animation & Gameplay Loop
+    // 9. Main 60 FPS Animation & Two-Lane Customer Loop
     // ==========================================
     const clock = new THREE.Clock();
     let walkPhase = 0;
     let machineTimer = 0;
+    let customerSpawnTimer = 0;
+    let serveCooldown = 0;
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.1);
+
+      bagPickup.rotation.y += dt * 1.8;
+      speedPickup.rotation.y += dt * 1.8;
 
       let mx = input.x;
       let mz = input.z;
@@ -966,12 +1380,14 @@
       if (keys['s'] || keys['arrowdown']) mz += 1;
 
       const len = Math.hypot(mx, mz);
-      const maxX = state.landExpanded ? 8.8 : 4.6;
+      const maxX = state.landExpanded ? 8.2 : 4.4;
+      const spd = getMoveSpeed();
+
       if (len > 0.05 && !isAdPlaying) {
         const nx = mx / Math.max(1, len);
         const nz = mz / Math.max(1, len);
-        p1Rig.root.position.x = THREE.MathUtils.clamp(p1Rig.root.position.x + nx * 6.8 * dt, -5.8, maxX);
-        p1Rig.root.position.z = THREE.MathUtils.clamp(p1Rig.root.position.z + nz * 6.8 * dt, -6.5, 8.8);
+        p1Rig.root.position.x = THREE.MathUtils.clamp(p1Rig.root.position.x + nx * spd * dt, -7.8, maxX);
+        p1Rig.root.position.z = THREE.MathUtils.clamp(p1Rig.root.position.z + nz * spd * dt, -7.2, 8.8);
         p1Rig.root.rotation.y = Math.atan2(nx, nz);
 
         walkPhase += dt * 14;
@@ -997,22 +1413,46 @@
       }
       if (p2Rig.root.visible) p2Rig.root.position.lerp(p2Target, 0.2);
 
-      // Isometric Camera Follow
       camera.position.lerp(
-        new THREE.Vector3(p1Rig.root.position.x, 12.0, p1Rig.root.position.z + 12.2),
+        new THREE.Vector3(p1Rig.root.position.x, 12.2, p1Rig.root.position.z + 12.5),
         0.1
       );
       camera.lookAt(p1Rig.root.position.x, 0.5, p1Rig.root.position.z - 0.8);
+
+      // Proximity Boost Card for Floating Backpack & Shoes
+      const boostPopup = document.getElementById('boostPopup');
+      const nearBag = Math.hypot(p1Rig.root.position.x - bagPickup.position.x, p1Rig.root.position.z - bagPickup.position.z) < 1.3;
+      const nearSpeed = Math.hypot(p1Rig.root.position.x - speedPickup.position.x, p1Rig.root.position.z - speedPickup.position.z) < 1.3;
+      if (nearBag || nearSpeed) {
+        boostPopup.style.display = 'flex';
+        if (nearBag) {
+          document.getElementById('bpIcon').textContent = '🎒';
+          document.getElementById('bpTitle').textContent = 'Stack upto 52 Items';
+          document.getElementById('bpTime').textContent = '03:00';
+          document.getElementById('bpGemBtn').textContent = '💎 5';
+          document.getElementById('bpGemBtn').onclick = () => buyBoostGems('bag', 5);
+          document.getElementById('bpFreeBtn').onclick = () => triggerRewardedAd('bag');
+        } else {
+          document.getElementById('bpIcon').textContent = '👟';
+          document.getElementById('bpTitle').textContent = '1.5x Move Speed';
+          document.getElementById('bpTime').textContent = '02:00';
+          document.getElementById('bpGemBtn').textContent = '💎 2';
+          document.getElementById('bpGemBtn').onclick = () => buyBoostGems('speed', 2);
+          document.getElementById('bpFreeBtn').onclick = () => triggerRewardedAd('speed');
+        }
+      } else {
+        boostPopup.style.display = 'none';
+      }
 
       // Harvest Tomatoes on Furrow Plot
       cropNodes.forEach(c => {
         const wx = furrowGroup.position.x + c.group.position.x;
         const wz = furrowGroup.position.z + c.group.position.z;
         if (!c.ripe) {
-          c.growth += 0.25 * dt;
+          c.growth += 0.28 * dt;
           c.tomato.scale.setScalar(Math.min(1, c.growth));
           if (c.growth >= 1) c.ripe = true;
-        } else if (getTotalCarried() < state.maxBag && Math.hypot(p1Rig.root.position.x - wx, p1Rig.root.position.z - wz) < 0.95) {
+        } else if (getTotalCarried() < getMaxBag() && Math.hypot(p1Rig.root.position.x - wx, p1Rig.root.position.z - wz) < 0.95) {
           c.ripe = false;
           c.growth = 0.1;
           c.tomato.scale.setScalar(0.1);
@@ -1022,7 +1462,7 @@
         }
       });
 
-      // Update Stacked Items on Back Crate
+      // Update Stacked Items on Back Crate & Floating Right Badge
       const totalBag = getTotalCarried();
       backCrate.visible = totalBag > 0;
       stackedMeshes.forEach((m, idx) => {
@@ -1030,12 +1470,22 @@
         m.material.color.setHex(idx < state.ketchupCarried ? 0xfacc15 : 0xef4444);
       });
 
+      const carriedBadge = document.getElementById('carriedBadge');
+      if (totalBag > 0) {
+        carriedBadge.style.display = 'flex';
+        document.getElementById('carriedIcon').textContent = state.ketchupCarried > 0 ? '🍾' : '🍅';
+        document.getElementById('carriedNum').textContent = totalBag;
+      } else {
+        carriedBadge.style.display = 'none';
+      }
+
       // Drop Tomatoes into Ketchup Machine Hopper
-      if (state.tomatoesCarried > 0 && Math.hypot(p1Rig.root.position.x - dropPad.position.x, p1Rig.root.position.z - dropPad.position.z) < 1.3) {
+      if (state.tomatoesCarried > 0 && Math.hypot(p1Rig.root.position.x - dropPad.group.position.x, p1Rig.root.position.z - dropPad.group.position.z) < 1.3) {
         const dropped = state.tomatoesCarried;
         state.tomatoesCarried = 0;
         state.ketchupHopperCount += dropped;
         advanceMission('dropTomatoes', dropped);
+        refreshPad(dropPad);
         playTone([523, 659], 0.1);
         spawnFloat(machine.position, `Dropped ${dropped} Tomatoes!`);
       }
@@ -1047,52 +1497,111 @@
           machineTimer = 0;
           state.ketchupHopperCount -= 2;
           state.ketchupBottlesReady += 1;
+          refreshPad(dropPad);
+          refreshPad(takePad);
         }
       }
 
       // Collect Bottled Ketchup
-      if (state.ketchupBottlesReady > 0 && getTotalCarried() < state.maxBag && Math.hypot(p1Rig.root.position.x - takePad.position.x, p1Rig.root.position.z - takePad.position.z) < 1.3) {
-        const take = Math.min(state.ketchupBottlesReady, state.maxBag - getTotalCarried());
+      if (state.ketchupBottlesReady > 0 && getTotalCarried() < getMaxBag() && Math.hypot(p1Rig.root.position.x - takePad.group.position.x, p1Rig.root.position.z - takePad.group.position.z) < 1.3) {
+        const take = Math.min(state.ketchupBottlesReady, getMaxBag() - getTotalCarried());
         state.ketchupBottlesReady -= take;
         state.ketchupCarried += take;
+        refreshPad(takePad);
         playTone([784, 987], 0.1);
-        spawnFloat(takePad.position, `+${take} Ketchup 🍾!`, '#fde047');
+        spawnFloat(takePad.group.position, `+${take} Ketchup 🍾!`, '#fde047');
       }
 
-      // Sell Goods at Market Zone
-      if (totalBag > 0 && Math.hypot(p1Rig.root.position.x - sellPad.position.x, p1Rig.root.position.z - sellPad.position.z) < 1.5) {
-        const soldT = state.tomatoesCarried;
-        const soldK = state.ketchupCarried;
-        const payout = soldT * 10 + soldK * 40;
-        const xpGain = soldT * 5 + soldK * 15;
-        state.cash += payout;
-        state.tomatoesCarried = 0;
-        state.ketchupCarried = 0;
-        advanceMission('sell', soldT + soldK);
-        addXP(xpGain);
-        playTone([784, 1046, 1318], 0.14);
-        spawnFloat(sellPad.position, `+$${payout} (+${xpGain} XP)!`, '#4ade80');
-        saveGame();
+      // Spawn & Update Two-Lane Customer Queues (Left = Ketchup, Right = Tomatoes)
+      customerSpawnTimer += dt;
+      if (customerSpawnTimer > 2.2) {
+        customerSpawnTimer = 0;
+        spawnLaneCustomer(Math.random() > 0.45 ? 'tomato' : 'ketchup');
       }
 
-      // Expand Ranch Land ($300)
-      if (!state.landExpanded && state.cash >= 300 && Math.hypot(p1Rig.root.position.x - expandPad.position.x, p1Rig.root.position.z - expandPad.position.z) < 1.3) {
-        state.cash -= 300;
-        state.landExpanded = true;
-        expandPad.visible = false;
-        rebuildFence();
-        advanceMission('expand', 1);
-        playTone([440, 554, 659, 880]);
-        spawnFloat(expandPad.position, '🌾 Ranch Expanded!', '#fde047');
-        saveGame();
+      [leftQueue, rightQueue].forEach(queue => {
+        let activeIdx = 0;
+        for (let i = queue.length - 1; i >= 0; i--) {
+          const cust = queue[i];
+          if (cust.leaving) {
+            cust.mesh.position.z += 3.8 * dt;
+            if (cust.mesh.position.z > 16) {
+              scene.remove(cust.mesh);
+              queue.splice(i, 1);
+            }
+          } else {
+            const targetZ = 7.4 + activeIdx * 1.45;
+            activeIdx++;
+            if (cust.mesh.position.z > targetZ) {
+              cust.mesh.position.z = Math.max(targetZ, cust.mesh.position.z - 3.2 * dt);
+              cust.walkPhase += dt * 12;
+              cust.mesh.position.y = 0.05 + Math.abs(Math.sin(cust.walkPhase)) * 0.07;
+            } else {
+              cust.mesh.position.y = 0.05;
+            }
+          }
+        }
+      });
+
+      // Serve Customers When Standing on Striped Sell Rug
+      serveCooldown = Math.max(0, serveCooldown - dt);
+      if (serveCooldown <= 0 && Math.hypot(p1Rig.root.position.x - sellZoneGroup.position.x, p1Rig.root.position.z - sellZoneGroup.position.z) < 1.45) {
+        const frontTomato = rightQueue.find(c => !c.leaving && c.mesh.position.z <= 7.6);
+        const frontKetchup = leftQueue.find(c => !c.leaving && c.mesh.position.z <= 7.6);
+
+        if (frontKetchup && state.ketchupCarried >= frontKetchup.qty) {
+          state.ketchupCarried -= frontKetchup.qty;
+          const payout = frontKetchup.qty * 55;
+          state.cash += payout;
+          addXP(25);
+          advanceMission('serveCustomers', 1);
+          frontKetchup.leaving = true;
+          frontKetchup.bubble.visible = false;
+          serveCooldown = 0.4;
+          playTone([784, 1046, 1318], 0.14);
+          spawnFloat(sellZoneGroup.position, `+$${payout} (+25 XP)!`, '#4ade80');
+          saveGame();
+        } else if (frontTomato && state.tomatoesCarried >= frontTomato.qty) {
+          state.tomatoesCarried -= frontTomato.qty;
+          const payout = frontTomato.qty * 15;
+          state.cash += payout;
+          addXP(15);
+          advanceMission('serveCustomers', 1);
+          frontTomato.leaving = true;
+          frontTomato.bubble.visible = false;
+          serveCooldown = 0.4;
+          playTone([784, 1046, 1318], 0.14);
+          spawnFloat(sellZoneGroup.position, `+$${payout} (+15 XP)!`, '#4ade80');
+          saveGame();
+        }
       }
+
+      // Farm Development Pads
+      pads.forEach(pad => {
+        if (!pad.group.visible || ['drop', 'take'].includes(pad.id)) return;
+        const dist = Math.hypot(p1Rig.root.position.x - pad.group.position.x, p1Rig.root.position.z - pad.group.position.z);
+        if (dist < 1.3 && !isAdPlaying) {
+          pad.prog += dt * 1.4;
+          pad.fill.scale.set(Math.min(1, pad.prog), 1, Math.min(1, pad.prog));
+          if (pad.prog >= 1.0) {
+            pad.prog = 0;
+            pad.fill.scale.set(0.01, 1, 0.01);
+            pad.onComplete();
+            pads.forEach(refreshPad);
+            saveGame();
+          }
+        } else {
+          pad.prog = 0;
+          pad.fill.scale.set(0.01, 1, 0.01);
+        }
+      });
 
       // Update HUD
       document.getElementById('cashText').textContent = Math.floor(state.cash);
       document.getElementById('gemText').textContent = state.gems;
-      document.getElementById('bagHud').textContent = `🎒 Bag: ${totalBag}/${state.maxBag}`;
+      document.getElementById('bagHud').textContent = `🧺 Crate: ${totalBag}/${getMaxBag()}`;
       document.getElementById('rateHud').textContent = `+${getPassivePerMin()}/min`;
-      document.getElementById('xpHud').textContent = `XP: ${state.xp}/100`;
+      document.getElementById('xpHud').textContent = `Lv.${state.level} (${state.xp}/100 XP)`;
 
       renderer.render(scene, camera);
     }
@@ -1104,9 +1613,11 @@
     });
 
     loadGame();
-    if (state.landExpanded) expandPad.visible = false;
+    if (state.landExpanded) expandPad.group.visible = false;
+    rebuildFarmhouse();
     rebuildFence();
     updateMissionHUD();
+    pads.forEach(refreshPad);
     animate();
 
     // Slow 1 Coin Per Minute Base Passive Income (600 ticks/min at 100ms)
