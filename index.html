@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Couples Farm — 3D Village &amp; Co-op Tycoon</title>
   <meta name="description" content="Couples Farm: Play solo or together in a lush hand-painted 3D farm valley! Harvest staked tomato vines, craft ketchup, raise cows, sheep & chickens, expand roads & fences, and level up through 199 levels.">
+  <link rel="icon" href="data:," />
 
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json" />
@@ -70,8 +71,8 @@
       cursor: pointer;
     }
     .gear-circle {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: linear-gradient(180deg, #e2e8f0, #94a3b8);
       border: 2.5px solid #334155;
@@ -79,15 +80,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 21px;
+      font-size: 20px;
     }
     .blue-ribbon {
       background: linear-gradient(180deg, #38bdf8, #0284c7);
       border: 1.5px solid #0c4a6e;
       color: #fff;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 900;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 6px;
       margin-top: -6px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.25);
@@ -168,7 +169,7 @@
     .top-right-hud {
       position: fixed;
       top: 12px;
-      right: 12px;
+      right: 20px;
       z-index: 10;
       display: flex;
       flex-direction: column;
@@ -231,7 +232,7 @@
     .chat-toggle-btn {
       position: fixed;
       bottom: 54px;
-      right: 12px;
+      right: 20px;
       z-index: 14;
       width: 46px;
       height: 46px;
@@ -260,7 +261,7 @@
     .private-chat-box {
       position: fixed;
       bottom: 54px;
-      right: 12px;
+      right: 20px;
       z-index: 22;
       width: 265px;
       background: rgba(34, 20, 14, 0.94);
@@ -1723,9 +1724,27 @@
     scene.add(bagPickup);
 
     // ==========================================
-    // 9. Illustrated 2.5D Anime Hero & Heroine Sprites (+ Procedural Fallback)
+    // 9. Illustrated 2.5D Anime Hero & Heroine Sprites (+ Canvas Fallback)
     // ==========================================
-    function loadTransparentSpriteTexture(url, onReady) {
+    function createFallbackAvatarCanvas(isHeroine) {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = isHeroine ? '#e0f2fe' : '#1e293b';
+      ctx.beginPath();
+      ctx.arc(64, 42, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde2d4';
+      ctx.beginPath();
+      ctx.arc(64, 46, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isHeroine ? '#06b6d4' : '#0f172a';
+      ctx.fillRect(42, 66, 44, 42);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function loadTransparentSpriteTexture(url, fallbackTex, onReady) {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -1746,10 +1765,13 @@
         tex.needsUpdate = true;
         onReady(tex);
       };
+      img.onerror = () => {
+        if (fallbackTex) onReady(fallbackTex);
+      };
       img.src = url;
     }
 
-    function createAnimeSpriteRig(spritePath, ringColorHex) {
+    function createAnimeSpriteRig(spritePath, ringColorHex, isHeroine = false) {
       const root = new THREE.Group();
       const legs = [new THREE.Object3D(), new THREE.Object3D()];
       const arms = [new THREE.Object3D(), new THREE.Object3D()];
@@ -1770,13 +1792,14 @@
       ring.position.y = 0.03;
       root.add(ring);
 
-      const spriteMat = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.1 });
+      const fallbackTex = createFallbackAvatarCanvas(isHeroine);
+      const spriteMat = new THREE.SpriteMaterial({ map: fallbackTex, transparent: true, alphaTest: 0.1 });
       const sprite = new THREE.Sprite(spriteMat);
       sprite.scale.set(1.75, 1.75, 1);
       sprite.position.y = 0.88;
       root.add(sprite);
 
-      loadTransparentSpriteTexture(spritePath, (tex) => {
+      loadTransparentSpriteTexture(spritePath, fallbackTex, (tex) => {
         spriteMat.map = tex;
         spriteMat.needsUpdate = true;
       });
@@ -1784,11 +1807,11 @@
       return { root, legs, arms, sprite, ponytail: null, model: sprite };
     }
 
-    const heroRig = createAnimeSpriteRig('./assets/characters/hero_sprite.png', 0x38bdf8);
+    const heroRig = createAnimeSpriteRig('./assets/characters/hero_sprite.png', 0x38bdf8, false);
     heroRig.root.position.set(2.4, 0.05, 0.2);
     scene.add(heroRig.root);
 
-    const heroineRig = createAnimeSpriteRig('./assets/characters/heroine_sprite.png', 0xf472b6);
+    const heroineRig = createAnimeSpriteRig('./assets/characters/heroine_sprite.png', 0xf472b6, true);
     heroineRig.root.position.set(3.4, 0.05, 0.2);
     heroineRig.root.visible = false;
     scene.add(heroineRig.root);
