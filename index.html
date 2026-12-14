@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Little Farm World — Anime Couples & Solo 3D Village</title>
-  <meta name="claude:search" content="A 3D farm village game in the style of Little Farm World. Play solo or as a couple with an anime hero and heroine. Harvest tomatoes, make ketchup, unlock animals, serve customers, level up through 199 levels at 100 XP each with an ad break at every level end.">
+  <title>Couples Farm — 3D Village &amp; Co-op Tycoon</title>
+  <meta name="description" content="Couples Farm: Play solo or together in a 3D farm village! Harvest tomatoes, craft ketchup, unlock realistic farm animals, expand roads & fences, and level up through 199 levels.">
 
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#f5c686" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+
+  <!-- Poki HTML5 SDK v2 -->
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
 
   <!-- Three.js r128 + GLTFLoader + Supabase JS v2 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -527,28 +530,6 @@
       touch-action: auto;
     }
     .modal-btn:disabled { opacity: .5; }
-    .modal-footer-links {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1.5px solid #d6c3a5;
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      font-size: 11.5px;
-      font-weight: 800;
-      touch-action: auto;
-    }
-    .modal-footer-links a {
-      color: #0284c7;
-      text-decoration: none;
-      touch-action: auto;
-    }
-    .modal-footer-links a:hover {
-      text-decoration: underline;
-    }
-    .ad-ov { position: fixed; inset: 0; background: rgba(0,0,0,.82); display: none; align-items: center; justify-content: center; z-index: 60; touch-action: auto; }
-    .ad-box { background: #fdf6e2; border: 4px solid #6b4226; border-radius: 20px; padding: 18px; width: min(92%,340px); text-align: center; color: #4a2c18; touch-action: auto; }
-    .ad-slot { height: 200px; margin: 12px 0; border: 2px dashed #6b4226; display: flex; align-items: center; justify-content: center; opacity: .7; }
   </style>
 </head>
 <body>
@@ -644,7 +625,7 @@
 
   <div class="private-chat-box" id="privateChatBox">
     <div class="chat-header">
-      <span>🔒 E2E Private Couple Chat</span>
+      <span>🔒 Couples Farm — Private Chat</span>
       <span style="cursor:pointer;padding:0 4px;" onclick="toggleChatBox(false)">✕</span>
     </div>
     <div class="chat-messages" id="chatMessages">
@@ -664,10 +645,6 @@
     <span style="color:#fde047;" id="xpHud">Lv.1 (0/100 XP)</span>
   </div>
 
-  <div class="ad-ov" id="adOverlay"><div class="ad-box"><h3 id="adTitle" style="margin:0 0 6px"></h3><div id="adReward" style="font-weight:900"></div>
-    <div class="ad-slot" id="adSlot">Advertisement</div>
-    <button class="modal-btn" id="adBtn" style="background:#f59e0b;color:#451a03;">Continue</button></div></div>
-
   <!-- Touch Joystick -->
   <div id="joyBase"><div id="joyKnob"></div></div>
 
@@ -678,7 +655,100 @@
 
   <script>
     // ==========================================
-    // 0. End-to-End AES-GCM 256-Bit Encryption for Private Couple Chat
+    // 0. Poki HTML5 SDK Initialization & Lifecycle Wrappers
+    // ==========================================
+    let pokiReady = false;
+    let gameplayActive = false;
+    let isAdPlaying = false;
+
+    if (window.PokiSDK) {
+      PokiSDK.init()
+        .then(() => {
+          pokiReady = true;
+          PokiSDK.gameLoadingFinished();
+          if (window.innerWidth < 768 && typeof PokiSDK.movePill === 'function') {
+            PokiSDK.movePill(0, 75);
+          }
+        })
+        .catch(() => {
+          pokiReady = false;
+        });
+    }
+
+    function notifyGameplayStart() {
+      if (pokiReady && !gameplayActive) {
+        gameplayActive = true;
+        PokiSDK.gameplayStart();
+      }
+    }
+
+    function notifyGameplayStop() {
+      if (pokiReady && gameplayActive) {
+        gameplayActive = false;
+        PokiSDK.gameplayStop();
+      }
+    }
+
+    window.addEventListener('pointerdown', notifyGameplayStart, { once: true });
+    window.addEventListener('keydown', notifyGameplayStart, { once: true });
+
+    function triggerPokiCommercialBreak(onDone) {
+      notifyGameplayStop();
+      isAdPlaying = true;
+      const wasSoundOn = soundOn;
+      soundOn = false;
+
+      if (!pokiReady) {
+        isAdPlaying = false;
+        soundOn = wasSoundOn;
+        notifyGameplayStart();
+        if (onDone) onDone();
+        return;
+      }
+
+      PokiSDK.commercialBreak(() => {
+        soundOn = false;
+      }).then(() => {
+        isAdPlaying = false;
+        soundOn = wasSoundOn;
+        notifyGameplayStart();
+        if (onDone) onDone();
+      });
+    }
+
+    function triggerRewardedAd(type) {
+      if (isAdPlaying) return;
+      notifyGameplayStop();
+      isAdPlaying = true;
+      const wasSoundOn = soundOn;
+      soundOn = false;
+
+      if (!pokiReady) {
+        isAdPlaying = false;
+        soundOn = wasSoundOn;
+        notifyGameplayStart();
+        return;
+      }
+
+      PokiSDK.rewardedBreak(() => {
+        soundOn = false;
+      }).then((success) => {
+        isAdPlaying = false;
+        soundOn = wasSoundOn;
+        notifyGameplayStart();
+        if (success) {
+          playTone([523, 659, 784, 1046]);
+          if (type === 'speed') state.speedBoostEnds = Date.now() + 120000;
+          else if (type === 'bag') state.bagBoostEnds = Date.now() + 180000;
+          else if (type === 'gems') state.gems += 5;
+          else state.cash += 250;
+          saveGame();
+        }
+      });
+    }
+
+    // ==========================================
+    // 1. End-to-End AES-GCM 256-Bit Encryption for Private Couple Chat
     // ==========================================
     let chatCryptoKey = null;
     let chatOpen = false;
@@ -688,7 +758,7 @@
       const enc = new TextEncoder();
       const material = await crypto.subtle.importKey(
         'raw',
-        enc.encode(`${roomCode}::${secretPin}::LFW_PRIVATE_COUPLE`),
+        enc.encode(`${roomCode}::${secretPin}::COUPLES_FARM_PRIVATE`),
         'PBKDF2',
         false,
         ['deriveKey']
@@ -779,21 +849,8 @@
     }
 
     // ==========================================
-    // 1. Procedural Stylized Canvas Textures
+    // 2. Procedural Stylized Canvas Textures
     // ==========================================
-    function showAdScreen(title, reward, done) {
-      const o = document.getElementById('adOverlay'), b = document.getElementById('adBtn');
-      document.getElementById('adTitle').textContent = title;
-      document.getElementById('adReward').textContent = reward || '';
-      let n = 5; b.disabled = true; b.textContent = 'Continue in ' + n; o.style.display = 'flex';
-      const t = setInterval(() => { n--; if (n > 0) b.textContent = 'Continue in ' + n; else { clearInterval(t); b.disabled = false; b.textContent = 'Continue'; } }, 1000);
-      b.onclick = () => { if (b.disabled) return; o.style.display = 'none'; if (done) done(); };
-    }
-    function adBreak(o) {
-      if (o.type !== 'reward') return;
-      if (o.beforeAd) o.beforeAd();
-      showAdScreen('Watch the ad for your reward', '🎁 Reward after the ad', () => { if (o.afterAd) o.afterAd(); if (o.adViewed) o.adViewed(); });
-    }
     function makeSurfaceTex(baseHex, speckHex1, speckHex2, repeat = 26) {
       const c = document.createElement('canvas');
       c.width = 256;
@@ -853,7 +910,7 @@
     const cowSpotTex = makeCowSpotTex();
 
     // ==========================================
-    // 2. PWA & Supabase Config
+    // 3. PWA & Supabase Config
     // ==========================================
     let deferredPrompt = null;
     if ('serviceWorker' in navigator) {
@@ -884,7 +941,7 @@
     const myId = 'u_' + Math.random().toString(36).substring(2, 8);
 
     // ==========================================
-    // 3. Sound Effects & Floating Popups
+    // 4. Sound Effects & Floating Popups
     // ==========================================
     let audioCtx = null;
     let soundOn = true;
@@ -927,7 +984,7 @@
     }
 
     // ==========================================
-    // 4. Game State (199 Levels, 100 XP/Level, 1 Coin/Min Base Rate)
+    // 5. Game State (199 Levels, 100 XP/Level, 1 Coin/Min Base Rate)
     // ==========================================
     const MAX_LEVEL = 199;
     const XP_PER_LEVEL = 100;
@@ -982,7 +1039,6 @@
       missionStep: 0,
       missionCount: 0
     };
-    let isAdPlaying = false;
 
     const MISSIONS = [
       { id: 'dropTomatoes', emoji: '🍅', title: 'Drop Tomatoes Into Machine', target: 30, xp: 100 },
@@ -1040,8 +1096,9 @@
       if (leveled) {
         playTone([523, 659, 784, 1046], 0.22);
         spawnFloat(activeRig.root.position, `⭐ LEVEL ${state.level} / 199!`, '#fde047');
-        state.gems += 1; isAdPlaying = true; saveGame();
-        showAdScreen(`Level ${state.level - 1} complete!`, `Now level ${state.level} / 199 · 💎 +1 gem`, () => { isAdPlaying = false; });
+        state.gems += 1;
+        saveGame();
+        triggerPokiCommercialBreak();
       }
     }
 
@@ -1070,14 +1127,14 @@
       document.getElementById('lvBadge').textContent = state.level;
     }
 
-    function saveGame() { localStorage.setItem('lfw_rich_env_v5', JSON.stringify(state)); }
+    function saveGame() { localStorage.setItem('couples_farm_v1', JSON.stringify(state)); }
     function loadGame() {
-      const s = JSON.parse(localStorage.getItem('lfw_rich_env_v5') || 'null');
+      const s = JSON.parse(localStorage.getItem('couples_farm_v1') || localStorage.getItem('lfw_rich_env_v5') || 'null');
       if (s) { Object.assign(state, s); state.mode = 'solo'; }
     }
 
     // ==========================================
-    // 5. Three.js Scenic Valley Environment
+    // 6. Three.js Scenic Valley Environment
     // ==========================================
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -1311,7 +1368,7 @@
     scene.add(rightDune);
 
     // ==========================================
-    // 6. Dynamic Cobblestone Farm Tour Roads & Expanding Ranch Fences
+    // 7. Dynamic Cobblestone Farm Tour Roads & Expanding Ranch Fences
     // ==========================================
     const paverMat = new THREE.MeshStandardMaterial({ color: 0xfdebc8, roughness: 0.82 });
     const dynamicRoadsGroup = new THREE.Group();
@@ -1460,7 +1517,7 @@
     makeIconSign(10.7, -3.2, '🐑');
 
     // ==========================================
-    // 7. Dynamic Expanding Wooden Ranch Fences
+    // 8. Dynamic Expanding Wooden Ranch Fences
     // ==========================================
     const ranchFenceGroup = new THREE.Group();
     scene.add(ranchFenceGroup);
@@ -1566,7 +1623,7 @@
     scene.add(bagPickup);
 
     // ==========================================
-    // 8. Upgraded Stylized Hero & Heroine Rigs (+ Optional .GLB Pack Override)
+    // 9. Stylized Hero & Heroine Rigs (+ Optional .GLB Override)
     // ==========================================
     function createStyledHeroRig() {
       const root = new THREE.Group();
@@ -1888,7 +1945,7 @@
     }
 
     // ==========================================
-    // 9. Realistic Articulated 3D Animals & Farm-Visit Interactions
+    // 10. Realistic Articulated 3D Animals & Farm-Visit Interactions
     // ==========================================
     const chickenEntities = [];
     const cowEntities = [];
@@ -2330,7 +2387,7 @@
     });
 
     // ==========================================
-    // 10. Two-Lane Customer Queue
+    // 11. Two-Lane Customer Queue
     // ==========================================
     const leftQueue = [], rightQueue = [];
 
@@ -2405,7 +2462,7 @@
     }
 
     // ==========================================
-    // 11. Controls, Boost Popup, AdSense H5 & Online Couples Co-op + Private E2E Chat
+    // 12. Controls, Boost Popup, Poki Rewarded Ads & Online Couples Co-op
     // ==========================================
     const input = { x: 0, z: 0 };
     const keys = {};
@@ -2457,33 +2514,12 @@
       saveGame();
     }
 
-    function triggerRewardedAd(type) {
-      if (isAdPlaying || typeof adBreak !== 'function') return;
-      adBreak({
-        type: 'reward',
-        name: `lfw_${type}`,
-        beforeAd: () => { isAdPlaying = true; },
-        afterAd: () => { isAdPlaying = false; },
-        beforeReward: showAd => showAd(),
-        adDismissed: () => { isAdPlaying = false; },
-        adViewed: () => {
-          isAdPlaying = false;
-          playTone([523, 659, 784, 1046]);
-          if (type === 'speed') state.speedBoostEnds = Date.now() + 120000;
-          else if (type === 'bag') state.bagBoostEnds = Date.now() + 180000;
-          else if (type === 'gems') state.gems += 5;
-          else state.cash += 250;
-          saveGame();
-        }
-      });
-    }
-
     function openModal(tab) {
       const box = document.getElementById('modalBox');
       if (tab === 'coop') {
         const code = Math.random().toString(36).substring(2, 8).toUpperCase();
         box.innerHTML = `
-          <h3 style="margin:0 0 6px;">💑 Online Couples Co-op</h3>
+          <h3 style="margin:0 0 6px;">💑 Couples Farm Co-op</h3>
           <p style="font-size:12px;line-height:1.4;margin:4px 0;">
             Includes <b>End-to-End Encrypted Private Chat 🔒</b>—zero server storage; only you and your partner can decrypt messages.
           </p>
@@ -2496,7 +2532,7 @@
         `;
       } else {
         box.innerHTML = `
-          <h3 style="margin:0 0 6px;">⭐ Village Level ${state.level} / 199</h3>
+          <h3 style="margin:0 0 6px;">⭐ Couples Farm — Lv.${state.level} / 199</h3>
           <p style="font-size:12px;line-height:1.5;margin:4px 0;">
             XP: <b>${state.xp} / 100</b> • Rate: <b>+${getPassivePerMin()}/min</b><br>
             🏡 Farmhouse: <b>Lv.${state.houseLv}</b><br>
@@ -2505,11 +2541,6 @@
             🐑 Merino Sheep: <b>${state.sheepUnlocked ? 'Unlocked ✓' : '$1,200'}</b>
           </p>
           <button class="modal-btn" style="background:#f59e0b;color:#451a03;" onclick="closeModal()">Back to Farm</button>
-          <div class="modal-footer-links">
-            <a href="./privacy.html">Privacy Policy</a>
-            <a href="./about.html">About</a>
-            <a href="./contact.html">Contact</a>
-          </div>
         `;
       }
       document.getElementById('gameModal').style.display = 'flex';
@@ -2530,7 +2561,7 @@
 
       if (supabaseClient) {
         if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
-        realtimeChannel = supabaseClient.channel(`lfw_${clean}`);
+        realtimeChannel = supabaseClient.channel(`couples_farm_${clean}`);
         realtimeChannel
           .on('broadcast', { event: 'pos' }, ({ payload }) => {
             if (payload.id !== myId) p2Target.set(payload.x, gH(payload.x, payload.z), payload.z);
@@ -2548,7 +2579,7 @@
     }
 
     // ==========================================
-    // 12. Main 60 FPS Animation Loop
+    // 13. Main 60 FPS Animation Loop
     // ==========================================
     const clock = new THREE.Clock();
     let walkPhase = 0, partnerWalk = 0;
