@@ -1,4 +1,4 @@
-const CACHE_NAME = 'couples-farm-v3';
+const CACHE_NAME = 'couples-farm-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
