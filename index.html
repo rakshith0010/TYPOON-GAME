@@ -1745,30 +1745,19 @@
     }
 
     function loadTransparentSpriteTexture(url, fallbackTex, onReady) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = img.width;
-        c.height = img.height;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        const imgData = ctx.getImageData(0, 0, c.width, c.height);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) {
-            d[i + 3] = 0;
-          }
+      const loader = new THREE.TextureLoader();
+      loader.setCrossOrigin('anonymous');
+      loader.load(
+        url,
+        (tex) => {
+          tex.needsUpdate = true;
+          onReady(tex);
+        },
+        undefined,
+        () => {
+          if (fallbackTex) onReady(fallbackTex);
         }
-        ctx.putImageData(imgData, 0, 0);
-        const tex = new THREE.CanvasTexture(c);
-        tex.needsUpdate = true;
-        onReady(tex);
-      };
-      img.onerror = () => {
-        if (fallbackTex) onReady(fallbackTex);
-      };
-      img.src = url;
+      );
     }
 
     function createAnimeSpriteRig(spritePath, ringColorHex, isHeroine = false) {
