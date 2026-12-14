@@ -527,6 +527,25 @@
       touch-action: auto;
     }
     .modal-btn:disabled { opacity: .5; }
+    .modal-footer-links {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1.5px solid #d6c3a5;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      touch-action: auto;
+    }
+    .modal-footer-links a {
+      color: #0284c7;
+      text-decoration: none;
+      touch-action: auto;
+    }
+    .modal-footer-links a:hover {
+      text-decoration: underline;
+    }
     .ad-ov { position: fixed; inset: 0; background: rgba(0,0,0,.82); display: none; align-items: center; justify-content: center; z-index: 60; touch-action: auto; }
     .ad-box { background: #fdf6e2; border: 4px solid #6b4226; border-radius: 20px; padding: 18px; width: min(92%,340px); text-align: center; color: #4a2c18; touch-action: auto; }
     .ad-slot { height: 200px; margin: 12px 0; border: 2px dashed #6b4226; display: flex; align-items: center; justify-content: center; opacity: .7; }
@@ -2486,6 +2505,11 @@
             🐑 Merino Sheep: <b>${state.sheepUnlocked ? 'Unlocked ✓' : '$1,200'}</b>
           </p>
           <button class="modal-btn" style="background:#f59e0b;color:#451a03;" onclick="closeModal()">Back to Farm</button>
+          <div class="modal-footer-links">
+            <a href="./privacy.html">Privacy Policy</a>
+            <a href="./about.html">About</a>
+            <a href="./contact.html">Contact</a>
+          </div>
         `;
       }
       document.getElementById('gameModal').style.display = 'flex';
