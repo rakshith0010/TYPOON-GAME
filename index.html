@@ -1796,11 +1796,11 @@
       return { root, legs, arms, sprite, ponytail: null, model: sprite };
     }
 
-    const heroRig = createAnimeSpriteRig('./assets/characters/hero_sprite.png', 0x38bdf8, false);
+    const heroRig = createAnimeSpriteRig('./assets/hero_sprite.png', 0x38bdf8, false);
     heroRig.root.position.set(2.4, 0.05, 0.2);
     scene.add(heroRig.root);
 
-    const heroineRig = createAnimeSpriteRig('./assets/characters/heroine_sprite.png', 0xf472b6, true);
+    const heroineRig = createAnimeSpriteRig('./assets/heroine_sprite.png', 0xf472b6, true);
     heroineRig.root.position.set(3.4, 0.05, 0.2);
     heroineRig.root.visible = false;
     scene.add(heroineRig.root);
