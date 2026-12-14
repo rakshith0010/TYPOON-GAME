@@ -656,50 +656,68 @@
 
   <script>
     // ==========================================
-    // 0. Poki HTML5 SDK Initialization & Lifecycle Wrappers
+    // 0. Poki HTML5 SDK Initialization & Strict Lifecycle Guards
     // ==========================================
     let pokiReady = false;
     let gameplayActive = false;
     let isAdPlaying = false;
+    let modalOpen = false;
+    let soundOn = true;
+
+    function isPokiGameplayAllowed() {
+      return pokiReady && !isAdPlaying && !modalOpen && !document.hidden;
+    }
+
+    function notifyGameplayStart() {
+      if (!isPokiGameplayAllowed() || gameplayActive) return;
+      gameplayActive = true;
+      try {
+        PokiSDK.gameplayStart();
+      } catch (e) {}
+    }
+
+    function notifyGameplayStop() {
+      if (!pokiReady || !gameplayActive) return;
+      gameplayActive = false;
+      try {
+        PokiSDK.gameplayStop();
+      } catch (e) {}
+    }
 
     if (window.PokiSDK) {
       PokiSDK.init()
         .then(() => {
           pokiReady = true;
-          PokiSDK.gameLoadingFinished();
-          if (window.innerWidth < 768 && typeof PokiSDK.movePill === 'function') {
-            PokiSDK.movePill(0, 75);
-          }
+          try {
+            PokiSDK.gameLoadingFinished();
+            if (window.innerWidth < 768 && typeof PokiSDK.movePill === 'function') {
+              PokiSDK.movePill(0, 75);
+            }
+          } catch (e) {}
         })
         .catch(() => {
           pokiReady = false;
         });
     }
 
-    function notifyGameplayStart() {
-      if (pokiReady && !gameplayActive) {
-        gameplayActive = true;
-        PokiSDK.gameplayStart();
-      }
-    }
-
-    function notifyGameplayStop() {
-      if (pokiReady && gameplayActive) {
-        gameplayActive = false;
-        PokiSDK.gameplayStop();
-      }
-    }
-
-    window.addEventListener('pointerdown', notifyGameplayStart, { once: true });
-    window.addEventListener('keydown', notifyGameplayStart, { once: true });
+    window.addEventListener('pointerdown', notifyGameplayStart, { passive: true });
+    window.addEventListener('keydown', notifyGameplayStart, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) notifyGameplayStop();
+      else if (isPokiGameplayAllowed()) notifyGameplayStart();
+    });
 
     function triggerPokiCommercialBreak(onDone) {
+      if (isAdPlaying) {
+        if (onDone) onDone();
+        return;
+      }
       notifyGameplayStop();
       isAdPlaying = true;
       const wasSoundOn = soundOn;
       soundOn = false;
 
-      if (!pokiReady) {
+      if (!pokiReady || typeof PokiSDK.commercialBreak !== 'function') {
         isAdPlaying = false;
         soundOn = wasSoundOn;
         notifyGameplayStart();
@@ -709,12 +727,19 @@
 
       PokiSDK.commercialBreak(() => {
         soundOn = false;
-      }).then(() => {
-        isAdPlaying = false;
-        soundOn = wasSoundOn;
-        notifyGameplayStart();
-        if (onDone) onDone();
-      });
+      })
+        .then(() => {
+          isAdPlaying = false;
+          soundOn = wasSoundOn;
+          notifyGameplayStart();
+          if (onDone) onDone();
+        })
+        .catch(() => {
+          isAdPlaying = false;
+          soundOn = wasSoundOn;
+          notifyGameplayStart();
+          if (onDone) onDone();
+        });
     }
 
     function triggerRewardedAd(type) {
@@ -724,7 +749,7 @@
       const wasSoundOn = soundOn;
       soundOn = false;
 
-      if (!pokiReady) {
+      if (!pokiReady || typeof PokiSDK.rewardedBreak !== 'function') {
         isAdPlaying = false;
         soundOn = wasSoundOn;
         notifyGameplayStart();
@@ -733,19 +758,25 @@
 
       PokiSDK.rewardedBreak(() => {
         soundOn = false;
-      }).then((success) => {
-        isAdPlaying = false;
-        soundOn = wasSoundOn;
-        notifyGameplayStart();
-        if (success) {
-          playTone([523, 659, 784, 1046]);
-          if (type === 'speed') state.speedBoostEnds = Date.now() + 120000;
-          else if (type === 'bag') state.bagBoostEnds = Date.now() + 180000;
-          else if (type === 'gems') state.gems += 5;
-          else state.cash += 250;
-          saveGame();
-        }
-      });
+      })
+        .then((success) => {
+          isAdPlaying = false;
+          soundOn = wasSoundOn;
+          notifyGameplayStart();
+          if (success) {
+            playTone([523, 659, 784, 1046]);
+            if (type === 'speed') state.speedBoostEnds = Date.now() + 120000;
+            else if (type === 'bag') state.bagBoostEnds = Date.now() + 180000;
+            else if (type === 'gems') state.gems += 5;
+            else state.cash += 250;
+            saveGame();
+          }
+        })
+        .catch(() => {
+          isAdPlaying = false;
+          soundOn = wasSoundOn;
+          notifyGameplayStart();
+        });
     }
 
     // ==========================================
@@ -1003,7 +1034,9 @@
     let lastBroadcast = 0;
 
     if (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY') {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      } catch (e) {}
     }
     const myId = 'u_' + Math.random().toString(36).substring(2, 8);
 
@@ -1011,7 +1044,6 @@
     // 4. Sound Effects & Floating Popups
     // ==========================================
     let audioCtx = null;
-    let soundOn = true;
     function toggleSound() {
       soundOn = !soundOn;
       document.getElementById('soundIcon').textContent = soundOn ? '⚙️' : '🔇';
@@ -1019,21 +1051,23 @@
     }
     function playTone(freqs, dur = 0.1) {
       if (!soundOn) return;
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      freqs.forEach((f, i) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, now + i * 0.05);
-        gain.gain.setValueAtTime(0.12, now + i * 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + i * 0.05);
-        osc.stop(now + i * 0.05 + dur);
-      });
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.05);
+          gain.gain.setValueAtTime(0.12, now + i * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.05);
+          osc.stop(now + i * 0.05 + dur);
+        });
+      } catch (e) {}
     }
 
     function spawnFloat(worldPos, text, color = '#4ade80') {
@@ -1194,10 +1228,33 @@
       document.getElementById('lvBadge').textContent = state.level;
     }
 
-    function saveGame() { localStorage.setItem('couples_farm_v1', JSON.stringify(state)); }
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage ? window.localStorage.getItem(key) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        if (window.localStorage) window.localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    function saveGame() {
+      safeSetStorage('couples_farm_v1', JSON.stringify(state));
+    }
+
     function loadGame() {
-      const s = JSON.parse(localStorage.getItem('couples_farm_v1') || localStorage.getItem('lfw_rich_env_v5') || 'null');
-      if (s) { Object.assign(state, s); state.mode = 'solo'; }
+      try {
+        const raw = safeGetStorage('couples_farm_v1') || safeGetStorage('lfw_rich_env_v5');
+        const s = raw ? JSON.parse(raw) : null;
+        if (s && typeof s === 'object') {
+          Object.assign(state, s);
+          state.mode = 'solo';
+        }
+      } catch (e) {}
     }
 
     // ==========================================
@@ -2503,6 +2560,8 @@
     }
 
     function openModal(tab) {
+      modalOpen = true;
+      notifyGameplayStop();
       const box = document.getElementById('modalBox');
       if (tab === 'coop') {
         const code = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -2533,7 +2592,12 @@
       }
       document.getElementById('gameModal').style.display = 'flex';
     }
-    function closeModal() { document.getElementById('gameModal').style.display = 'none'; }
+
+    function closeModal() {
+      document.getElementById('gameModal').style.display = 'none';
+      modalOpen = false;
+      if (isPokiGameplayAllowed()) notifyGameplayStart();
+    }
 
     async function joinRoom(code, secretPin = '') {
       const clean = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -2608,7 +2672,7 @@
 
       const len = Math.hypot(mx, mz);
       const spd = getMoveSpeed();
-      const movingP1 = len > 0.05 && !isAdPlaying;
+      const movingP1 = len > 0.05 && !isAdPlaying && !modalOpen;
       const nx = len > 0.05 ? mx / Math.max(1, len) : 0;
       const nz = len > 0.05 ? mz / Math.max(1, len) : 0;
 
@@ -2623,7 +2687,7 @@
       if (lc) {
         if (keys['arrowleft']) px--; if (keys['arrowright']) px++; if (keys['arrowup']) pz--; if (keys['arrowdown']) pz++;
         const pl = Math.hypot(px, pz), q = partnerRig.root.position;
-        movingP2 = pl > 0 && !isAdPlaying;
+        movingP2 = pl > 0 && !isAdPlaying && !modalOpen;
         if (movingP2) {
           q.x = THREE.MathUtils.clamp(q.x + px / pl * spd * dt, bnd().x0, bnd().x1); q.z = THREE.MathUtils.clamp(q.z + pz / pl * spd * dt, bnd().z0, bnd().z1);
           partnerWalk += dt * 13;
@@ -2983,7 +3047,7 @@
       pads.forEach(pad => {
         if (!pad.group.visible || ['drop', 'take', 'bake'].includes(pad.id)) return;
         const dist = nearDist(pad.group.position.x, pad.group.position.z);
-        if (dist < 1.3 && !isAdPlaying) {
+        if (dist < 1.3 && !isAdPlaying && !modalOpen) {
           pad.prog += dt * 1.4;
           pad.fill.scale.set(Math.min(1, pad.prog), 1, Math.min(1, pad.prog));
           if (pad.prog >= 1.0) {
@@ -3160,6 +3224,8 @@
     function hireStaff(k) { const w = state.workers[k], cost = STAFF[k].base * (w.lv + 1); if (w.lv >= 5 || state.cash < cost) return; state.cash -= cost; w.lv++; w.mood = 100; w.miss = 0; ensureStaffMesh(k); addXP(30); playTone([523, 659, 784]); saveGame(); openStaff(); }
     function fireStaff(k) { const w = state.workers[k]; w.lv = 0; w.mood = 100; w.miss = 0; removeStaffMesh(k); saveGame(); openStaff(); }
     function openStaff() {
+      modalOpen = true;
+      notifyGameplayStop();
       let h = '<h3 style="margin:0 0 4px;font-size:16px;">👷 Your Staff</h3><p style="font-size:11px;margin:2px 0 6px;">Wages are paid every minute. Miss two payments and they quit!</p>';
       Object.keys(STAFF).forEach(k => {
         const S = STAFF[k], w = state.workers[k], cost = S.base * (w.lv + 1);
@@ -3315,7 +3381,7 @@
     animate();
 
     setInterval(() => {
-      if (!isAdPlaying) state.cash += getPassivePerMin() / 600;
+      if (!isAdPlaying && !modalOpen) state.cash += getPassivePerMin() / 600;
     }, 100);
 
     setInterval(saveGame, 5000);
