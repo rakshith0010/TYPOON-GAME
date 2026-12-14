@@ -475,7 +475,7 @@
       100% { opacity: 0; transform: translate(-50%, -70px) scale(1.15); }
     }
 
-    /* Modal */
+    /* Compact Scrollable Modal */
     .modal {
       position: fixed;
       inset: 0;
@@ -483,7 +483,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 14px;
       z-index: 40;
       touch-action: auto;
     }
@@ -491,36 +491,39 @@
       background: #fdf6e2;
       border: 4px solid #6b4226;
       border-radius: 20px;
-      padding: 20px;
+      padding: 14px 16px;
       max-width: 340px;
       width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
       color: #4a2c18;
       text-align: center;
-      touch-action: auto;
+      touch-action: pan-y;
     }
     .modal-input {
       width: 100%;
-      padding: 10px;
+      padding: 9px;
       border-radius: 10px;
       border: 2px solid #6b4226;
       background: #fffbeb;
       color: #4a2c18;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       text-align: center;
-      margin-top: 8px;
+      margin-top: 7px;
       user-select: text;
+      -webkit-user-select: text;
       touch-action: auto;
     }
     .modal-btn {
       width: 100%;
-      padding: 11px;
+      padding: 9px 10px;
       border-radius: 12px;
       border: 2px solid #5c3a21;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 7px;
       touch-action: auto;
     }
     .modal-btn:disabled { opacity: .5; }
@@ -650,7 +653,7 @@
   <div id="joyBase"><div id="joyKnob"></div></div>
 
   <!-- Modal -->
-  <div class="modal" id="gameModal">
+  <div class="modal" id="gameModal" onclick="if(event.target.id==='gameModal')closeModal()">
     <div class="modal-box" id="modalBox"></div>
   </div>
 
@@ -2461,8 +2464,8 @@
       if (tab === 'coop') {
         const code = Math.random().toString(36).substring(2, 8).toUpperCase();
         box.innerHTML = `
-          <h3 style="margin-top:0;">💑 Online Couples Co-op</h3>
-          <p style="font-size:12.5px;line-height:1.45;">
+          <h3 style="margin:0 0 6px;">💑 Online Couples Co-op</h3>
+          <p style="font-size:12px;line-height:1.4;margin:4px 0;">
             Includes <b>End-to-End Encrypted Private Chat 🔒</b>—zero server storage; only you and your partner can decrypt messages.
           </p>
           <input class="modal-input" id="secretPinIn" maxlength="16" placeholder="OPTIONAL SECRET PIN (E2E KEY)" />
@@ -2474,8 +2477,8 @@
         `;
       } else {
         box.innerHTML = `
-          <h3 style="margin-top:0;">⭐ Village Level ${state.level} / 199</h3>
-          <p style="font-size:12.5px;line-height:1.55;">
+          <h3 style="margin:0 0 6px;">⭐ Village Level ${state.level} / 199</h3>
+          <p style="font-size:12px;line-height:1.5;margin:4px 0;">
             XP: <b>${state.xp} / 100</b> • Rate: <b>+${getPassivePerMin()}/min</b><br>
             🏡 Farmhouse: <b>Lv.${state.houseLv}</b><br>
             🐓 Chicken Stall: <b>${state.chickensUnlocked ? 'Unlocked ✓' : '$250'}</b><br>
@@ -3138,15 +3141,17 @@
     function hireStaff(k) { const w = state.workers[k], cost = STAFF[k].base * (w.lv + 1); if (w.lv >= 5 || state.cash < cost) return; state.cash -= cost; w.lv++; w.mood = 100; w.miss = 0; ensureStaffMesh(k); addXP(30); playTone([523, 659, 784]); saveGame(); openStaff(); }
     function fireStaff(k) { const w = state.workers[k]; w.lv = 0; w.mood = 100; w.miss = 0; removeStaffMesh(k); saveGame(); openStaff(); }
     function openStaff() {
-      let h = '<h3 style="margin-top:0">👷 Your Staff</h3><p style="font-size:12px;margin:4px 0">Wages are paid every minute. Miss two payments and they quit!</p>';
+      let h = '<h3 style="margin:0 0 4px;font-size:16px;">👷 Your Staff</h3><p style="font-size:11px;margin:2px 0 6px;">Wages are paid every minute. Miss two payments and they quit!</p>';
       Object.keys(STAFF).forEach(k => {
         const S = STAFF[k], w = state.workers[k], cost = S.base * (w.lv + 1);
-        h += `<div style="text-align:left;background:#fffbeb;border:2px solid #b08968;border-radius:12px;padding:8px;margin-top:8px;font-size:12px"><b>${S.n}</b> ${w.lv ? 'Lv.' + w.lv + ' · ' + (w.mood > 60 ? '😊' : w.mood > 30 ? '😐' : '😠') + ' · wage $' + 8 * w.lv + '/min' : '(not hired)'}<br>${S.d}<br>`
-          + (w.lv >= 5 ? '<b>MAX level</b>' : `<button class="modal-btn" style="background:#16a34a;color:#fff;margin-top:4px" onclick="hireStaff('${k}')">${w.lv ? 'Upgrade' : 'Hire'} — $${cost}</button>`)
-          + (w.lv ? `<button class="modal-btn" style="background:#ef4444;color:#fff;margin-top:4px" onclick="fireStaff('${k}')">Dismiss</button>` : '') + '</div>';
+        h += `<div style="text-align:left;background:#fffbeb;border:2px solid #b08968;border-radius:10px;padding:6px 8px;margin-top:6px;font-size:11.5px;"><b>${S.n}</b> ${w.lv ? 'Lv.' + w.lv + ' · ' + (w.mood > 60 ? '😊' : w.mood > 30 ? '😐' : '😠') + ' · $' + 8 * w.lv + '/m' : '(not hired)'}<br><span style="font-size:11px;opacity:.85;">${S.d}</span>`
+          + `<div style="display:flex;gap:6px;margin-top:4px;">`
+          + (w.lv >= 5 ? '<b style="font-size:11px;">MAX</b>' : `<button class="modal-btn" style="background:#16a34a;color:#fff;margin:0;padding:6px;font-size:12px;" onclick="hireStaff('${k}')">${w.lv ? 'Upgrade' : 'Hire'} $${cost}</button>`)
+          + (w.lv ? `<button class="modal-btn" style="background:#ef4444;color:#fff;margin:0;padding:6px;font-size:12px;width:auto;padding-inline:10px;" onclick="fireStaff('${k}')">Dismiss</button>` : '')
+          + '</div></div>';
       });
       const st = state.stock;
-      h += `<p style="font-size:12px">📦 Stock: 🍅${st.tomato} 🍾${st.ketchup} 🥚${st.egg} 🥛${st.milk} 🧶${st.wool} 🌽${st.corn} 🎃${st.pumpkin} 🍎${st.apple} 🌻${st.sunflower} 🍯${st.honey} 🐟${st.fish}</p><button class="modal-btn" style="background:#f59e0b;color:#451a03" onclick="closeModal()">Back to Farm</button>`;
+      h += `<p style="font-size:11px;margin:8px 0 4px;">📦 Stock: 🍅${st.tomato} 🍾${st.ketchup} 🥚${st.egg} 🥛${st.milk} 🧶${st.wool} 🌽${st.corn} 🎃${st.pumpkin} 🍎${st.apple} 🌻${st.sunflower} 🍯${st.honey} 🐟${st.fish}</p><button class="modal-btn" style="background:#f59e0b;color:#451a03;" onclick="closeModal()">Back to Farm</button>`;
       document.getElementById('modalBox').innerHTML = h; document.getElementById('gameModal').style.display = 'flex';
     }
     const honeyDrops = [], fishDrops = []; let prodT = 0;
