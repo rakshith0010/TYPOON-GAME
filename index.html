@@ -1785,7 +1785,7 @@
       const spriteMat = new THREE.SpriteMaterial({ map: fallbackTex, transparent: true, alphaTest: 0.1 });
       const sprite = new THREE.Sprite(spriteMat);
       sprite.scale.set(1.75, 1.75, 1);
-      sprite.position.y = 0.88;
+      sprite.position.y = 0.86;
       root.add(sprite);
 
       loadTransparentSpriteTexture(spritePath, fallbackTex, (tex) => {
@@ -1793,7 +1793,7 @@
         spriteMat.needsUpdate = true;
       });
 
-      return { root, legs, arms, sprite, ponytail: null, model: sprite };
+      return { root, legs, arms, sprite, shadowDisc, ponytail: null, model: sprite };
     }
 
     const heroRig = createAnimeSpriteRig('./assets/hero_sprite.png', 0x38bdf8, false);
@@ -1857,6 +1857,34 @@
       activeRig.root.add(backCrate);
       playTone([659, 880], 0.1);
       saveGame();
+    }
+
+    function animateSpriteWalk(rig, phase, moving, dirX) {
+      if (!rig || !rig.sprite) return;
+      const baseScale = 1.75;
+
+      if (moving) {
+        if (Math.abs(dirX) > 0.12) {
+          const sign = dirX < 0 ? -1 : 1;
+          rig.sprite.scale.x = sign * baseScale;
+        }
+        const stepWave = Math.abs(Math.sin(phase));
+        const swayWave = Math.sin(phase * 0.5);
+        rig.sprite.position.y = 0.86 + stepWave * 0.07;
+        rig.sprite.scale.y = baseScale * (1 + stepWave * 0.045 - Math.abs(swayWave) * 0.02);
+        rig.sprite.rotation.z = -swayWave * 0.075;
+        if (rig.shadowDisc) {
+          rig.shadowDisc.scale.setScalar(1.04 - stepWave * 0.12);
+        }
+      } else {
+        rig.sprite.position.y += (0.86 - rig.sprite.position.y) * 0.22;
+        rig.sprite.scale.y += (baseScale - rig.sprite.scale.y) * 0.22;
+        rig.sprite.scale.x = (rig.sprite.scale.x < 0 ? -1 : 1) * baseScale;
+        rig.sprite.rotation.z += (0 - rig.sprite.rotation.z) * 0.22;
+        if (rig.shadowDisc) {
+          rig.shadowDisc.scale.lerp(new THREE.Vector3(1, 1, 1), 0.22);
+        }
+      }
     }
 
     // ==========================================
@@ -2578,42 +2606,29 @@
 
       const len = Math.hypot(mx, mz);
       const spd = getMoveSpeed();
+      const movingP1 = len > 0.05 && !isAdPlaying;
+      const nx = len > 0.05 ? mx / Math.max(1, len) : 0;
+      const nz = len > 0.05 ? mz / Math.max(1, len) : 0;
 
-      if (len > 0.05 && !isAdPlaying) {
-        const nx = mx / Math.max(1, len);
-        const nz = mz / Math.max(1, len);
+      if (movingP1) {
         activeRig.root.position.x = THREE.MathUtils.clamp(activeRig.root.position.x + nx * spd * dt, bnd().x0, bnd().x1);
         activeRig.root.position.z = THREE.MathUtils.clamp(activeRig.root.position.z + nz * spd * dt, bnd().z0, bnd().z1);
         activeRig.root.rotation.y = Math.atan2(nx, nz);
-
-        walkPhase += dt * 14;
-        if (activeRig.sprite) {
-          if (Math.abs(nx) > 0.12) {
-            activeRig.sprite.scale.x = nx < 0 ? -1.75 : 1.75;
-          }
-          activeRig.sprite.position.y = 0.88 + Math.abs(Math.sin(walkPhase)) * 0.05;
-        }
-      } else {
-        if (activeRig.sprite) {
-          activeRig.sprite.position.y += (0.88 - activeRig.sprite.position.y) * 0.2;
-        }
+        walkPhase += dt * 13;
       }
+      animateSpriteWalk(activeRig, walkPhase, movingP1, nx);
 
+      let movingP2 = false, px = 0, pz = 0;
       if (lc) {
-        let px = 0, pz = 0;
         if (keys['arrowleft']) px--; if (keys['arrowright']) px++; if (keys['arrowup']) pz--; if (keys['arrowdown']) pz++;
         const pl = Math.hypot(px, pz), q = partnerRig.root.position;
-        if (pl > 0 && !isAdPlaying) {
+        movingP2 = pl > 0 && !isAdPlaying;
+        if (movingP2) {
           q.x = THREE.MathUtils.clamp(q.x + px / pl * spd * dt, bnd().x0, bnd().x1); q.z = THREE.MathUtils.clamp(q.z + pz / pl * spd * dt, bnd().z0, bnd().z1);
-          partnerRig.root.rotation.y = Math.atan2(px, pz); partnerWalk += dt * 14;
-          if (partnerRig.sprite) {
-            if (Math.abs(px) > 0.12) {
-              partnerRig.sprite.scale.x = px < 0 ? -1.75 : 1.75;
-            }
-            partnerRig.sprite.position.y = 0.88 + Math.abs(Math.sin(partnerWalk)) * 0.05;
-          }
+          partnerRig.root.rotation.y = Math.atan2(px, pz); partnerWalk += dt * 13;
         }
       }
+      animateSpriteWalk(partnerRig, partnerWalk, movingP2, px);
       if (state.mode === 'coop' && realtimeChannel && performance.now() - lastBroadcast > 100) {
         lastBroadcast = performance.now();
         realtimeChannel.send({
