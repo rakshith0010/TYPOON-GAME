@@ -1,10 +1,10 @@
-const CACHE_NAME = 'couples-farm-v2';
+const CACHE_NAME = 'couples-farm-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './assets/characters/hero_sprite.png',
-  './assets/characters/heroine_sprite.png'
+  './assets/hero_sprite.png',
+  './assets/heroine_sprite.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
   const isFreshAsset =
     url.pathname.endsWith('.html') ||
     url.pathname === '/' ||
-    url.pathname.startsWith('/assets/characters/');
+    url.pathname.startsWith('/assets/');
 
   if (isFreshAsset) {
     event.respondWith(
